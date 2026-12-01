@@ -1184,6 +1184,11 @@
       </div>
     </div>
 
+    <div id="intimEditingBanner" style="display:none;background:#FFF3E0;border:1.5px solid #FFB74D;border-radius:10px;padding:8px 12px;margin-bottom:6px;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="font-size:0.76rem;font-weight:800;color:#E65100;">✏️ Editing Pending Intimation — Update items & tap SUBMIT</div>
+      <button type="button" onclick="cancelIntimEdit()" style="background:#E65100;color:white;border:none;border-radius:6px;padding:4px 9px;font-size:0.7rem;font-weight:800;cursor:pointer;white-space:nowrap;">Cancel Edit</button>
+    </div>
+
     <div id="intimCustCodeLabel" style="font-size:0.78rem;font-weight:800;color:#E65100;padding:0 4px;">Customer Code: NOT SELECTED</div>
 
     <div class="intim-input-box" style="background:#FFFFFF;cursor:pointer;" onclick="openIntimCustPicker()">
@@ -2254,7 +2259,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.7</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.8</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2650,8 +2655,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 8;
-window.ELAHI_APP_VERSION_NAME = "1.7";
+window.ELAHI_APP_VERSION_CODE = 9;
+window.ELAHI_APP_VERSION_NAME = "1.8";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -4831,9 +4836,10 @@ window.startEditingOrder = function(idx) {
       <button type="button" onclick="closeIntimModal('intimPreviewModal')" style="background:none;border:none;color:white;font-size:1.2rem;font-weight:800;cursor:pointer;">✕</button>
     </div>
     <div id="intimPreviewContent" style="flex:1;overflow-y:auto;padding:12px;font-size:0.8rem;"></div>
-    <div style="padding:10px 12px;background:#F8FAFC;border-top:1px solid #E5E7EB;display:grid;grid-template-columns:1fr 1.5fr;gap:8px;">
-      <button type="button" onclick="closeIntimModal('intimPreviewModal')" style="background:#CFD8DC;color:#37474F;border:none;padding:10px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;">Close Preview</button>
-      <button type="button" onclick="shareIntimPreviewToWhatsApp()" style="background:#00875A;color:white;border:none;padding:10px;border-radius:8px;font-weight:800;font-size:0.82rem;cursor:pointer;">📲 Share WhatsApp</button>
+    <div style="padding:10px 12px;background:#F8FAFC;border-top:1px solid #E5E7EB;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;">
+      <button type="button" onclick="closeIntimModal('intimPreviewModal')" style="background:#CFD8DC;color:#37474F;border:none;padding:10px 6px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Close</button>
+      <button type="button" onclick="printIntimReceipt()" style="background:#1565C0;color:white;border:none;padding:10px 6px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">🖨️ Print / PDF</button>
+      <button type="button" onclick="shareIntimPreviewToWhatsApp()" style="background:#00875A;color:white;border:none;padding:10px 6px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">📲 WhatsApp</button>
     </div>
   </div>
 </div>
@@ -5361,38 +5367,78 @@ window.startEditingOrder = function(idx) {
     // ---- Preview & WhatsApp Share ----
     function buildReceiptHtml(data) {
         var total = 0;
+        var totalUnits = 0;
         var rows = data.items.map(function(it, idx) {
             var qty = parseInt(it.qty, 10) || 0;
             var tp = parseFloat(it.tradePrice || it.trade_price || it.price || it.netPrice || 0);
-            var disc = parseFloat(it.discount || it.discount_percent || 0);
             var rate = parseFloat(it.netPrice || it.price || tp);
             var sub = qty * rate;
             total += sub;
+            totalUnits += qty;
             return '<tr style="border-bottom:1px solid #E5E7EB;">' +
-                '<td style="padding:5px 3px;">' + (idx + 1) + '</td>' +
-                '<td style="padding:5px 3px;font-weight:700;">' + escHtml(it.name || it.item_name) + '<br><span style="font-weight:500;color:#64748B;font-size:0.7rem;">B: ' + escHtml(it.batch || it.batch_no) + ' | E: ' + escHtml(it.expiry || it.expiry_date) + '</span></td>' +
-                '<td style="padding:5px 3px;text-align:center;">' + qty + '</td>' +
-                '<td style="padding:5px 3px;text-align:right;">' + rate.toFixed(2) + '</td>' +
-                '<td style="padding:5px 3px;text-align:right;font-weight:800;">' + sub.toFixed(2) + '</td>' +
+                '<td style="padding:6px 4px;color:#64748B;font-weight:700;">' + (idx + 1) + '</td>' +
+                '<td style="padding:6px 4px;font-weight:800;color:#0F172A;">' + escHtml(it.name || it.item_name) + '<br><span style="font-weight:600;color:#64748B;font-size:0.68rem;">Batch: ' + escHtml(it.batch || it.batch_no) + ' | Exp: ' + escHtml(it.expiry || it.expiry_date) + '</span></td>' +
+                '<td style="padding:6px 4px;text-align:center;font-weight:800;">' + qty + '</td>' +
+                '<td style="padding:6px 4px;text-align:right;">' + rate.toFixed(2) + '</td>' +
+                '<td style="padding:6px 4px;text-align:right;font-weight:900;color:#00875A;">' + sub.toFixed(2) + '</td>' +
                 '</tr>';
         }).join('');
 
-        return '<div style="border:1px solid #CBD5E1;border-radius:10px;padding:10px;background:#FFFFFF;">' +
-            '<div style="text-align:center;font-weight:900;font-size:0.95rem;color:#111827;">ELAHI ENTERPRISES</div>' +
-            '<div style="text-align:center;font-weight:800;font-size:0.76rem;color:#7B1FA2;margin-bottom:8px;">INTIMATION RECEIPT</div>' +
-            '<div style="font-size:0.76rem;line-height:1.5;margin-bottom:8px;border-bottom:1px dashed #CBD5E1;padding-bottom:6px;">' +
-            '<div><b>Customer:</b> ' + escHtml(data.custName) + (data.custCode ? ' (' + escHtml(data.custCode) + ')' : '') + '</div>' +
-            '<div><b>Address:</b> ' + escHtml(data.address || '-') + '</div>' +
-            '<div><b>Sent By:</b> ' + escHtml(data.sender || '-') + '</div>' +
-            (data.intimationNo ? '<div><b>Return #:</b> ' + escHtml(data.intimationNo) + '</div>' : '') +
+        var dtLabel = data.createdAt ? String(data.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10);
+        var stLabel = data.status || 'Pending';
+        var stBg = stLabel.toLowerCase() === 'posted' ? '#E8F5E9' : (stLabel.toLowerCase() === 'approved' || stLabel.toLowerCase() === 'unposted' ? '#E3F2FD' : '#FFF8E1');
+        var stCol = stLabel.toLowerCase() === 'posted' ? '#2E7D32' : (stLabel.toLowerCase() === 'approved' || stLabel.toLowerCase() === 'unposted' ? '#1565C0' : '#EF6C00');
+
+        return '<div id="intimPrintableReceipt" style="border:1.5px solid #CBD5E1;border-radius:12px;padding:12px;background:#FFFFFF;">' +
+            '<div style="text-align:center;border-bottom:2px solid #00875A;padding-bottom:8px;margin-bottom:8px;">' +
+                '<div style="font-weight:900;font-size:1rem;color:#111827;letter-spacing:0.4px;">ELAHI ENTERPRISES</div>' +
+                '<div style="font-size:0.68rem;color:#64748B;font-weight:600;">Karim Dad Market, Main Bazaar Chowk, Mingora Swat • Ph: 0946-725027</div>' +
+                '<div style="display:inline-block;margin-top:5px;background:#F3E5F5;color:#7B1FA2;padding:3px 10px;border-radius:12px;font-weight:900;font-size:0.72rem;letter-spacing:0.4px;">NEAR-EXPIRY INTIMATION & RETURN CLAIM</div>' +
+            '</div>' +
+            '<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;padding:8px 10px;font-size:0.74rem;line-height:1.55;margin-bottom:8px;">' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+                    '<span><b>Customer:</b> ' + escHtml(data.custName) + (data.custCode ? ' (' + escHtml(data.custCode) + ')' : '') + '</span>' +
+                    '<span style="background:' + stBg + ';color:' + stCol + ';padding:2px 8px;border-radius:10px;font-weight:800;font-size:0.68rem;">' + escHtml(stLabel) + '</span>' +
+                '</div>' +
+                '<div><b>Address / Region:</b> ' + escHtml(data.address || '-') + '</div>' +
+                '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
+                    '<span><b>WhatsApp / Sent By:</b> ' + escHtml(data.sender || '-') + '</span>' +
+                    '<span><b>Date:</b> ' + escHtml(dtLabel) + (data.channel ? ' • ' + escHtml(data.channel) : '') + '</span>' +
+                '</div>' +
+                (data.intimationNo ? '<div><b>ERP Intimation #:</b> <span style="color:#1565C0;font-weight:800;">' + escHtml(data.intimationNo) + '</span></div>' : '') +
+                (data.returnVoucherNo ? '<div><b>ERP Return Voucher #:</b> <span style="color:#2E7D32;font-weight:800;">' + escHtml(data.returnVoucherNo) + '</span></div>' : '') +
+                (data.approvalDate ? '<div><b>ERP Approval Date:</b> ' + escHtml(String(data.approvalDate).slice(0, 10)) + '</div>' : '') +
             '</div>' +
             '<table style="width:100%;border-collapse:collapse;font-size:0.74rem;">' +
-            '<thead><tr style="background:#F1F5F9;text-align:left;"><th style="padding:5px 3px;">S#</th><th style="padding:5px 3px;">Product / Batch</th><th style="padding:5px 3px;text-align:center;">Qty</th><th style="padding:5px 3px;text-align:right;">Rate</th><th style="padding:5px 3px;text-align:right;">Total</th></tr></thead>' +
+            '<thead><tr style="background:#1E293B;color:#FFFFFF;text-align:left;"><th style="padding:6px 4px;">S#</th><th style="padding:6px 4px;">Product / Batch &amp; Exp</th><th style="padding:6px 4px;text-align:center;">Qty</th><th style="padding:6px 4px;text-align:right;">Rate</th><th style="padding:6px 4px;text-align:right;">Total</th></tr></thead>' +
             '<tbody>' + rows + '</tbody></table>' +
-            '<div style="text-align:right;font-weight:900;font-size:0.9rem;color:#00875A;margin-top:8px;">TOTAL VALUE: Rs. ' + total.toFixed(2) + '</div>' +
-            (data.remarks ? '<div style="font-size:0.74rem;color:#475569;margin-top:4px;"><b>Remarks:</b> ' + escHtml(data.remarks) + '</div>' : '') +
+            '<div style="display:flex;justify-content:space-between;align-items:center;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:8px;padding:8px 10px;margin-top:8px;">' +
+                '<span style="font-size:0.74rem;font-weight:800;color:#065F46;">Items: ' + data.items.length + ' | Total Units: ' + totalUnits + '</span>' +
+                '<span style="font-weight:900;font-size:0.9rem;color:#00875A;">CLAIM VALUE: Rs. ' + total.toFixed(2) + '</span>' +
+            '</div>' +
+            (data.remarks ? '<div style="font-size:0.74rem;color:#475569;margin-top:6px;background:#FFFDE7;border:1px solid #FFF59D;border-radius:6px;padding:5px 8px;"><b>Remarks:</b> ' + escHtml(data.remarks) + '</div>' : '') +
+            '<div style="margin-top:10px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:8px 10px;font-size:0.68rem;color:#334155;line-height:1.45;">' +
+                '<div style="font-weight:900;color:#0F172A;font-size:0.72rem;margin-bottom:4px;border-bottom:1px dashed #CBD5E1;padding-bottom:3px;">📜 NEAR-EXPIRY RETURN TERMS &amp; CONDITIONS</div>' +
+                '<div>1. <b>Intimation Time:</b> Near-expiry stock must be intimated <b>3–6 months prior</b> to expiry date as per company policy.</div>' +
+                '<div>2. <b>Stock Condition:</b> Items must be <b>unopened, intact, in original packing</b> with clear Batch No. &amp; Expiry Date (torn/damaged packs not accepted).</div>' +
+                '<div>3. <b>ERP Verification:</b> This intimation is subject to <b>physical inspection &amp; ERP approval</b> before Return / Credit Voucher generation.</div>' +
+                '<div>4. <b>Claim Settlement:</b> Approved claims are adjusted via <b>Credit Note / Replacement</b> once Return Voucher is posted in ERP.</div>' +
+                '<div>5. <b>Policy Check:</b> Non-returnable or already-expired items outside policy limits may be adjusted or declined upon verification.</div>' +
+            '</div>' +
             '</div>';
     }
+
+    window.printIntimReceipt = function() {
+        var el = document.getElementById('intimPrintableReceipt');
+        if (!el) return;
+        var w = window.open('', '_blank');
+        if (w) {
+            w.document.write('<!DOCTYPE html><html><head><title>Intimation Receipt - Elahi Enterprises</title><style>body{font-family:Arial,sans-serif;padding:12px;}</style></head><body>' + el.outerHTML + '<script>window.onload=function(){window.print();};<\/script></body></html>');
+            w.document.close();
+        } else {
+            window.print();
+        }
+    };
 
     window.openIntimPreview = function(customData) {
         var data = customData || {
@@ -5513,10 +5559,40 @@ window.startEditingOrder = function(idx) {
 
     function resetIntimDraftAfterSubmit() {
         intimState.draftItems = [];
+        intimState.editingCloudIds = null;
+        intimState.editingLocalId = null;
         saveDrafts();
         var remEl = document.getElementById('intimRemarks');
         if (remEl) remEl.value = '';
+        var banner = document.getElementById('intimEditingBanner');
+        if (banner) banner.style.display = 'none';
     }
+
+    function deleteOldPendingIntimRows(cloudIds, localId) {
+        if (localId) {
+            try {
+                var locList = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
+                locList = locList.filter(function(x) { return x.localId !== localId; });
+                localStorage.setItem('ee_intim_local_history', JSON.stringify(locList));
+            } catch (e) {}
+        }
+        if (Array.isArray(cloudIds) && cloudIds.length) {
+            return fetch(SUPA_URL + '/rest/v1/near_expiry_intimations?id=in.(' + cloudIds.join(',') + ')', {
+                method: 'DELETE',
+                keepalive: true,
+                headers: {
+                    'apikey': SUPA_KEY,
+                    'Authorization': 'Bearer ' + SUPA_KEY
+                }
+            }).catch(function() {});
+        }
+        return Promise.resolve();
+    }
+
+    window.cancelIntimEdit = function() {
+        resetIntimDraftAfterSubmit();
+        window.switchIntimSubTab('history');
+    };
 
     window.openIntimSubmitOptions = function() {
         if (!getValidatedIntimForm()) return;
@@ -5533,24 +5609,28 @@ window.startEditingOrder = function(idx) {
     window.submitIntimationByWhatsApp = function() {
         var form = getValidatedIntimForm();
         if (!form) return;
+        var editIds = intimState.editingCloudIds;
+        var editLocId = intimState.editingLocalId;
         var payload = buildIntimCloudPayload(form, 'WhatsApp');
         saveIntimLocalBackup(form, 'WhatsApp', false);
         resetIntimDraftAfterSubmit();
         window.closeIntimSubmitOptions();
 
-        // Sync to Supabase in background (keepalive survives switching to WhatsApp)
-        fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
-            method: 'POST',
-            keepalive: true,
-            headers: {
-                'Content-Type': 'application/json; charset=utf-8',
-                'apikey': SUPA_KEY,
-                'Authorization': 'Bearer ' + SUPA_KEY,
-                'Prefer': 'return=representation'
-            },
-            body: JSON.stringify(payload)
+        // Replace old pending rows if editing, then sync updated rows to Supabase
+        deleteOldPendingIntimRows(editIds, editLocId).then(function() {
+            return fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
+                method: 'POST',
+                keepalive: true,
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'apikey': SUPA_KEY,
+                    'Authorization': 'Bearer ' + SUPA_KEY,
+                    'Prefer': 'return=representation'
+                },
+                body: JSON.stringify(payload)
+            });
         }).then(function(res) {
-            if (res.ok) {
+            if (res && res.ok) {
                 try {
                     var list = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
                     if (list[0] && list[0].sender === form.sender && !list[0].synced) {
@@ -5573,19 +5653,24 @@ window.startEditingOrder = function(idx) {
     window.submitIntimationToSystem = function() {
         var form = getValidatedIntimForm();
         if (!form) return;
+        var editIds = intimState.editingCloudIds;
+        var editLocId = intimState.editingLocalId;
         var btnSys = document.getElementById('btnIntimChoiceSys');
         if (btnSys) { btnSys.disabled = true; btnSys.textContent = '⏳ Uploading to System...'; }
 
         var payload = buildIntimCloudPayload(form, 'System');
-        fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json; charset=utf-8',
-                'apikey': SUPA_KEY,
-                'Authorization': 'Bearer ' + SUPA_KEY,
-                'Prefer': 'return=representation'
-            },
-            body: JSON.stringify(payload)
+        deleteOldPendingIntimRows(editIds, editLocId)
+        .then(function() {
+            return fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'apikey': SUPA_KEY,
+                    'Authorization': 'Bearer ' + SUPA_KEY,
+                    'Prefer': 'return=representation'
+                },
+                body: JSON.stringify(payload)
+            });
         })
         .then(function(res) {
             if (!res.ok) {
@@ -5600,9 +5685,9 @@ window.startEditingOrder = function(idx) {
             resetIntimDraftAfterSubmit();
             window.closeIntimSubmitOptions();
             if (typeof showToast === 'function') {
-                showToast('✅ Intimation Uploaded to System!');
+                showToast(editIds ? '✅ Intimation Updated in System!' : '✅ Intimation Uploaded to System!');
             } else {
-                alert('✅ Intimation Uploaded to System!');
+                alert(editIds ? '✅ Intimation Updated in System!' : '✅ Intimation Uploaded to System!');
             }
             window.switchIntimSubTab('history');
         })
@@ -5842,8 +5927,9 @@ window.startEditingOrder = function(idx) {
                     '<div style="font-size:0.72rem;color:#64748B;margin-bottom:4px;">Date: ' + escHtml(dtStr) + ' • ' + g.items.length + ' item(s) • <b style="color:#00875A;">Rs. ' + total.toFixed(2) + '</b></div>' +
                     renderIntimTrackerBar(g) +
                     itemsHtml +
-                    '<div style="display:flex;gap:8px;margin-top:8px;">' +
-                    '<button type="button" onclick="previewHistoryGroup(' + gIdx + ')" style="flex:1;background:#37474F;color:white;border:none;border-radius:7px;padding:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">👁 Receipt / WhatsApp</button>' +
+                    '<div style="display:flex;gap:6px;margin-top:8px;">' +
+                    ((stLower === 'pending' && !g.intimationNo && !g.returnVoucherNo) ? '<button type="button" onclick="editHistoryGroup(' + gIdx + ')" style="background:#FFF3E0;color:#E65100;border:1px solid #FFCC80;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">✏️ Edit</button>' : '') +
+                    '<button type="button" onclick="previewHistoryGroup(' + gIdx + ')" style="flex:1;background:#37474F;color:white;border:none;border-radius:7px;padding:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">👁 Receipt &amp; Terms</button>' +
                     (!g.isLocalOnly && stLower === 'pending' ? '<button type="button" onclick="deleteHistoryGroup(' + gIdx + ')" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">🗑 Delete</button>' : '') +
                     '</div>' +
                     '</div>';
@@ -5855,6 +5941,45 @@ window.startEditingOrder = function(idx) {
         });
     };
 
+    window.editHistoryGroup = function(gIdx) {
+        var g = intimState.historyGroups[gIdx];
+        if (!g || !g.items || !g.items.length) return;
+        var stLower = String(g.status || 'Pending').toLowerCase();
+        if (stLower !== 'pending' || g.intimationNo || g.returnVoucherNo) {
+            alert('⚠️ This intimation has already been processed in ERP and cannot be edited.');
+            return;
+        }
+        intimState.custCode = g.customerId || '';
+        var custNameEl = document.getElementById('intimCustName');
+        if (custNameEl) custNameEl.value = g.customerName || '';
+        var codeLbl = document.getElementById('intimCustCodeLabel');
+        if (codeLbl) codeLbl.textContent = 'Customer Code: ' + (intimState.custCode || 'NOT SELECTED');
+        var senderEl = document.getElementById('intimSenderName');
+        if (senderEl && g.sender) senderEl.value = g.sender;
+        var remEl = document.getElementById('intimRemarks');
+        if (remEl) remEl.value = g.remarks || '';
+
+        intimState.draftItems = g.items.map(function(it) {
+            var p = parseFloat(it.price || 0);
+            return {
+                name: it.item_name || it.name || '',
+                batch: it.batch_no || it.batch || '',
+                expiry: it.expiry_date || it.expiry || '',
+                qty: parseInt(it.qty, 10) || 1,
+                tradePrice: p,
+                discount: 0,
+                netPrice: p
+            };
+        });
+        intimState.editingCloudIds = g.items.map(function(it) { return it.id; }).filter(Boolean);
+        intimState.editingLocalId = g.isLocalOnly ? g.key : null;
+        saveDrafts();
+        var banner = document.getElementById('intimEditingBanner');
+        if (banner) banner.style.display = 'flex';
+        window.switchIntimSubTab('log');
+        if (typeof showToast === 'function') showToast('✏️ Loaded into Log Intimation for editing');
+    };
+
     window.previewHistoryGroup = function(gIdx) {
         var g = intimState.historyGroups[gIdx];
         if (!g) return;
@@ -5863,7 +5988,12 @@ window.startEditingOrder = function(idx) {
             custName: g.customerName,
             address: g.remarks || '',
             sender: g.sender || (g.loggedBy || '').split('|')[0].trim(),
+            channel: g.channel || 'System',
+            status: g.status || 'Pending',
+            createdAt: g.createdAt || '',
             intimationNo: g.intimationNo,
+            approvalDate: g.approvalDate || '',
+            returnVoucherNo: g.returnVoucherNo || '',
             remarks: g.remarks,
             items: g.items
         });
