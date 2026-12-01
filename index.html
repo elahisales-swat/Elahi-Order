@@ -1262,7 +1262,22 @@
 
       <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px;">
         <button type="button" class="intim-btn intim-btn-preview" onclick="openIntimPreview()">👁 Preview</button>
-        <button type="button" class="intim-btn intim-btn-submit" id="btnSubmitIntimation" onclick="submitIntimationToCloud()">✅ Submit Intimation</button>
+        <button type="button" class="intim-btn intim-btn-submit" id="btnSubmitIntimation" onclick="openIntimSubmitOptions()">✅ SUBMIT</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT CHOICE MODAL (SENT BY WHATSAPP / UPLOAD TO SYSTEM) -->
+  <div id="intimSubmitChoiceModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:26000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);">
+    <div style="background:#FFFFFF;width:100%;max-width:380px;border-radius:16px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.35);">
+      <div style="background:linear-gradient(135deg,#00875A,#006644);color:white;padding:14px 16px;text-align:center;">
+        <div style="font-size:1rem;font-weight:900;">📤 Submit Near-Expiry Intimation</div>
+        <div style="font-size:0.75rem;opacity:0.9;margin-top:2px;">Choose how you want to send this intimation</div>
+      </div>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+        <button type="button" id="btnIntimChoiceWa" onclick="submitIntimationByWhatsApp()" style="width:100%;padding:13px 14px;border:none;border-radius:10px;background:linear-gradient(135deg,#25D366,#128C7E);color:white;font-size:0.9rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px rgba(37,211,102,0.35);">📲 SENT BY WHATSAPP</button>
+        <button type="button" id="btnIntimChoiceSys" onclick="submitIntimationToSystem()" style="width:100%;padding:13px 14px;border:none;border-radius:10px;background:linear-gradient(135deg,#1565c0,#0d47a1);color:white;font-size:0.9rem;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 3px 10px rgba(21,101,192,0.35);">☁️ UPLOAD TO SYSTEM</button>
+        <button type="button" onclick="closeIntimSubmitOptions()" style="width:100%;padding:10px;border:1.5px solid #E2E8F0;border-radius:10px;background:#F8FAFC;color:#475569;font-size:0.82rem;font-weight:800;cursor:pointer;">Cancel</button>
       </div>
     </div>
   </div>
@@ -2239,7 +2254,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.6</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.7</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2635,8 +2650,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 7;
-window.ELAHI_APP_VERSION_NAME = "1.6";
+window.ELAHI_APP_VERSION_CODE = 8;
+window.ELAHI_APP_VERSION_NAME = "1.7";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -5394,17 +5409,15 @@ window.startEditingOrder = function(idx) {
         document.getElementById('intimPreviewModal').style.display = 'flex';
     };
 
-    window.shareIntimPreviewToWhatsApp = function() {
-        var d = intimState.previewData;
-        if (!d) return;
+    function buildIntimWhatsAppUrl(d) {
         var total = 0;
         var lines = [
             '*ELAHI ENTERPRISES*',
-            '*Intimation Receipt*',
+            '*Near-Expiry Intimation*',
             '---------------------------------------',
             '*Customer:* ' + d.custName + (d.custCode ? ' (' + d.custCode + ')' : ''),
             '*Address/Region:* ' + (d.address || '-'),
-            '*Logged By (Sent By):* ' + (d.sender || '-'),
+            '*WhatsApp / Sent By:* ' + (d.sender || '-'),
             '---------------------------------------',
             '*Items Logged:*',
             ''
@@ -5423,43 +5436,147 @@ window.startEditingOrder = function(idx) {
         lines.push('*Total Expiry Value:* Rs. ' + total.toFixed(2));
         if (d.remarks) lines.push('*Remarks:* ' + d.remarks);
         var waNum = getReceiverWhatsApp();
-        var url = 'https://api.whatsapp.com/send?phone=' + waNum + '&text=' + encodeURIComponent(lines.join('\n'));
-        window.location.href = url;
+        return 'https://api.whatsapp.com/send?phone=' + waNum + '&text=' + encodeURIComponent(lines.join('\n'));
+    }
+
+    window.shareIntimPreviewToWhatsApp = function() {
+        var d = intimState.previewData;
+        if (!d) return;
+        window.location.href = buildIntimWhatsAppUrl(d);
     };
 
-    // ---- Submit to Supabase ----
-    window.submitIntimationToCloud = function() {
+    function getValidatedIntimForm() {
         var sender = (document.getElementById('intimSenderName').value || '').trim();
         var custName = (document.getElementById('intimCustName').value || '').trim();
         var address = (document.getElementById('intimCustAddress').value || '').trim();
         var remarks = (document.getElementById('intimRemarks').value || '').trim();
+        if (!sender) { alert('Please enter Customer WhatsApp Number *'); return null; }
+        if (!custName) { alert('Please select Customer / Chemist *'); return null; }
+        if (!intimState.draftItems.length) { alert('Please add at least one product.'); return null; }
+        return {
+            custCode: intimState.custCode || '',
+            custName: custName,
+            address: address,
+            sender: sender,
+            remarks: remarks,
+            items: intimState.draftItems.slice()
+        };
+    }
 
-        if (!sender) { alert('Please enter Customer WhatsApp Number *'); return; }
-        if (!custName) { alert('Please select Customer / Chemist *'); return; }
-        if (!intimState.draftItems.length) { alert('Please add at least one product.'); return; }
-
-        var btn = document.getElementById('btnSubmitIntimation');
-        if (btn) { btn.disabled = true; btn.textContent = '⏳ Uploading...'; }
-
-        var loggedBy = sender;
-        var payload = intimState.draftItems.map(function(it) {
+    function buildIntimCloudPayload(form, channel) {
+        var chTag = (channel === 'WhatsApp') ? 'WhatsApp' : 'System';
+        var noteText = form.remarks || form.address || '';
+        var loggedBy = chTag + ' | ' + form.sender + (noteText ? (' | ' + noteText) : '');
+        return form.items.map(function(it) {
             return {
-                customer_id: intimState.custCode || '',
-                customer_name: custName,
+                customer_id: form.custCode || '',
+                customer_name: form.custName,
                 item_name: it.name,
                 batch_no: it.batch,
                 expiry_date: it.expiry,
-                qty: it.qty,
-                price: Number(it.netPrice.toFixed(2)),
-                trade_price: Number(it.tradePrice.toFixed(2)),
-                discount_percent: Number(it.discount.toFixed(2)),
+                qty: parseInt(it.qty, 10) || 0,
+                price: Number(Number(it.netPrice || 0).toFixed(2)),
                 logged_by: loggedBy,
                 status: 'Pending',
-                intimation_no: '',
-                remarks: remarks || address
+                intimation_no: ''
             };
         });
+    }
 
+    function saveIntimLocalBackup(form, channel, synced) {
+        try {
+            var list = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
+            list.unshift({
+                localId: 'INT-' + Date.now(),
+                channel: channel,
+                synced: !!synced,
+                customerId: form.custCode || '',
+                customerName: form.custName,
+                address: form.address || '',
+                sender: form.sender,
+                remarks: form.remarks || '',
+                createdAt: new Date().toISOString(),
+                items: form.items.map(function(it) {
+                    return {
+                        item_name: it.name,
+                        batch_no: it.batch,
+                        expiry_date: it.expiry,
+                        qty: parseInt(it.qty, 10) || 0,
+                        price: Number(Number(it.netPrice || 0).toFixed(2))
+                    };
+                })
+            });
+            if (list.length > 30) list = list.slice(0, 30);
+            localStorage.setItem('ee_intim_local_history', JSON.stringify(list));
+        } catch (e) {}
+    }
+
+    function resetIntimDraftAfterSubmit() {
+        intimState.draftItems = [];
+        saveDrafts();
+        var remEl = document.getElementById('intimRemarks');
+        if (remEl) remEl.value = '';
+    }
+
+    window.openIntimSubmitOptions = function() {
+        if (!getValidatedIntimForm()) return;
+        var modal = document.getElementById('intimSubmitChoiceModal');
+        if (modal) modal.style.display = 'flex';
+    };
+
+    window.closeIntimSubmitOptions = function() {
+        var modal = document.getElementById('intimSubmitChoiceModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    // Option 1: SENT BY WHATSAPP (sends WhatsApp, saves local backup, syncs to Supabase, opens Tracker History)
+    window.submitIntimationByWhatsApp = function() {
+        var form = getValidatedIntimForm();
+        if (!form) return;
+        var payload = buildIntimCloudPayload(form, 'WhatsApp');
+        saveIntimLocalBackup(form, 'WhatsApp', false);
+        resetIntimDraftAfterSubmit();
+        window.closeIntimSubmitOptions();
+
+        // Sync to Supabase in background (keepalive survives switching to WhatsApp)
+        fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
+            method: 'POST',
+            keepalive: true,
+            headers: {
+                'Content-Type': 'application/json; charset=utf-8',
+                'apikey': SUPA_KEY,
+                'Authorization': 'Bearer ' + SUPA_KEY,
+                'Prefer': 'return=representation'
+            },
+            body: JSON.stringify(payload)
+        }).then(function(res) {
+            if (res.ok) {
+                try {
+                    var list = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
+                    if (list[0] && list[0].sender === form.sender && !list[0].synced) {
+                        list[0].synced = true;
+                        localStorage.setItem('ee_intim_local_history', JSON.stringify(list));
+                    }
+                } catch (e) {}
+            }
+        }).catch(function() {});
+
+        var waUrl = buildIntimWhatsAppUrl(form);
+        window.switchIntimSubTab('history');
+        var waWin = window.open(waUrl, '_blank');
+        if (!waWin) {
+            window.location.href = waUrl;
+        }
+    };
+
+    // Option 2: UPLOAD TO SYSTEM (direct Supabase upload + opens Tracker History)
+    window.submitIntimationToSystem = function() {
+        var form = getValidatedIntimForm();
+        if (!form) return;
+        var btnSys = document.getElementById('btnIntimChoiceSys');
+        if (btnSys) { btnSys.disabled = true; btnSys.textContent = '⏳ Uploading to System...'; }
+
+        var payload = buildIntimCloudPayload(form, 'System');
         fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
             method: 'POST',
             headers: {
@@ -5471,23 +5588,114 @@ window.startEditingOrder = function(idx) {
             body: JSON.stringify(payload)
         })
         .then(function(res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (!res.ok) {
+                return res.text().then(function(txt) {
+                    throw new Error('HTTP ' + res.status + (txt ? ': ' + txt : ''));
+                });
+            }
             return res.json();
         })
         .then(function() {
-            intimState.draftItems = [];
-            saveDrafts();
-            document.getElementById('intimRemarks').value = '';
-            alert('✅ Intimation Saved Successfully!');
+            saveIntimLocalBackup(form, 'System', true);
+            resetIntimDraftAfterSubmit();
+            window.closeIntimSubmitOptions();
+            if (typeof showToast === 'function') {
+                showToast('✅ Intimation Uploaded to System!');
+            } else {
+                alert('✅ Intimation Uploaded to System!');
+            }
             window.switchIntimSubTab('history');
         })
         .catch(function(err) {
             alert('❌ Submission failed: ' + err.message);
         })
         .finally(function() {
-            if (btn) { btn.disabled = false; btn.textContent = '✅ Submit Intimation'; }
+            if (btnSys) { btnSys.disabled = false; btnSys.textContent = '☁️ UPLOAD TO SYSTEM'; }
         });
     };
+
+    // Backward-compatible alias
+    window.submitIntimationToCloud = window.openIntimSubmitOptions;
+
+    function parseIntimChannelAndMeta(loggedBy) {
+        var raw = String(loggedBy || '');
+        var channel = 'System';
+        var sender = raw;
+        var remarks = '';
+        if (raw.indexOf('WhatsApp | ') === 0) {
+            channel = 'WhatsApp';
+            var partsW = raw.split(' | ');
+            sender = partsW[1] || '';
+            remarks = partsW.slice(2).join(' | ');
+        } else if (raw.indexOf('System | ') === 0) {
+            channel = 'System';
+            var partsS = raw.split(' | ');
+            sender = partsS[1] || '';
+            remarks = partsS.slice(2).join(' | ');
+        }
+        return { channel: channel, sender: sender, remarks: remarks };
+    }
+
+    function renderIntimTrackerBar(g) {
+        var st = String(g.status || 'Pending').trim();
+        var stLower = st.toLowerCase();
+        var stage = 1;
+        var statusTitle = '🟡 Pending Office Review';
+        var statusSub = g.isLocalOnly
+            ? 'Sent via ' + g.channel + ' — syncing to ERP cloud...'
+            : 'Received in cloud — waiting to be loaded into ERP';
+        var refBadge = '';
+        var pillBg = '#FFF8E1';
+        var pillColor = '#EF6C00';
+
+        if (stLower === 'posted' || stLower === 'settled' || stLower === 'returned' || stLower === 'completed' || g.returnVoucherNo) {
+            stage = 3;
+            statusTitle = '🟢 Return / Voucher Posted in ERP';
+            statusSub = 'Claim / Expiry return has been processed in ERP';
+            pillBg = '#E8F5E9';
+            pillColor = '#2E7D32';
+            var refs = [];
+            if (g.intimationNo) refs.push('Intimation #' + escHtml(g.intimationNo));
+            if (g.returnVoucherNo) refs.push('Voucher #' + escHtml(g.returnVoucherNo));
+            if (g.approvalDate) refs.push('Approved: ' + escHtml(String(g.approvalDate).slice(0, 10)));
+            refBadge = refs.join(' • ');
+        } else if (stLower === 'approved' || stLower === 'unposted' || stLower === 'booked' || g.intimationNo) {
+            stage = 2;
+            statusTitle = '🔵 Approved & Loaded in ERP';
+            statusSub = 'Intimation entered in ERP — return voucher pending';
+            pillBg = '#E3F2FD';
+            pillColor = '#1565C0';
+            var refs2 = [];
+            if (g.intimationNo) refs2.push('Intimation #' + escHtml(g.intimationNo));
+            if (g.approvalDate) refs2.push('Approved: ' + escHtml(String(g.approvalDate).slice(0, 10)));
+            refBadge = refs2.join(' • ');
+        }
+
+        var fillPct = stage === 1 ? '0%' : (stage === 2 ? '50%' : '100%');
+        return '<div style="background:#F8FAFC;border-radius:10px;padding:10px;border:1px solid #E2E8F0;margin:8px 0;">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;position:relative;margin-bottom:10px;padding:0 18px;">' +
+                '<div style="position:absolute;top:11px;left:28px;right:28px;height:4px;background:#E2E8F0;z-index:1;"></div>' +
+                '<div style="position:absolute;top:11px;left:28px;width:calc((100% - 56px) * ' + (stage === 1 ? '0' : (stage === 2 ? '0.5' : '1')) + ');height:4px;background:#00C853;z-index:2;transition:width 0.5s ease;"></div>' +
+                '<div style="display:flex;flex-direction:column;align-items:center;z-index:3;">' +
+                    '<div style="width:22px;height:22px;border-radius:50%;background:#00C853;color:#fff;font-size:0.65rem;font-weight:900;display:flex;align-items:center;justify-content:center;">✓</div>' +
+                    '<span style="font-size:0.6rem;font-weight:800;color:#00875A;margin-top:3px;">Sent</span>' +
+                '</div>' +
+                '<div style="display:flex;flex-direction:column;align-items:center;z-index:3;">' +
+                    '<div style="width:22px;height:22px;border-radius:50%;background:' + (stage >= 2 ? '#00C853' : '#CBD5E1') + ';color:#fff;font-size:0.65rem;font-weight:900;display:flex;align-items:center;justify-content:center;">' + (stage >= 2 ? '✓' : '2') + '</div>' +
+                    '<span style="font-size:0.6rem;font-weight:800;color:' + (stage >= 2 ? '#00875A' : '#64748B') + ';margin-top:3px;">Approved in ERP</span>' +
+                '</div>' +
+                '<div style="display:flex;flex-direction:column;align-items:center;z-index:3;">' +
+                    '<div style="width:22px;height:22px;border-radius:50%;background:' + (stage >= 3 ? '#00C853' : '#CBD5E1') + ';color:#fff;font-size:0.65rem;font-weight:900;display:flex;align-items:center;justify-content:center;">' + (stage >= 3 ? '✓' : '3') + '</div>' +
+                    '<span style="font-size:0.6rem;font-weight:800;color:' + (stage >= 3 ? '#00875A' : '#64748B') + ';margin-top:3px;">Return Posted</span>' +
+                '</div>' +
+            '</div>' +
+            '<div style="text-align:center;padding:7px 8px;border-radius:8px;background:' + pillBg + ';">' +
+                '<div style="font-size:0.75rem;font-weight:900;color:' + pillColor + ';">' + statusTitle + '</div>' +
+                '<div style="font-size:0.66rem;font-weight:600;color:#475569;margin-top:2px;">' + statusSub + '</div>' +
+                (refBadge ? '<div style="margin-top:5px;display:inline-block;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:6px;padding:3px 8px;font-size:0.68rem;font-weight:800;color:' + pillColor + ';">' + refBadge + '</div>' : '') +
+            '</div>' +
+        '</div>';
+    }
 
     // ---- Tracker History ----
     window.loadIntimTrackerHistory = function() {
@@ -5497,13 +5705,13 @@ window.startEditingOrder = function(idx) {
         var custCode = intimState.custCode;
         var saved = (typeof window.getSavedCustomerProfile === 'function') ? window.getSavedCustomerProfile() : null;
         if (!custCode && saved && saved.code) custCode = saved.code;
-        if (!sender && saved && saved.name) sender = saved.name;
+        if (!sender) sender = (localStorage.getItem('user_whatsapp_number') || '').trim();
 
         if (!custCode && !sender) {
             listEl.innerHTML = '<div class="intim-card" style="text-align:center;color:#64748B;font-size:0.84rem;">Select a customer first to view Tracker History.</div>';
             return;
         }
-        if (sumEl) sumEl.textContent = '⏳ Loading from cloud...';
+        if (sumEl) sumEl.textContent = '⏳ Checking live ERP status...';
 
         var filterParam = custCode
             ? ('customer_id=eq.' + encodeURIComponent(custCode))
@@ -5524,25 +5732,91 @@ window.startEditingOrder = function(idx) {
             var groupsMap = {};
             var groups = [];
             (rows || []).forEach(function(r) {
-                var key = (r.customer_id || '') + '|' + (r.logged_by || '') + '|' + (r.intimation_no || '') + '|' + (r.status || 'Pending');
+                var tsMin = r.created_at ? String(r.created_at).slice(0, 16) : '';
+                var key = (r.customer_id || '') + '|' + (r.logged_by || '') + '|' + (r.intimation_no || '') + '|' + (r.status || 'Pending') + '|' + tsMin;
+                var meta = parseIntimChannelAndMeta(r.logged_by);
                 if (!groupsMap[key]) {
                     groupsMap[key] = {
                         key: key,
                         customerId: r.customer_id || '',
                         customerName: r.customer_name || '',
                         loggedBy: r.logged_by || '',
+                        channel: meta.channel,
+                        sender: meta.sender,
+                        remarks: meta.remarks,
                         status: r.status || 'Pending',
                         intimationNo: r.intimation_no || '',
+                        approvalDate: r.approval_date || '',
+                        returnVoucherNo: r.return_voucher_no || '',
                         createdAt: r.created_at || '',
-                        remarks: r.remarks || '',
+                        isLocalOnly: false,
                         items: []
                     };
                     groups.push(groupsMap[key]);
                 }
                 groupsMap[key].items.push(r);
             });
+
+            // Auto-recover any unsynced local backups (e.g. WhatsApp switch interrupted network)
+            try {
+                var localList = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
+                localList.forEach(function(loc) {
+                    if (custCode && loc.customerId && loc.customerId !== custCode) return;
+                    var alreadyInCloud = groups.some(function(g) {
+                        return g.customerName === loc.customerName && g.items.length === loc.items.length &&
+                            g.items[0] && loc.items[0] && g.items[0].item_name === loc.items[0].item_name && g.items[0].batch_no === loc.items[0].batch_no;
+                    });
+                    if (!alreadyInCloud) {
+                        groups.unshift({
+                            key: loc.localId,
+                            customerId: loc.customerId || '',
+                            customerName: loc.customerName || '',
+                            loggedBy: loc.channel + ' | ' + loc.sender + (loc.remarks ? ' | ' + loc.remarks : ''),
+                            channel: loc.channel || 'WhatsApp',
+                            sender: loc.sender || '',
+                            remarks: loc.remarks || '',
+                            status: 'Pending',
+                            intimationNo: '',
+                            approvalDate: '',
+                            returnVoucherNo: '',
+                            createdAt: loc.createdAt || '',
+                            isLocalOnly: true,
+                            items: loc.items || []
+                        });
+                        if (!loc.synced) {
+                            loc.synced = true;
+                            localStorage.setItem('ee_intim_local_history', JSON.stringify(localList));
+                            var recPayload = (loc.items || []).map(function(it) {
+                                return {
+                                    customer_id: loc.customerId || '',
+                                    customer_name: loc.customerName,
+                                    item_name: it.item_name,
+                                    batch_no: it.batch_no,
+                                    expiry_date: it.expiry_date,
+                                    qty: parseInt(it.qty, 10) || 0,
+                                    price: Number(it.price || 0),
+                                    logged_by: (loc.channel || 'WhatsApp') + ' | ' + (loc.sender || '') + (loc.remarks ? ' | ' + loc.remarks : ''),
+                                    status: 'Pending',
+                                    intimation_no: ''
+                                };
+                            });
+                            if (recPayload.length) {
+                                fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json; charset=utf-8', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+                                    body: JSON.stringify(recPayload)
+                                }).then(function(r) {
+                                    if (r.ok) setTimeout(window.loadIntimTrackerHistory, 1200);
+                                }).catch(function() {});
+                            }
+                        }
+                    }
+                });
+            } catch (e) {}
+
             intimState.historyGroups = groups;
-            if (sumEl) sumEl.textContent = groups.length + ' intimation group(s) found';
+            var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            if (sumEl) sumEl.textContent = groups.length + ' intimation(s) • Checked ' + nowStr;
             if (!groups.length) {
                 listEl.innerHTML = '<div class="intim-card" style="text-align:center;color:#64748B;font-size:0.84rem;">No intimations logged yet.</div>';
                 return;
@@ -5550,7 +5824,9 @@ window.startEditingOrder = function(idx) {
             listEl.innerHTML = groups.map(function(g, gIdx) {
                 var total = g.items.reduce(function(acc, it) { return acc + (parseInt(it.qty, 10) || 0) * (parseFloat(it.price) || 0); }, 0);
                 var stLower = g.status.toLowerCase();
-                var badgeCls = stLower === 'posted' ? 'intim-status-posted' : (stLower === 'approved' || stLower === 'unposted' ? 'intim-status-approved' : 'intim-status-pending');
+                var chBadge = g.channel === 'WhatsApp'
+                    ? '<span style="background:#25D366;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">📲 WhatsApp</span>'
+                    : '<span style="background:#1565C0;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">☁️ System</span>';
                 var dtStr = g.createdAt ? String(g.createdAt).slice(0, 10) : '';
                 var itemsHtml = g.items.map(function(it) {
                     return '<div style="font-size:0.74rem;color:#334155;padding:4px 0;border-top:1px dashed #E2E8F0;display:flex;justify-content:space-between;gap:6px;">' +
@@ -5559,15 +5835,16 @@ window.startEditingOrder = function(idx) {
                         '</div>';
                 }).join('');
                 return '<div class="intim-card">' +
-                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap;">' +
                     '<span style="font-weight:900;font-size:0.84rem;color:#0F172A;">' + escHtml(g.customerName) + '</span>' +
-                    '<span class="intim-status-badge ' + badgeCls + '">' + escHtml(g.status) + (g.intimationNo ? ' #' + escHtml(g.intimationNo) : '') + '</span>' +
+                    chBadge +
                     '</div>' +
-                    '<div style="font-size:0.72rem;color:#64748B;margin-bottom:6px;">Date: ' + escHtml(dtStr) + ' • ' + g.items.length + ' item(s) • <b style="color:#00875A;">Rs. ' + total.toFixed(2) + '</b></div>' +
+                    '<div style="font-size:0.72rem;color:#64748B;margin-bottom:4px;">Date: ' + escHtml(dtStr) + ' • ' + g.items.length + ' item(s) • <b style="color:#00875A;">Rs. ' + total.toFixed(2) + '</b></div>' +
+                    renderIntimTrackerBar(g) +
                     itemsHtml +
                     '<div style="display:flex;gap:8px;margin-top:8px;">' +
                     '<button type="button" onclick="previewHistoryGroup(' + gIdx + ')" style="flex:1;background:#37474F;color:white;border:none;border-radius:7px;padding:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">👁 Receipt / WhatsApp</button>' +
-                    (stLower === 'pending' ? '<button type="button" onclick="deleteHistoryGroup(' + gIdx + ')" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">🗑 Delete</button>' : '') +
+                    (!g.isLocalOnly && stLower === 'pending' ? '<button type="button" onclick="deleteHistoryGroup(' + gIdx + ')" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">🗑 Delete</button>' : '') +
                     '</div>' +
                     '</div>';
             }).join('');
@@ -5585,7 +5862,7 @@ window.startEditingOrder = function(idx) {
             custCode: g.customerId,
             custName: g.customerName,
             address: g.remarks || '',
-            sender: (g.loggedBy || '').split('|')[0].trim(),
+            sender: g.sender || (g.loggedBy || '').split('|')[0].trim(),
             intimationNo: g.intimationNo,
             remarks: g.remarks,
             items: g.items
