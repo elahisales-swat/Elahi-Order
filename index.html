@@ -1493,7 +1493,10 @@
           <div style="color:rgba(255,255,255,0.7);font-size:0.7rem;font-weight:500;" id="historySubtitle">Loading...</div>
         </div>
       </div>
-      <button onclick="closeHistory()" style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);color:white;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;">✕</button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button id="btnRefreshHistoryStatus" onclick="refreshHistoryStatus()" style="background:rgba(255,255,255,0.2);border:1.5px solid rgba(255,255,255,0.35);color:white;border-radius:8px;padding:5px 10px;font-size:0.72rem;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:4px;">🔄 Refresh</button>
+        <button onclick="closeHistory()" style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);color:white;border-radius:50%;width:32px;height:32px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;">✕</button>
+      </div>
     </div>
   </div>
 
@@ -2236,7 +2239,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.5</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.6</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2632,8 +2635,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 6;
-window.ELAHI_APP_VERSION_NAME = "1.5";
+window.ELAHI_APP_VERSION_CODE = 7;
+window.ELAHI_APP_VERSION_NAME = "1.6";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -3405,13 +3408,118 @@ window.doRefresh = function() {
         }
     };
 
-    // Top Cart Button: SEND BY WHATSAPP (only sends WhatsApp message, never shows Photo 4 confirmation modal)
+    // Shared helper: save/update order in localStorage ee_order_history and reset cart/editing state
+    window.saveOrderToHistoryRecord = function(payload, channel) {
+        if (!payload || !payload.orderId) return;
+        var historyItems = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
+        var custId = (payload.items && payload.items[0] && payload.items[0].customer_id) ? payload.items[0].customer_id : 'MANUAL';
+        var record = {
+            id: payload.orderId,
+            shop: payload.shop,
+            address: payload.address || '',
+            customer_id: custId,
+            whatsappNumber: payload.whatsappNumber || localStorage.getItem('user_whatsapp_number') || '',
+            channel: channel || payload.channel || 'System',
+            notes: payload.remarks || '',
+            date: payload.dateStr,
+            time: payload.timeStr,
+            totalQty: payload.totalQty,
+            totalAmt: payload.totalAmt,
+            items: payload.cartItems || []
+        };
+        var existingIdx = historyItems.findIndex(function(h) { return h.id === payload.orderId; });
+        if (existingIdx !== -1) {
+            historyItems[existingIdx] = record;
+        } else {
+            historyItems.unshift(record);
+        }
+        localStorage.setItem('ee_order_history', JSON.stringify(historyItems));
+
+        // Clear cart & editing state
+        localStorage.removeItem('editing_order_id');
+        localStorage.removeItem('pending_supabase_order');
+        try {
+            localStorage.setItem('ee_cart', '{}');
+        } catch (e) {}
+        if (typeof cart === 'object' && cart !== null) {
+            Object.keys(cart).forEach(function(k) { delete cart[k]; });
+        }
+        var remarksInput = document.getElementById('notes');
+        if (remarksInput) remarksInput.value = '';
+        if (typeof window.applySavedCustomerToOrderForm === 'function') {
+            window.applySavedCustomerToOrderForm(true);
+        }
+    };
+
+    // Top Cart Button: SEND BY WHATSAPP (sends WhatsApp, saves to History, and syncs to Supabase for live tracking)
     window.sendOrderByWhatsAppOnly = function() {
         window._skipOrderConfModal = true;
         try {
             window.submitToERP();
         } finally {
             window._skipOrderConfModal = false;
+        }
+
+        var rawPayload = localStorage.getItem('pending_supabase_order');
+        if (!rawPayload) return;
+        try {
+            var payload = JSON.parse(rawPayload);
+            var waNum = payload.whatsappNumber || localStorage.getItem('user_whatsapp_number') || '';
+            if (Array.isArray(payload.items)) {
+                payload.items = payload.items.map(function(it) {
+                    return Object.assign({}, it, {
+                        logged_by: 'WhatsApp Order | WA: ' + waNum
+                    });
+                });
+            }
+
+            // Save to local History immediately with channel='WhatsApp'
+            window.saveOrderToHistoryRecord(payload, 'WhatsApp');
+
+            // Sync to Supabase in background (keepalive survives app/tab switch to WhatsApp)
+            var supabaseUrl = "https://qlgmmxknbvgrhidvksfp.supabase.co";
+            var supabaseKey = "sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL";
+            var method = payload.isEdit ? "PATCH" : "POST";
+            var endpoint = supabaseUrl + "/rest/v1/customer_orders";
+            if (payload.isEdit) {
+                fetch(endpoint + "?remarks=ilike.*" + encodeURIComponent("[OrderId: " + payload.orderId + "]") + "*", {
+                    method: "DELETE",
+                    keepalive: true,
+                    headers: { "apikey": supabaseKey, "Authorization": "Bearer " + supabaseKey }
+                }).then(function() {
+                    return fetch(endpoint, {
+                        method: "POST",
+                        keepalive: true,
+                        headers: {
+                            "Content-Type": "application/json; charset=utf-8",
+                            "apikey": supabaseKey,
+                            "Authorization": "Bearer " + supabaseKey
+                        },
+                        body: JSON.stringify(payload.items)
+                    });
+                }).catch(function(e) { console.error("WhatsApp order cloud update failed:", e); });
+            } else {
+                fetch(endpoint, {
+                    method: "POST",
+                    keepalive: true,
+                    headers: {
+                        "Content-Type": "application/json; charset=utf-8",
+                        "apikey": supabaseKey,
+                        "Authorization": "Bearer " + supabaseKey
+                    },
+                    body: JSON.stringify(payload.items)
+                }).catch(function(e) { console.error("WhatsApp order cloud sync failed:", e); });
+            }
+
+            if (typeof updateCartBadge === 'function') updateCartBadge();
+            if (typeof render === 'function') {
+                try { render(); } catch (e) {}
+            }
+            if (typeof showToast === 'function') {
+                showToast("📲 WhatsApp order saved to History for live tracking!");
+            }
+        } catch (err) {
+            console.error("Error saving WhatsApp order to history:", err);
         }
     };
 
@@ -3632,53 +3740,13 @@ window.doRefresh = function() {
                     .then(function(response) {
                         if (!response.ok) throw new Error("HTTP Status " + response.status);
                         
-                        // Save/Update Local Order History
-                        var filteredCartEntries = [];
-                        if (typeof cart !== 'undefined') {
-                            filteredCartEntries = Object.entries(cart).filter(function(e) { return e[1] > 0; });
-                        }
-                        
-                        if (payload.isEdit) {
-                            var historyItems = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
-                            var existingIdx = historyItems.findIndex(function(h) { return h.id === payload.orderId; });
-                            if (existingIdx !== -1) {
-                                historyItems[existingIdx] = {
-                                    id: payload.orderId,
-                                    shop: payload.shop,
-                                    address: payload.address,
-                                    notes: payload.remarks,
-                                    date: payload.dateStr,
-                                    time: payload.timeStr,
-                                    totalQty: payload.totalQty,
-                                    totalAmt: payload.totalAmt,
-                                    items: payload.cartItems
-                                };
-                                localStorage.setItem('ee_order_history', JSON.stringify(historyItems));
-                            }
+                        // Save/Update Local Order History & reset cart/UI via shared helper
+                        if (typeof window.saveOrderToHistoryRecord === 'function') {
+                            window.saveOrderToHistoryRecord(payload, 'System');
                         } else {
-                            if (typeof saveOrderToHistory === 'function') {
-                                saveOrderToHistory(payload.orderId, payload.shop, payload.address, payload.remarks, filteredCartEntries, payload.totalQty, payload.totalAmt, payload.dateStr, payload.timeStr);
-                            }
-                        }
-                        
-                        // Reset cart and UI
-                        localStorage.removeItem('editing_order_id');
-                        localStorage.removeItem('pending_supabase_order');
-                        try {
-                            localStorage.setItem('ee_cart', '{}');
-                        } catch (e) {}
-                        
-                        var remarksInput = document.getElementById('notes');
-                        if (remarksInput) remarksInput.value = '';
-                        if (typeof window.applySavedCustomerToOrderForm === 'function') {
-                            window.applySavedCustomerToOrderForm(true);
-                        } else {
-                            var shopNameInput = document.getElementById('shopName');
-                            var addressInput = document.getElementById('customerCode');
-                            if (shopNameInput) shopNameInput.value = '';
-                            if (addressInput) addressInput.value = '';
-                            var codeLabel = document.getElementById('lblCustomerCodeDisplay');
-                            if (codeLabel) codeLabel.textContent = 'Customer Code: NOT SELECTED';
+                            localStorage.removeItem('editing_order_id');
+                            localStorage.removeItem('pending_supabase_order');
+                            try { localStorage.setItem('ee_cart', '{}'); } catch (e) {}
                         }
                         
                         try {
@@ -3813,7 +3881,8 @@ window.doRefresh = function() {
                 });
                 
                 if (matches.length === 0) {
-                    trackerDiv.innerHTML = '<div style="padding:10px;text-align:center;color:#ff9800;font-size:0.75rem;font-weight:700;background:#fffde7;border-radius:8px;border:1px solid #fff59d;">⏳ Submitted to Cloud (Awaiting Sync)</div>';
+                    var chLabel = order.channel === 'WhatsApp' ? 'WhatsApp' : 'App';
+                    trackerDiv.innerHTML = '<div style="padding:10px;text-align:center;color:#ef6c00;font-size:0.75rem;font-weight:700;background:#fff8e1;border-radius:8px;border:1px solid #ffe082;">⏳ Sent via ' + chLabel + ' — Syncing to Cloud for Live Tracking...</div>';
                     // Enable edit button since it's not yet approved/synced
                     var actionBtn = document.getElementById("action-btn-" + idx);
                     if (actionBtn) {
@@ -3822,17 +3891,18 @@ window.doRefresh = function() {
                         actionBtn.style.color = "#ef6c00";
                     }
                     
-                    // Auto-recovery upload of missing orders (e.g. yesterday's failed orders)
+                    // Auto-recovery upload of missing orders (e.g. WhatsApp or offline orders)
                     window.triggeredRecoveries = window.triggeredRecoveries || {};
                     if (!window.triggeredRecoveries[order.id]) {
                         window.triggeredRecoveries[order.id] = true;
                         (function(o) {
-                            var whatsappNumber = localStorage.getItem('user_whatsapp_number') || '';
+                            var whatsappNumber = o.whatsappNumber || localStorage.getItem('user_whatsapp_number') || '';
                             if (!whatsappNumber) return;
+                            var sourceTag = o.channel === 'WhatsApp' ? 'WhatsApp Order' : 'Online Form';
                             
                             var recoveryItems = o.items.map(function(it) {
                                 return {
-                                    customer_id: "MANUAL",
+                                    customer_id: o.customer_id || "MANUAL",
                                     customer_name: o.shop,
                                     address: o.address || '',
                                     remarks: (o.notes || '') + " [OrderId: " + o.id + "]",
@@ -3842,7 +3912,7 @@ window.doRefresh = function() {
                                     price: it.net || 0,
                                     status: 'Pending',
                                     booking_no: '',
-                                    logged_by: 'Online Form | WA: ' + whatsappNumber
+                                    logged_by: sourceTag + ' | WA: ' + whatsappNumber
                                 };
                             });
                             
@@ -3886,17 +3956,26 @@ window.doRefresh = function() {
                 }
                 
                 var stage = 1;
-                var statusText = "Order Submitted";
+                var statusText = "🟡 Pending Office Review";
+                var statusSub = "Order received in cloud — waiting to be loaded into ERP";
                 var erpRefInfo = "";
+                var pillBg = "#fff8e1";
+                var pillColor = "#ef6c00";
                 
                 if (status.toLowerCase() === 'unposted') {
                     stage = 2;
-                    statusText = "Approved & Booked in ERP";
-                    erpRefInfo = "Booking ID: " + displayRef;
+                    statusText = "🔵 Loaded in ERP System";
+                    statusSub = "Order booked in ERP — invoice is being prepared";
+                    erpRefInfo = displayRef ? ("Booking ID: " + displayRef) : "Booked in ERP";
+                    pillBg = "#e3f2fd";
+                    pillColor = "#1565c0";
                 } else if (status.toLowerCase() === 'posted') {
                     stage = 3;
-                    statusText = "Fully Invoiced & Dispatched";
-                    erpRefInfo = "ERP Reference: " + displayRef;
+                    statusText = "🟢 Invoice Generated & Ready";
+                    statusSub = "Invoice created in ERP — check invoiced item quantities below";
+                    erpRefInfo = displayRef ? ("Invoice / ERP Ref: " + displayRef) : "Invoiced";
+                    pillBg = "#e8f5e9";
+                    pillColor = "#2e7d32";
                 }
                 
                 var trackerBar = `
@@ -3907,12 +3986,12 @@ window.doRefresh = function() {
                             
                             <div style="display:flex;flex-direction:column;align-items:center;z-index:3;">
                                 <div style="width:24px;height:24px;border-radius:50%;background:#00c853;color:white;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:bold;box-shadow:0 0 8px rgba(0,200,83,0.5);">✓</div>
-                                <span style="font-size:0.62rem;font-weight:700;color:#00c853;margin-top:4px;">Submitted</span>
+                                <span style="font-size:0.62rem;font-weight:700;color:#00c853;margin-top:4px;">Sent</span>
                             </div>
                             
                             <div style="display:flex;flex-direction:column;align-items:center;z-index:3;">
                                 <div style="width:24px;height:24px;border-radius:50%;background:${stage >= 2 ? '#00c853' : '#e9ecef'};color:${stage >= 2 ? 'white' : '#9ea0a5'};display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:bold;box-shadow:${stage >= 2 ? '0 0 8px rgba(0,200,83,0.5)' : 'none'};transition:all 0.5s ease;">${stage >= 2 ? '✓' : '2'}</div>
-                                <span style="font-size:0.62rem;font-weight:700;color:${stage >= 2 ? '#00c853' : '#9ea0a5'};margin-top:4px;transition:all 0.5s ease;">Approved</span>
+                                <span style="font-size:0.62rem;font-weight:700;color:${stage >= 2 ? '#00c853' : '#9ea0a5'};margin-top:4px;transition:all 0.5s ease;">Loaded in ERP</span>
                             </div>
                             
                             <div style="display:flex;flex-direction:column;align-items:center;z-index:3;">
@@ -3921,9 +4000,10 @@ window.doRefresh = function() {
                             </div>
                         </div>
                         
-                        <div style="text-align:center;padding-top:4px;border-top:1px dashed #e9ecef;">
-                            <div style="font-size:0.75rem;font-weight:800;color:#1a237e;">${statusText}</div>
-                            ${erpRefInfo ? `<div style="font-size:0.7rem;font-weight:700;color:#2e7d32;background:#e8f5e9;padding:4px 8px;border-radius:6px;display:inline-block;margin-top:5px;letter-spacing:0.5px;">${erpRefInfo}</div>` : ''}
+                        <div style="text-align:center;padding:8px;border-radius:8px;background:${pillBg};">
+                            <div style="font-size:0.76rem;font-weight:800;color:${pillColor};">${statusText}</div>
+                            <div style="font-size:0.66rem;font-weight:600;color:#546e7a;margin-top:2px;">${statusSub}</div>
+                            ${erpRefInfo ? `<div style="font-size:0.7rem;font-weight:800;color:${pillColor};background:#ffffff;border:1px solid rgba(0,0,0,0.08);padding:4px 10px;border-radius:6px;display:inline-block;margin-top:6px;letter-spacing:0.4px;">${erpRefInfo}</div>` : ''}
                         </div>
                         ${stage === 3 ? renderInvoicedItemsDetails(order, matches) : ''}
                     </div>`;
@@ -4411,11 +4491,18 @@ window.startEditingOrder = function(idx) {
                     </div>`;
             }).join("");
             
+            var channelBadge = order.channel === 'WhatsApp'
+                ? '<span style="background:#25D366;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">📲 WhatsApp Order</span>'
+                : '<span style="background:#1565c0;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">☁️ System Order</span>';
+
             html += `
                 <div class="h-card" style="background:white;border-radius:12px;margin-bottom:12px;box-shadow:0 3px 10px rgba(0,0,0,0.06);border:1px solid #eef0f3;overflow:hidden;">
-                    <div class="h-card-header" style="background:linear-gradient(135deg,#1a237e,#283593);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
-                        <div class="h-order-num" style="color:white;font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">${order.id}</div>
-                        <div class="h-date" style="color:rgba(255,255,255,0.85);font-size:0.68rem;font-weight:700;">${order.date} ${order.time || ''}</div>
+                    <div class="h-card-header" style="background:linear-gradient(135deg,#1a237e,#283593);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <div class="h-order-num" style="color:white;font-size:0.75rem;font-weight:800;letter-spacing:0.5px;">${order.id}</div>
+                            ${channelBadge}
+                        </div>
+                        <div class="h-date" style="color:rgba(255,255,255,0.85);font-size:0.68rem;font-weight:700;white-space:nowrap;">${order.date} ${order.time || ''}</div>
                     </div>
                     
                     <div class="h-shop" style="padding:10px 14px 6px;font-size:0.8rem;font-weight:800;color:#1a237e;border-bottom:1px solid #f2f2f2;display:flex;align-items:center;gap:6px;">
@@ -4456,6 +4543,28 @@ window.startEditingOrder = function(idx) {
         
         historyBody.innerHTML = html;
         updateRealtimeStatuses();
+    };
+
+    window.updateRealtimeStatuses = updateRealtimeStatuses;
+    window.refreshHistoryStatus = function() {
+        var btn = document.getElementById('btnRefreshHistoryStatus');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '⏳ Checking...';
+        }
+        updateRealtimeStatuses();
+        setTimeout(function() {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '🔄 Refresh';
+            }
+            var subtitle = document.getElementById('historySubtitle');
+            var count = JSON.parse(localStorage.getItem('ee_order_history') || '[]').length;
+            if (subtitle && count > 0) {
+                var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                subtitle.textContent = count + " Order" + (count > 1 ? "s" : "") + " • Live checked " + nowStr;
+            }
+        }, 900);
     };
 
     setTimeout(function() {
