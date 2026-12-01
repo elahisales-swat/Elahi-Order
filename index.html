@@ -2700,7 +2700,21 @@ window.showCloudAppUpdateModal = function(meta) {
 window.downloadCloudApkFromSupabase = function(meta) {
     var btn = document.getElementById('btnCloudUpdDownload');
     var prog = document.getElementById('cloudUpdProgress');
-    if (meta.apk_url && String(meta.apk_url).indexOf('http') === 0) {
+    var directUrl = (meta && meta.apk_url && String(meta.apk_url).indexOf('http') === 0)
+        ? String(meta.apk_url)
+        : 'https://elahisales-swat.github.io/Elahi-Order/ONLINE_ORDER.apk';
+
+    // Inside Android APK WebView (file://), blob: downloads are ignored by WebView without DownloadListener.
+    // Use Android intent:// so MainActivity opens Chrome / System Browser to download & install the APK cleanly.
+    if (window.location.protocol === 'file:') {
+        var stripped = directUrl.replace(/^https?:\/\//, '');
+        var scheme = directUrl.indexOf('https://') === 0 ? 'https' : 'http';
+        if (prog) { prog.style.display = 'block'; prog.textContent = '📲 Opening browser to download & install APK...'; }
+        window.location.href = 'intent://' + stripped + '#Intent;scheme=' + scheme + ';action=android.intent.action.VIEW;end';
+        return;
+    }
+
+    if (meta && meta.apk_url && String(meta.apk_url).indexOf('http') === 0) {
         window.location.href = meta.apk_url;
         return;
     }
