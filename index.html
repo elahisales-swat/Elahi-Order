@@ -1714,6 +1714,11 @@ try {
     </div>
   </div>
 
+  <!-- History Search Bar -->
+  <div style="background:white;border-bottom:1px solid #E2E8F0;padding:8px 12px;flex-shrink:0;">
+    <input type="text" id="historySearchInput" placeholder="🔍 Search Order ID, Business Name or Item..." oninput="filterHistoryCards(this.value)" style="width:100%;padding:7px 10px;border:1.5px solid #CBD5E1;border-radius:8px;font-size:0.82rem;outline:none;font-family:inherit;box-sizing:border-box;">
+  </div>
+
   <!-- Clear All bar -->
   <div id="historyClearBar" style="display:none;background:#fff3e0;border-bottom:1px solid #ffe0b2;padding:7px 16px;align-items:center;justify-content:space-between;flex-shrink:0;">
     <span style="font-size:0.75rem;color:#e65100;font-weight:600;">⚠️ This will delete all history from this device</span>
@@ -2498,7 +2503,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.7</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.8</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2581,6 +2586,10 @@ try {
       برائے مہربانی ایکسپائری (Expiry) کو 4 سے 3 ماہ پہلے واپس کرنا لازمی ہے۔ اس کے علاوہ اپنی ایکسپائری کا کریڈٹ نوٹ (Credit Note) یا دیگر کوئی بھی بقایا رقم، سیلز مین سے 7 دن کے اندر وصول کرنا لازمی ہے۔ 7 دن گزرنے کے بعد ادارہ کسی بھی قسم کا ذمہ دار نہیں ہوگا۔
       <br>
       <span style="display: block; margin-top: 8px; text-align: left; font-weight: 700; color: #444;">شکریہ</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+      <a href="tel:0946725027" style="background:#FFFFFF;color:#1E3A8A;text-decoration:none;border-radius:9px;padding:9px;font-size:0.8rem;font-weight:900;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.18);">📞 Call Office</a>
+      <a href="https://api.whatsapp.com/send?phone=923078022031" target="_blank" style="background:#25D366;color:#FFFFFF;text-decoration:none;border-radius:9px;padding:9px;font-size:0.8rem;font-weight:900;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.18);">💬 WhatsApp Help</a>
     </div>
   </div>
 </div>
@@ -2918,8 +2927,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 18;
-window.ELAHI_APP_VERSION_NAME = "2.7";
+window.ELAHI_APP_VERSION_CODE = 19;
+window.ELAHI_APP_VERSION_NAME = "2.8";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -4793,7 +4802,20 @@ window.doRefresh = function() {
                     .catch(function(err) {
                         btnConfirm.disabled = false;
                         btnConfirm.textContent = "✅ Yes, Upload Order to ERP";
-                        alert("❌ Upload Failed: Please check your internet connection. (" + err.message + ")");
+                        // Offline-safe queue: save locally & auto-sync when online
+                        if (typeof window.saveOrderToHistoryRecord === 'function') {
+                            window.saveOrderToHistoryRecord(payload, 'System');
+                        }
+                        var confModal = document.getElementById('orderConfirmationModal');
+                        if (confModal) confModal.style.display = 'none';
+                        if (typeof updateCartBadge === 'function') updateCartBadge();
+                        if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+                        if (typeof openHistory === 'function') openHistory();
+                        if (typeof showToast === 'function') {
+                            showToast("📶 Offline: Order saved locally! Auto-syncs when online.");
+                        } else {
+                            alert("📶 Offline: Order saved to History! It will automatically upload to ERP when internet is back.");
+                        }
                     });
                 };
 
@@ -7484,6 +7506,19 @@ window.startEditingOrder = function(idx) {
         setTimeout(maybePromptNotificationPermission, 2200);
         setTimeout(window.pollElahiBroadcastNotifications, 3500);
         setInterval(window.pollElahiBroadcastNotifications, 30000);
+        window.addEventListener('online', function() {
+            if (typeof window.updateRealtimeStatuses === 'function') window.updateRealtimeStatuses();
+            if (typeof window.pollElahiBroadcastNotifications === 'function') window.pollElahiBroadcastNotifications();
+            if (typeof showToast === 'function') showToast('🟢 Back Online — Syncing pending orders...');
+        });
+        window.filterHistoryCards = function(q) {
+            var val = (q || '').trim().toLowerCase();
+            var cards = document.querySelectorAll('#historyBody .h-card');
+            Array.prototype.forEach.call(cards, function(card) {
+                var txt = (card.textContent || '').toLowerCase();
+                card.style.display = (!val || txt.indexOf(val) !== -1) ? '' : 'none';
+            });
+        };
     });
 })();
 </script>
