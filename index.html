@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
@@ -2536,7 +2536,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.4</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.5</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2996,8 +2996,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 25;
-window.ELAHI_APP_VERSION_NAME = "3.4";
+window.ELAHI_APP_VERSION_CODE = 26;
+window.ELAHI_APP_VERSION_NAME = "3.5";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -3549,6 +3549,7 @@ window.doRefresh = function() {
     window.applySavedCustomerToOrderForm = function(force) {
         var shopNameInput = document.getElementById('shopName');
         var addressInput = document.getElementById('customerCode');
+        var notesInput = document.getElementById('notes');
         var codeLabel = document.getElementById('lblCustomerCodeDisplay');
         var saved = window.getSavedCustomerProfile();
 
@@ -3556,11 +3557,41 @@ window.doRefresh = function() {
             if (force) {
                 if (shopNameInput) shopNameInput.value = '';
                 if (addressInput) addressInput.value = '';
+                if (notesInput) notesInput.value = '';
                 if (codeLabel) codeLabel.textContent = 'Customer Code: NOT SELECTED';
             }
             return;
         }
 
+        if (saved.role === 'company_rep') {
+            // For Company Representative: keep Business Name & Address blank so they pick/type the customer,
+            // and put Rep Name \ Designation \ Company in Remarks / Notes
+            if (force) {
+                if (shopNameInput) shopNameInput.value = '';
+                if (addressInput) addressInput.value = '';
+            }
+            var repDesig = (saved.designation || '').trim();
+            var repComp = (saved.company || '').trim();
+            var repRemark = '';
+            if (repDesig || repComp) {
+                repRemark = [saved.name, repDesig, repComp].map(function(s) { return (s || '').trim(); }).filter(Boolean).join(' \\ ');
+            } else if (saved.address) {
+                repRemark = [saved.name, saved.address].map(function(s) { return (s || '').trim(); }).filter(Boolean).join(' \\ ');
+            } else {
+                repRemark = (saved.name || '').trim();
+            }
+            if (notesInput && (force || !notesInput.value.trim())) {
+                notesInput.value = repRemark;
+            }
+            if (codeLabel && (force || codeLabel.textContent === 'Customer Code: NOT SELECTED')) {
+                codeLabel.textContent = '💼 Company Rep: ' + (repComp || saved.name || 'REP');
+            }
+            return;
+        }
+
+        if (force && notesInput) {
+            notesInput.value = '';
+        }
         if (shopNameInput && (force || !shopNameInput.value.trim())) {
             shopNameInput.value = saved.name || '';
         }
@@ -3568,9 +3599,7 @@ window.doRefresh = function() {
             addressInput.value = saved.address || '';
         }
         if (codeLabel && (force || codeLabel.textContent === 'Customer Code: NOT SELECTED')) {
-            if (saved.role === 'company_rep') {
-                codeLabel.textContent = '💼 Company Rep: ' + (saved.company || 'REP');
-            } else if (saved.role === 'consumer') {
+            if (saved.role === 'consumer') {
                 codeLabel.textContent = '🛒 Consumer' + (saved.code && saved.code !== '0' ? (' (' + saved.code + ')') : ' (0)');
             } else if (saved.code === '0') {
                 codeLabel.textContent = 'Customer Code: 0 (New Registration)';
