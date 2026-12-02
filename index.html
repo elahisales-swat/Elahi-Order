@@ -1393,9 +1393,12 @@
   </div>
   <div class="order-form" id="orderFormSection" style="display:none;">
     <div class="form-group">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
         <div id="lblCustomerCodeDisplay" style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">Customer Code: NOT SELECTED</div>
-        <button type="button" onclick="if(typeof window.openFirstLaunchSetupModal==='function')window.openFirstLaunchSetupModal(true)" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:6px;padding:2px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">👤 Switch / Edit Profile</button>
+        <div style="display:flex;align-items:center;gap:5px;">
+          <button type="button" onclick="if(typeof window.openEditMyProfileModal==='function')window.openEditMyProfileModal()" style="background:#FFF3E0;color:#E65100;border:1px solid #FFCC80;border-radius:6px;padding:2px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">✏️ Edit My Details</button>
+          <button type="button" onclick="if(typeof window.openFirstLaunchSetupModal==='function')window.openFirstLaunchSetupModal(true)" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:6px;padding:2px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">👤 Switch</button>
+        </div>
       </div>
       <label>🏪 Shop / Clinic Name *</label>
       <div style="position: relative; display: flex; align-items: center;">
@@ -2262,7 +2265,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.0</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.1</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2658,8 +2661,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 11;
-window.ELAHI_APP_VERSION_NAME = "2.0";
+window.ELAHI_APP_VERSION_CODE = 12;
+window.ELAHI_APP_VERSION_NAME = "2.1";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -3015,8 +3018,8 @@ window.doRefresh = function() {
   <div style="background:#FFFFFF; width:100%; max-width:440px; max-height:92vh; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 12px 36px rgba(0,0,0,0.4);">
     <div style="background:linear-gradient(135deg,#ff8f00,#e65100); padding:13px 16px; display:flex; align-items:center; justify-content:space-between; color:white; flex-shrink:0;">
       <div>
-        <div style="font-size:1rem; font-weight:900;">👤 REGISTER NEW CUSTOMER</div>
-        <div style="font-size:0.72rem; opacity:0.92;">0-Code Registration • Direct Sync to 4M LiveLinker ERP</div>
+        <div style="font-size:1rem; font-weight:900;" id="selfRegModalTitle">👤 REGISTER NEW CUSTOMER</div>
+        <div style="font-size:0.72rem; opacity:0.92;" id="selfRegModalSubtitle">0-Code Registration • Direct Sync to 4M LiveLinker ERP</div>
       </div>
       <button type="button" onclick="closeCustomerSelfRegModal()" style="background:rgba(255,255,255,0.25); border:none; color:white; border-radius:50%; width:30px; height:30px; font-size:1rem; font-weight:900; cursor:pointer;">✕</button>
     </div>
@@ -3992,7 +3995,16 @@ window.doRefresh = function() {
             .then(function(r) { return r.ok ? r.json() : []; })
             .then(function(rows) {
                 var arr = (rows && rows[0] && Array.isArray(rows[0].data)) ? rows[0].data : listArr.slice();
-                arr.unshift(newObj);
+                if (typeof matchFn === 'function') {
+                    var idx = arr.findIndex(matchFn);
+                    if (idx !== -1) {
+                        arr[idx] = Object.assign({}, arr[idx], newObj);
+                    } else {
+                        arr.unshift(newObj);
+                    }
+                } else {
+                    arr.unshift(newObj);
+                }
                 return fetch(supUrl + '/rest/v1/reports_data?on_conflict=id', {
                     method: 'POST',
                     headers: {
@@ -4010,6 +4022,9 @@ window.doRefresh = function() {
             });
         }
 
+        var editingRepOriginal = null;
+        var editingConsOriginal = null;
+
         window.saveNewCompanyRepToDirectory = function() {
             var rName = (repNameEl ? repNameEl.value : '').trim().toUpperCase();
             var rComp = (repCompEl ? repCompEl.value : '').trim().toUpperCase();
@@ -4023,6 +4038,7 @@ window.doRefresh = function() {
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
 
             var waNum = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
+            var orig = editingRepOriginal;
             var newRep = {
                 code: 'REP',
                 name: rName,
@@ -4032,9 +4048,19 @@ window.doRefresh = function() {
                 designation: rDesig,
                 whatsapp: waNum
             };
-            upsertDirectoryCloudDoc('company_reps_live', window.companyRepsDirectory, newRep)
+            var matchFn = orig ? function(x) {
+                return x && ((x.whatsapp && orig.whatsapp && x.whatsapp === orig.whatsapp) || (x.name === orig.name && x.company === orig.company));
+            } : null;
+            upsertDirectoryCloudDoc('company_reps_live', window.companyRepsDirectory, newRep, matchFn)
                 .then(function() {
-                    window.companyRepsDirectory.unshift(newRep);
+                    if (orig) {
+                        var li = window.companyRepsDirectory.findIndex(matchFn);
+                        if (li !== -1) window.companyRepsDirectory[li] = newRep;
+                        else window.companyRepsDirectory.unshift(newRep);
+                    } else {
+                        window.companyRepsDirectory.unshift(newRep);
+                    }
+                    editingRepOriginal = null;
                     selectedOnboardingCust = newRep;
                     updateSelectedPreview();
                     window.backToFirstLaunchDirectory();
@@ -4061,9 +4087,10 @@ window.doRefresh = function() {
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving & Syncing...'; }
 
             var waNum = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
-            var fullAddr = cAddr + ' (' + cCity + ')';
+            var orig = editingConsOriginal;
+            var fullAddr = cAddr.indexOf('(' + cCity + ')') !== -1 ? cAddr : (cAddr + ' (' + cCity + ')');
             var newCons = {
-                code: '0',
+                code: (orig && orig.code) ? orig.code : '0',
                 name: cName,
                 businessName: cName,
                 shop_name: cName,
@@ -4074,15 +4101,25 @@ window.doRefresh = function() {
                 phone: waNum,
                 whatsapp: waNum,
                 role: 'consumer',
-                updated_by: 'Consumer App | WA: ' + waNum,
-                updatedBy: 'Consumer App | WA: ' + waNum
+                updated_by: (orig ? 'Consumer App (Edited) | WA: ' : 'Consumer App | WA: ') + waNum,
+                updatedBy: (orig ? 'Consumer App (Edited) | WA: ' : 'Consumer App | WA: ') + waNum
             };
+            var matchFn = orig ? function(x) {
+                return x && ((x.whatsapp && orig.whatsapp && x.whatsapp === orig.whatsapp) || (x.name === orig.name && x.address === orig.address));
+            } : null;
             Promise.all([
-                upsertDirectoryCloudDoc('consumers_live', window.consumersDirectory, newCons),
-                upsertDirectoryCloudDoc('customer_master_live', [], newCons)
+                upsertDirectoryCloudDoc('consumers_live', window.consumersDirectory, newCons, matchFn),
+                upsertDirectoryCloudDoc('customer_master_live', [], newCons, matchFn)
             ])
                 .then(function() {
-                    window.consumersDirectory.unshift(newCons);
+                    if (orig) {
+                        var li = window.consumersDirectory.findIndex(matchFn);
+                        if (li !== -1) window.consumersDirectory[li] = newCons;
+                        else window.consumersDirectory.unshift(newCons);
+                    } else {
+                        window.consumersDirectory.unshift(newCons);
+                    }
+                    editingConsOriginal = null;
                     selectedOnboardingCust = newCons;
                     updateSelectedPreview();
                     window.backToFirstLaunchDirectory();
@@ -4253,16 +4290,79 @@ window.doRefresh = function() {
             }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
         };
 
-        window.openCustomerSelfRegModal = function() {
+        window.openCustomerSelfRegModal = function(editCustObj) {
             populateSelfRegCities();
-            var waPrefill = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
-            var waFld = document.getElementById('selfRegWhatsapp');
-            if (waFld) waFld.value = waPrefill;
-            var searchPre = (custSearchInput ? custSearchInput.value.trim().toUpperCase() : '');
-            var shopFld = document.getElementById('selfRegShopName');
-            if (shopFld && searchPre && !shopFld.value) shopFld.value = searchPre;
+            var waPrefill = (editCustObj && (editCustObj.whatsapp || editCustObj.phone)) || (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
+            var isEdit = !!(editCustObj && editCustObj.name);
+            var titleEl = document.getElementById('selfRegModalTitle');
+            var subEl = document.getElementById('selfRegModalSubtitle');
+            var saveBtn = document.getElementById('btnSaveSelfRegCust');
+            if (titleEl) titleEl.textContent = isEdit ? '✏️ EDIT CUSTOMER PROFILE' : '👤 REGISTER NEW CUSTOMER';
+            if (subEl) subEl.textContent = isEdit ? 'Update Profile • Syncs to 4M LiveLinker ERP' : '0-Code Registration • Direct Sync to 4M LiveLinker ERP';
+            if (saveBtn) saveBtn.textContent = isEdit ? '✅ UPDATE & SYNC TO ERP' : '✅ REGISTER & SYNC';
+
+            document.getElementById('selfRegCode').value = isEdit ? (editCustObj.code || '0') : '0';
+            document.getElementById('selfRegShopName').value = isEdit ? (editCustObj.name || editCustObj.shop_name || '') : ((custSearchInput ? custSearchInput.value.trim().toUpperCase() : '') || '');
+            document.getElementById('selfRegAddress').value = isEdit ? (editCustObj.address || '') : '';
+            var cityVal = isEdit ? (editCustObj.city_name || editCustObj.cityName || editCustObj.city || 'MINGORA').toUpperCase() : 'MINGORA';
+            var citySel = document.getElementById('selfRegCity');
+            if (citySel && SELF_REG_CITIES.indexOf(cityVal) !== -1) citySel.value = cityVal;
+            document.getElementById('selfRegProprietor').value = isEdit ? (editCustObj.proprietor || editCustObj.owner_name || '') : '';
+            document.getElementById('selfRegWhatsapp').value = waPrefill;
+            document.getElementById('selfRegNic').value = isEdit ? (editCustObj.nic || '') : '';
+            document.getElementById('selfRegNtn').value = isEdit ? (editCustObj.ntn || '') : '';
+            document.getElementById('selfRegLic9').value = isEdit ? (editCustObj.lic9 || editCustObj.form9_number || '') : '';
+            document.getElementById('selfRegLic9Exp').value = isEdit ? (editCustObj.lic9_exp || editCustObj.form9_exp || '') : '';
+            document.getElementById('selfRegLic10').value = isEdit ? (editCustObj.lic10 || editCustObj.form10_number || '') : '';
+            document.getElementById('selfRegLic10Exp').value = isEdit ? (editCustObj.lic10_exp || editCustObj.form10_exp || '') : '';
+            document.getElementById('selfRegLic11').value = isEdit ? (editCustObj.lic11 || editCustObj.form11_number || '') : '';
+            document.getElementById('selfRegLic11Exp').value = isEdit ? (editCustObj.lic11_exp || editCustObj.form11_exp || '') : '';
+            var latVal = isEdit ? (editCustObj.lat || editCustObj.latitude || '') : '';
+            var lngVal = isEdit ? (editCustObj.lng || editCustObj.longitude || '') : '';
+            document.getElementById('selfRegLat').value = latVal;
+            document.getElementById('selfRegLng').value = lngVal;
+            var gpsTxt = document.getElementById('selfRegGpsText');
+            if (gpsTxt) gpsTxt.textContent = (latVal && lngVal) ? ('Lat: ' + latVal + ' • Lng: ' + lngVal) : 'Lat: 0.000000 • Lng: 0.000000';
+
             var modal = document.getElementById('customerSelfRegModal');
             if (modal) modal.style.display = 'flex';
+        };
+
+        window.openEditMyProfileModal = function() {
+            var saved = window.getSavedCustomerProfile();
+            if (!saved) {
+                window.openFirstLaunchSetupModal(true);
+                return;
+            }
+            var savedWaNum = localStorage.getItem('user_whatsapp_number') || '';
+            if (saved.role === 'company_rep') {
+                editingRepOriginal = Object.assign({}, saved, { whatsapp: savedWaNum });
+                window.openFirstLaunchSetupModal(true);
+                window.setFirstLaunchRole('company_rep');
+                if (repNameEl) repNameEl.value = saved.name || '';
+                if (repCompEl) repCompEl.value = saved.company || '';
+                if (repDesigEl) repDesigEl.value = saved.designation || '';
+                window.updateRepPreview();
+                window.handleFirstLaunchAddNew();
+                return;
+            }
+            if (saved.role === 'consumer') {
+                editingConsOriginal = Object.assign({}, saved, { whatsapp: savedWaNum });
+                window.openFirstLaunchSetupModal(true);
+                window.setFirstLaunchRole('consumer');
+                if (consNameEl) consNameEl.value = saved.name || '';
+                if (consAddrEl) consAddrEl.value = saved.address || '';
+                if (consCityEl) consCityEl.value = saved.city || 'MINGORA';
+                window.handleFirstLaunchAddNew();
+                return;
+            }
+            var fullCust = null;
+            if (window.customers && window.customers.length) {
+                fullCust = window.customers.find(function(c) {
+                    return c && ((saved.code && saved.code !== '0' && String(c.code) === String(saved.code)) || c.name === saved.name);
+                });
+            }
+            window.openCustomerSelfRegModal(fullCust ? Object.assign({}, saved, fullCust) : saved);
         };
 
         window.closeCustomerSelfRegModal = function() {
@@ -4271,6 +4371,8 @@ window.doRefresh = function() {
         };
 
         window.saveSelfRegisteredCustomer = function() {
+            var custCode = (document.getElementById('selfRegCode').value || '0').trim() || '0';
+            var isEdit = (custCode !== '0');
             var name = (document.getElementById('selfRegShopName').value || '').trim().toUpperCase();
             var addr = (document.getElementById('selfRegAddress').value || '').trim().toUpperCase();
             var city = (document.getElementById('selfRegCity').value || 'MINGORA').trim().toUpperCase();
@@ -4294,8 +4396,9 @@ window.doRefresh = function() {
             var btn = document.getElementById('btnSaveSelfRegCust');
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing to 4M LiveLinker...'; }
 
+            var tagStr = (isEdit ? 'Online Customer App (Edited) | WA: ' : 'Online Customer App | WA: ') + wa;
             var newCustObj = {
-                code: '0',
+                code: custCode,
                 name: name,
                 businessName: name,
                 shop_name: name,
@@ -4325,54 +4428,47 @@ window.doRefresh = function() {
                 latitude: lat,
                 lng: lng,
                 longitude: lng,
-                updated_by: 'Online Customer App | WA: ' + wa,
-                updatedBy: 'Online Customer App | WA: ' + wa
+                updated_by: tagStr,
+                updatedBy: tagStr
             };
 
-            var supUrl = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
-            var supKey = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+            var matchCustFn = function(x) {
+                if (!x) return false;
+                if (custCode !== '0') return String(x.code) === String(custCode);
+                return String(x.code || '0') === '0' && x.whatsapp === wa && x.name === name;
+            };
 
-            // Sync directly to reports_data?id=eq.customer_master_live so 4M LiveLinker Desktop receives it
-            fetch(supUrl + '/rest/v1/reports_data?id=eq.customer_master_live&select=data', {
-                headers: { 'apikey': supKey, 'Authorization': 'Bearer ' + supKey }
-            })
-            .then(function(r) { return r.ok ? r.json() : []; })
-            .then(function(rows) {
-                var arr = (rows && rows[0] && Array.isArray(rows[0].data)) ? rows[0].data : [];
-                arr.unshift(newCustObj);
-                return fetch(supUrl + '/rest/v1/reports_data?on_conflict=id', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json; charset=utf-8',
-                        'apikey': supKey,
-                        'Authorization': 'Bearer ' + supKey,
-                        'Prefer': 'resolution=merge-duplicates'
-                    },
-                    body: JSON.stringify([{
-                        id: 'customer_master_live',
-                        date: new Date().toISOString().slice(0, 10),
-                        data: arr
-                    }])
-                });
-            })
+            upsertDirectoryCloudDoc('customer_master_live', [], newCustObj, matchCustFn)
             .then(function(postRes) {
                 if (!postRes.ok) throw new Error('HTTP ' + postRes.status);
                 window.customers = window.customers || [];
-                window.customers.unshift(newCustObj);
-                selectedOnboardingCust = { code: '0', name: name, address: addr + ' (' + city + ')', role: 'chemist' };
+                var existingIdx = window.customers.findIndex(matchCustFn);
+                if (existingIdx !== -1) {
+                    window.customers[existingIdx] = Object.assign({}, window.customers[existingIdx], newCustObj);
+                } else {
+                    window.customers.unshift(newCustObj);
+                }
+                var fullAddr = addr.indexOf('(' + city + ')') !== -1 ? addr : (addr + ' (' + city + ')');
+                selectedOnboardingCust = { code: custCode, name: name, address: fullAddr, role: 'chemist' };
                 if (waInput) waInput.value = wa;
                 localStorage.setItem('user_whatsapp_number', wa);
                 window.saveSelectedCustomerProfile(selectedOnboardingCust);
                 window.applySavedCustomerToOrderForm(true);
+                var intimWa = document.getElementById('intimSenderName');
+                var intimCn = document.getElementById('intimCustName');
+                var intimCa = document.getElementById('intimCustAddress');
+                if (intimWa) intimWa.value = wa;
+                if (intimCn) intimCn.value = name;
+                if (intimCa) intimCa.value = fullAddr;
                 window.closeCustomerSelfRegModal();
                 if (firstWaModal) firstWaModal.style.display = 'none';
-                alert('✅ New Customer Registered (Code: 0) & Synced to 4M LiveLinker!\nShop: ' + name + '\nCity: ' + city);
+                alert((isEdit ? '✅ Profile Updated & Synced to 4M LiveLinker!' : '✅ New Customer Registered (Code: 0) & Synced to 4M LiveLinker!') + '\nCode: ' + custCode + '\nShop: ' + name + '\nCity: ' + city);
             })
             .catch(function(err) {
                 alert('❌ Sync failed: ' + err.message + '. Please check internet and try again.');
             })
             .finally(function() {
-                if (btn) { btn.disabled = false; btn.textContent = '✅ REGISTER & SYNC'; }
+                if (btn) { btn.disabled = false; btn.textContent = isEdit ? '✅ UPDATE & SYNC TO ERP' : '✅ REGISTER & SYNC'; }
             });
         };
 
