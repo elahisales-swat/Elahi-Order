@@ -395,28 +395,38 @@
   .mini-cart-bar {
     display: none;
     position: fixed;
-    top: 28px;
+    top: auto !important;
+    bottom: 64px !important;
     left: 50%;
     transform: translateX(-50%);
     width: 100%;
     max-width: 600px;
-    background: #111111;
+    background: linear-gradient(135deg, #00875A, #006644);
     color: white;
     border-radius: 0;
-    padding: 0 10px;
-    height: var(--header-height, 54px);
+    padding: 0 12px;
+    height: 52px;
     font-size: 0.78rem;
     font-weight: 800;
-    z-index: 600;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.55);
+    z-index: 350;
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.22);
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    cursor: grab;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
     border: none;
-    touch-action: none;
+    border-top: 2px solid #34D399;
     user-select: none;
     overflow: hidden;
+  }
+  body.has-cart-items .bottom-search-bar {
+    bottom: 116px !important;
+  }
+  body.has-cart-items .main {
+    padding-bottom: 195px !important;
+  }
+  body.keyboard-open .mini-cart-bar {
+    display: none !important;
   }
   .mini-cart-bar.show { display: flex; }
   .mini-cart-bar.dragging { cursor: grabbing; box-shadow: 0 8px 24px rgba(0,0,0,0.65); opacity: 0.96; transform: translateX(-50%) scale(1.01); }
@@ -1164,7 +1174,13 @@
 
 <!-- SCROLLABLE PRODUCTS -->
 <div class="main">
-
+  <div id="elahiDesktopPromoTicker" style="display:none;background:linear-gradient(90deg,#FEF3C7,#FDE68A);border:1.5px solid #F59E0B;border-radius:10px;padding:7px 10px;margin:4px 0 8px;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-shadow:0 2px 6px rgba(245,158,11,0.18);" onclick="onPromoTickerTap()">
+    <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
+      <span style="background:#D97706;color:white;font-size:0.62rem;font-weight:900;padding:2px 6px;border-radius:6px;flex-shrink:0;">🔥 OFFER</span>
+      <span id="elahiPromoTickerText" style="font-size:0.74rem;font-weight:800;color:#78350F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
+    </div>
+    <span style="font-size:0.68rem;font-weight:900;color:#B45309;flex-shrink:0;">Tap ›</span>
+  </div>
   <div class="products-grid" id="productsGrid"></div>
 </div>
 
@@ -2240,10 +2256,11 @@
     flex-shrink: 0;
     background: white;
     border-top: 1px solid var(--border);
-    padding: 8px 14px 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    padding: 8px 12px 10px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 8px;
+    align-items: stretch;
   }
   body.keyboard-open #firstLaunchWaModal {
     align-items: flex-start !important;
@@ -2260,8 +2277,7 @@
   #firstLaunchWaModal.searching-cust .first-launch-header,
   #firstLaunchWaModal.searching-cust #firstLaunchWaFieldWrap,
   #firstLaunchWaModal.searching-cust #firstLaunchRoleWrap,
-  #firstLaunchWaModal.searching-cust #firstLaunchSelectedPreview,
-  #firstLaunchWaModal.searching-cust #btnFirstLaunchAddNew {
+  #firstLaunchWaModal.searching-cust #firstLaunchSelectedPreview {
     display: none !important;
   }
   #firstLaunchWaModal.searching-cust #firstLaunchCustList {
@@ -2310,7 +2326,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.2</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.3</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2706,8 +2722,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 13;
-window.ELAHI_APP_VERSION_NAME = "2.2";
+window.ELAHI_APP_VERSION_CODE = 14;
+window.ELAHI_APP_VERSION_NAME = "2.3";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -2992,12 +3008,8 @@ window.doRefresh = function() {
 
         <div id="firstLaunchCustList"></div>
 
-        <button type="button" id="btnFirstLaunchAddNew" onclick="handleFirstLaunchAddNew()" style="width:100%; flex-shrink:0; background:linear-gradient(135deg,#F59E0B,#D97706); color:white; border:none; border-radius:8px; padding:8px 10px; font-size:0.78rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(217,119,6,0.3);">
-          ➕ Not Listed? Register New Customer (0 Code)
-        </button>
-
         <div id="firstLaunchCustWarn" style="display:none; flex-shrink:0; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
-          ⚠️ Please select from the list above or register new
+          ⚠️ Please select from the list above or tap Not Listed \ Add New
         </div>
       </div>
 
@@ -3054,7 +3066,10 @@ window.doRefresh = function() {
       </div>
     </div>
     <div class="first-launch-footer">
-      <button id="btnSaveFirstLaunchWa" type="button" style="background:#00875A; color:white; border:none; padding:11px; border-radius:8px; font-size:0.9rem; font-weight:800; cursor:pointer; box-shadow:0 4px 10px rgba(0,135,90,0.25);">
+      <button type="button" id="btnFirstLaunchAddNew" onclick="handleFirstLaunchAddNew()" style="background:linear-gradient(135deg,#F59E0B,#D97706); color:white; border:none; padding:10px 8px; border-radius:8px; font-size:0.76rem; font-weight:800; cursor:pointer; box-shadow:0 3px 8px rgba(217,119,6,0.25);">
+        ➕ Not Listed \ Add New
+      </button>
+      <button id="btnSaveFirstLaunchWa" type="button" style="background:#00875A; color:white; border:none; padding:10px 8px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer; box-shadow:0 4px 10px rgba(0,135,90,0.25);">
         CONTINUE &amp; SAVE
       </button>
     </div>
@@ -3855,7 +3870,8 @@ window.doRefresh = function() {
             if (repSec) repSec.style.display = 'none';
             if (consSec) consSec.style.display = 'none';
             if (chemistSec) chemistSec.style.display = 'flex';
-            if (btnSaveWa) btnSaveWa.style.display = 'block';
+            var ft = document.querySelector('#firstLaunchWaModal .first-launch-footer');
+            if (ft) ft.style.display = 'grid';
             renderOnboardingCustomers();
         };
 
@@ -3871,21 +3887,21 @@ window.doRefresh = function() {
                 if (lblListTitle) lblListTitle.textContent = '3. Select Your Company Rep Profile:';
                 if (custSearchInput) custSearchInput.placeholder = '🔍 Search rep name, company or designation...';
                 if (btnAddNew) {
-                    btnAddNew.textContent = '➕ Not Listed? Add New Company Rep';
+                    btnAddNew.textContent = '➕ Not Listed \\ Add New';
                     btnAddNew.style.background = 'linear-gradient(135deg,#2563EB,#1D4ED8)';
                 }
             } else if (currentOnboardingRole === 'consumer') {
                 if (lblListTitle) lblListTitle.textContent = '3. Select Your Consumer Profile:';
                 if (custSearchInput) custSearchInput.placeholder = '🔍 Search consumer / business name or city...';
                 if (btnAddNew) {
-                    btnAddNew.textContent = '➕ Not Listed? Add New Consumer';
+                    btnAddNew.textContent = '➕ Not Listed \\ Add New';
                     btnAddNew.style.background = 'linear-gradient(135deg,#8B5CF6,#7C3AED)';
                 }
             } else {
                 if (lblListTitle) lblListTitle.textContent = '3. Select Your Shop / Clinic:';
                 if (custSearchInput) custSearchInput.placeholder = '🔍 Search shop name, code or city...';
                 if (btnAddNew) {
-                    btnAddNew.textContent = '➕ Shop Not Listed? Register New Chemist (0 Code)';
+                    btnAddNew.textContent = '➕ Not Listed \\ Add New';
                     btnAddNew.style.background = 'linear-gradient(135deg,#F59E0B,#D97706)';
                 }
             }
@@ -7007,7 +7023,134 @@ window.startEditingOrder = function(idx) {
         .catch(function() {});
     };
 
+    // ---- Bottom Live Cart Summary Bar (above REFRESH DATA | NOTICE | INSTALLED) ----
+    window.syncBottomMiniCartBar = function() {
+        try {
+            var miniCart = document.getElementById('miniCartBar');
+            if (!miniCart) return;
+            var intimWs = document.getElementById('intimationWorkspace');
+            if (intimWs && intimWs.style.display !== 'none' && intimWs.style.display !== '') {
+                miniCart.classList.remove('show');
+                miniCart.style.display = 'none';
+                document.body.classList.remove('has-cart-items');
+                return;
+            }
+            var cObj = (typeof cart === 'object' && cart !== null) ? cart : null;
+            if (!cObj || Object.keys(cObj).length === 0) {
+                try { cObj = JSON.parse(localStorage.getItem('ee_cart') || '{}'); } catch (e) { cObj = {}; }
+            }
+            var prods = window.products || (window.DATA && window.DATA.products) || [];
+            var itemCount = 0;
+            var totalQty = 0;
+            var totalAmt = 0;
+            Object.keys(cObj || {}).forEach(function(code) {
+                var q = parseInt(cObj[code], 10) || 0;
+                if (q > 0) {
+                    itemCount++;
+                    totalQty += q;
+                    var p = prods.find(function(x) { return x && String(x.code) === String(code); });
+                    var net = p ? (parseFloat(p.net || p.price || 0) || 0) : 0;
+                    totalAmt += q * net;
+                }
+            });
+            var txtEl = document.getElementById('miniCartText');
+            var amtEl = document.querySelector('#miniCartTotal .mcb-amt');
+            if (itemCount > 0) {
+                if (txtEl) txtEl.textContent = itemCount + ' item' + (itemCount > 1 ? 's' : '') + ' (' + totalQty + ' Qty)';
+                if (amtEl) amtEl.textContent = totalAmt.toFixed(2);
+                miniCart.style.display = 'flex';
+                miniCart.classList.add('show');
+                document.body.classList.add('has-cart-items');
+            } else {
+                miniCart.classList.remove('show');
+                miniCart.style.display = 'none';
+                document.body.classList.remove('has-cart-items');
+            }
+        } catch (e) {}
+    };
+
+    // ---- Desktop-Controlled Promo / Featured Product Ticker ----
+    var activePromoList = [];
+    var activePromoIdx = 0;
+
+    function renderPromoTickerItem() {
+        var wrap = document.getElementById('elahiDesktopPromoTicker');
+        var txtEl = document.getElementById('elahiPromoTickerText');
+        if (!wrap || !txtEl) return;
+        if (!activePromoList.length) {
+            wrap.style.display = 'none';
+            return;
+        }
+        var cur = activePromoList[activePromoIdx % activePromoList.length];
+        txtEl.textContent = cur.text || cur.title || '';
+        wrap.style.display = 'flex';
+    }
+
+    window.onPromoTickerTap = function() {
+        if (!activePromoList.length) return;
+        var cur = activePromoList[activePromoIdx % activePromoList.length];
+        if (cur && cur.search_term) {
+            var sInp = document.getElementById('searchInput');
+            if (sInp) {
+                sInp.value = cur.search_term;
+                if (typeof onSearchInput === 'function') onSearchInput();
+                if (typeof updateSearchClearBtn === 'function') updateSearchClearBtn();
+            }
+        } else if (cur && cur.message) {
+            alert('🔥 ' + (cur.title || 'Special Offer') + '\n\n' + cur.message);
+        }
+    };
+
+    window.loadDesktopPromoTicker = function() {
+        fetch(SUPA_URL + '/rest/v1/reports_data?id=in.(elahi_customer_offers_live,broadcast_instructions_live)&select=id,data', {
+            cache: 'no-store',
+            headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+        })
+        .then(function(r) { return r.ok ? r.json() : []; })
+        .then(function(rows) {
+            var items = [];
+            (rows || []).forEach(function(row) {
+                if (row && Array.isArray(row.data)) {
+                    row.data.forEach(function(x) {
+                        if (x && (x.text || x.title || x.message)) {
+                            items.push({
+                                title: x.title || '',
+                                text: x.text || (x.title ? (x.title + (x.message ? ' — ' + x.message : '')) : x.message),
+                                message: x.message || x.text || '',
+                                search_term: x.search_term || x.product || ''
+                            });
+                        }
+                    });
+                }
+            });
+            activePromoList = items;
+            activePromoIdx = 0;
+            renderPromoTickerItem();
+        })
+        .catch(function() {});
+    };
+
     document.addEventListener('DOMContentLoaded', function() {
+        var miniCart = document.getElementById('miniCartBar');
+        if (miniCart) {
+            miniCart.addEventListener('click', function() {
+                if (typeof openCart === 'function') openCart();
+            });
+        }
+        var mainEl = document.querySelector('.main');
+        if (mainEl) {
+            mainEl.addEventListener('click', function() { setTimeout(window.syncBottomMiniCartBar, 80); });
+            mainEl.addEventListener('input', function() { setTimeout(window.syncBottomMiniCartBar, 80); });
+        }
+        setInterval(window.syncBottomMiniCartBar, 700);
+        setTimeout(window.syncBottomMiniCartBar, 500);
+        setTimeout(window.loadDesktopPromoTicker, 1200);
+        setInterval(function() {
+            if (activePromoList.length > 1) {
+                activePromoIdx = (activePromoIdx + 1) % activePromoList.length;
+                renderPromoTickerItem();
+            }
+        }, 5000);
         setTimeout(maybePromptNotificationPermission, 2200);
         setTimeout(window.pollElahiBroadcastNotifications, 3500);
         setInterval(window.pollElahiBroadcastNotifications, 30000);
