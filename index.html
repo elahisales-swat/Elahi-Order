@@ -2257,6 +2257,51 @@
   body.keyboard-open #firstLaunchWaModal .first-launch-header {
     padding: 9px 12px !important;
   }
+  #firstLaunchWaModal.searching-cust .first-launch-header,
+  #firstLaunchWaModal.searching-cust #firstLaunchWaFieldWrap,
+  #firstLaunchWaModal.searching-cust #firstLaunchRoleWrap,
+  #firstLaunchWaModal.searching-cust #firstLaunchSelectedPreview,
+  #firstLaunchWaModal.searching-cust #btnFirstLaunchAddNew {
+    display: none !important;
+  }
+  #firstLaunchWaModal.searching-cust #firstLaunchCustList {
+    min-height: 180px !important;
+    max-height: 46vh !important;
+  }
+  #firstLaunchWaModal.searching-cust #btnDoneOnboardingSearch {
+    display: inline-block !important;
+  }
+  .fl-red-tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 5px;
+    background: #FEF2F2;
+    border: 1.5px solid #FECACA;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .fl-red-tab {
+    padding: 7px 3px;
+    border: 1.5px solid transparent;
+    border-radius: 7px;
+    font-size: 0.67rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+    transition: all 0.15s ease;
+    background: #FFFFFF;
+    color: #B91C1C;
+  }
+  .fl-red-tab.active {
+    background: linear-gradient(135deg, #D32F2F, #B71C1C);
+    color: #FFFFFF;
+    border-color: #991B1B;
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.35);
+  }
 </style>
 
 <!-- REFRESH POPUP -->
@@ -2265,7 +2310,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.1</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.2</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2661,8 +2706,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 12;
-window.ELAHI_APP_VERSION_NAME = "2.1";
+window.ELAHI_APP_VERSION_CODE = 13;
+window.ELAHI_APP_VERSION_NAME = "2.2";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -2904,11 +2949,11 @@ window.doRefresh = function() {
   <div class="first-launch-card">
     <div class="first-launch-header" style="background:linear-gradient(135deg,#00875A,#006644); padding:12px 16px; text-align:center; color:white; flex-shrink:0; position:relative;">
       <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup</span>
-      <span style="font-size:0.72rem; opacity:0.92;">Saved only on your device. Enter WhatsApp &amp; select Chemist or Company Rep.</span>
+      <span style="font-size:0.72rem; opacity:0.92;">Saved only on your device. Enter WhatsApp &amp; select your category.</span>
       <button id="btnCloseFirstLaunchX" type="button" onclick="document.getElementById('firstLaunchWaModal').style.display='none'" style="display:none; position:absolute; right:10px; top:10px; background:rgba(255,255,255,0.2); border:none; color:white; border-radius:50%; width:26px; height:26px; font-weight:800; cursor:pointer;">✕</button>
     </div>
     <div class="first-launch-body">
-      <div style="flex-shrink:0;">
+      <div id="firstLaunchWaFieldWrap" style="flex-shrink:0;">
         <label style="font-size:0.76rem; font-weight:800; color:#37474f; display:block; margin-bottom:4px;">1. Enter 11-Digit WhatsApp Number *</label>
         <input type="tel" id="txtFirstLaunchWa" maxlength="11" inputmode="numeric" placeholder="e.g. 03001234567" style="width:100%; padding:8px 12px; border:2px solid var(--border); border-radius:8px; font-size:0.98rem; outline:none; font-family:inherit; text-align:center; font-weight:700;">
         <div id="firstLaunchWaWarn" style="display:none; color:#d32f2f; font-size:0.71rem; font-weight:700; text-align:center; margin-top:3px;">
@@ -2916,12 +2961,12 @@ window.doRefresh = function() {
         </div>
       </div>
 
-      <div style="flex-shrink:0;">
+      <div id="firstLaunchRoleWrap" style="flex-shrink:0;">
         <label style="font-size:0.76rem; font-weight:800; color:#37474f; display:block; margin-bottom:4px;">2. Select Category: *</label>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-          <button type="button" id="btnRoleChemist" onclick="setFirstLaunchRole('chemist')" style="padding:8px 4px; border:2px solid #00875A; background:#E8F5E9; color:#006644; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">🏥 Chemist</button>
-          <button type="button" id="btnRoleCompanyRep" onclick="setFirstLaunchRole('company_rep')" style="padding:8px 4px; border:2px solid #CBD5E1; background:#F8FAFC; color:#475569; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">💼 Comp. Rep</button>
-          <button type="button" id="btnRoleConsumer" onclick="setFirstLaunchRole('consumer')" style="padding:8px 4px; border:2px solid #CBD5E1; background:#F8FAFC; color:#475569; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">🛒 Consumer</button>
+        <div class="fl-red-tab-bar">
+          <button type="button" id="btnRoleChemist" class="fl-red-tab active" onclick="setFirstLaunchRole('chemist')">🏥 Chemist &amp;<br>Druggist</button>
+          <button type="button" id="btnRoleConsumer" class="fl-red-tab" onclick="setFirstLaunchRole('consumer')">🛒 Consumer &amp;<br>FMCG</button>
+          <button type="button" id="btnRoleCompanyRep" class="fl-red-tab" onclick="setFirstLaunchRole('company_rep')">💼 Company<br>Representative</button>
         </div>
       </div>
 
@@ -2940,7 +2985,10 @@ window.doRefresh = function() {
           <div id="firstLaunchSelectedAddr" style="font-size:0.71rem; color:#2e7d32; margin-top:2px;"></div>
         </div>
 
-        <input type="text" id="firstLaunchCustSearch" placeholder="🔍 Search shop name, code or city..." style="width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:8px; font-size:0.92rem; outline:none; font-family:inherit; flex-shrink:0;">
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <input type="text" id="firstLaunchCustSearch" placeholder="🔍 Search shop name, code or city..." style="flex:1; padding:8px 10px; border:2px solid var(--border); border-radius:8px; font-size:0.92rem; outline:none; font-family:inherit;">
+          <button type="button" id="btnDoneOnboardingSearch" onclick="exitOnboardingSearchMode()" style="display:none;background:#00875A;color:white;border:none;border-radius:8px;padding:8px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;">Done</button>
+        </div>
 
         <div id="firstLaunchCustList"></div>
 
@@ -3782,23 +3830,26 @@ window.doRefresh = function() {
 
         function styleRoleButtons(activeRole) {
             var map = [
-                { role: 'chemist', btn: btnRoleChem, bg: '#E8F5E9', border: '#00875A', col: '#006644' },
-                { role: 'company_rep', btn: btnRoleRep, bg: '#EFF6FF', border: '#1D4ED8', col: '#1E3A8A' },
-                { role: 'consumer', btn: btnRoleCons, bg: '#F3E8FF', border: '#7C3AED', col: '#5B21B6' }
+                { role: 'chemist', btn: btnRoleChem },
+                { role: 'consumer', btn: btnRoleCons },
+                { role: 'company_rep', btn: btnRoleRep }
             ];
             map.forEach(function(item) {
                 if (!item.btn) return;
                 if (item.role === activeRole) {
-                    item.btn.style.borderColor = item.border;
-                    item.btn.style.background = item.bg;
-                    item.btn.style.color = item.col;
+                    item.btn.classList.add('active');
                 } else {
-                    item.btn.style.borderColor = '#CBD5E1';
-                    item.btn.style.background = '#F8FAFC';
-                    item.btn.style.color = '#475569';
+                    item.btn.classList.remove('active');
                 }
             });
         }
+
+        window.exitOnboardingSearchMode = function() {
+            if (firstWaModal) firstWaModal.classList.remove('searching-cust');
+            if (custSearchInput && document.activeElement === custSearchInput) {
+                custSearchInput.blur();
+            }
+        };
 
         window.backToFirstLaunchDirectory = function() {
             if (repSec) repSec.style.display = 'none';
@@ -3942,6 +3993,7 @@ window.doRefresh = function() {
                     '<div style="font-size:0.72rem;color:#64748B;margin-top:2px;">' + (item.address || '-') + '</div>';
                 row.addEventListener('click', function() {
                     selectedOnboardingCust = Object.assign({}, item, { role: currentOnboardingRole });
+                    window.exitOnboardingSearchMode();
                     updateSelectedPreview();
                     renderOnboardingCustomers();
                 });
@@ -3980,6 +4032,7 @@ window.doRefresh = function() {
                 },
                 onSelect: function(c) {
                     selectedOnboardingCust = { code: c.code || '', name: c.name || '', address: c.address || '', role: 'chemist' };
+                    window.exitOnboardingSearchMode();
                     updateSelectedPreview();
                     renderOnboardingCustomers();
                 }
@@ -4178,7 +4231,11 @@ window.doRefresh = function() {
         };
 
         if (custSearchInput) {
+            custSearchInput.addEventListener('focus', function() {
+                if (firstWaModal) firstWaModal.classList.add('searching-cust');
+            });
             custSearchInput.addEventListener('input', function() {
+                if (firstWaModal) firstWaModal.classList.add('searching-cust');
                 renderOnboardingCustomers();
             });
         }
@@ -6767,6 +6824,193 @@ window.startEditingOrder = function(idx) {
     loadDrafts();
     document.addEventListener('DOMContentLoaded', function() {
         renderIntimDrafts();
+    });
+})();
+</script>
+
+<!-- ===================== BANKING-STYLE NOTIFICATION PERMISSION MODAL ===================== -->
+<div id="elahiNotifPermModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:27000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);">
+  <div style="background:#FFFFFF;width:100%;max-width:360px;border-radius:18px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,0.35);text-align:center;">
+    <div style="background:linear-gradient(135deg,#00875A,#006644);padding:18px 16px;color:white;">
+      <div style="font-size:2.2rem;margin-bottom:4px;">🔔</div>
+      <div style="font-size:1.02rem;font-weight:900;">Enable Elahi Live Alerts</div>
+      <div style="font-size:0.74rem;opacity:0.92;margin-top:3px;">Instant Mobile Notifications</div>
+    </div>
+    <div style="padding:16px;">
+      <div style="font-size:0.82rem;color:#334155;line-height:1.5;font-weight:600;margin-bottom:14px;">
+        Apne mobile par <b>New Offers, Rate Updates, Order Dispatch</b> aur <b>Elahi Enterprises</b> ke zaroori paighamat barwaqt hasil karne ke liye Notifications ON karein (bilkul banking app ki tarah).
+      </div>
+      <button type="button" onclick="enableElahiNotificationsNow()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#00875A;color:white;font-size:0.9rem;font-weight:900;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,135,90,0.3);">🔔 Allow Notifications</button>
+      <button type="button" onclick="dismissElahiNotifPrompt()" style="width:100%;padding:9px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;color:#64748B;font-size:0.8rem;font-weight:700;cursor:pointer;">Not Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LIVE BROADCAST NOTIFICATION POPUP ===================== -->
+<div id="elahiLiveNotifModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:28000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);">
+  <div style="background:#FFFFFF;width:100%;max-width:380px;border-radius:16px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,0.38);">
+    <div style="background:linear-gradient(135deg,#D32F2F,#B71C1C);padding:13px 16px;color:white;display:flex;align-items:center;justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-size:1.3rem;">🔔</span>
+        <div>
+          <div style="font-size:0.92rem;font-weight:900;">ELAHI ENTERPRISES ALERT</div>
+          <div id="elahiLiveNotifTime" style="font-size:0.68rem;opacity:0.9;">Just now</div>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('elahiLiveNotifModal').style.display='none'" style="background:rgba(255,255,255,0.2);border:none;color:white;border-radius:50%;width:26px;height:26px;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:16px;">
+      <div id="elahiLiveNotifTitle" style="font-size:0.98rem;font-weight:900;color:#0F172A;margin-bottom:6px;"></div>
+      <div id="elahiLiveNotifBody" style="font-size:0.84rem;color:#334155;line-height:1.5;white-space:pre-wrap;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;"></div>
+      <button type="button" onclick="document.getElementById('elahiLiveNotifModal').style.display='none'" style="width:100%;margin-top:12px;padding:11px;border:none;border-radius:10px;background:#00875A;color:white;font-size:0.88rem;font-weight:900;cursor:pointer;">✓ OK, Got It</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== LIVE PUSH / IN-APP NOTIFICATION ENGINE =====================
+(function() {
+    var SUPA_URL = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
+    var SUPA_KEY = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+
+    function playNotifChime() {
+        try {
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            var ctx = new AudioCtx();
+            var now = ctx.currentTime;
+            [880, 1174.66].forEach(function(freq, idx) {
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+                gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + idx * 0.14);
+                osc.stop(now + idx * 0.14 + 0.26);
+            });
+        } catch (e) {}
+        try {
+            if (navigator.vibrate) navigator.vibrate([180, 80, 180]);
+        } catch (e) {}
+    }
+
+    function fireOsNotification(title, body) {
+        try {
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+                navigator.serviceWorker.ready.then(function(reg) {
+                    if (reg && reg.showNotification) {
+                        reg.showNotification(title, {
+                            body: body,
+                            tag: 'elahi-alert-' + Date.now(),
+                            vibrate: [200, 100, 200]
+                        });
+                    }
+                }).catch(function() {
+                    try { new Notification(title, { body: body }); } catch (e) {}
+                });
+            } else {
+                new Notification(title, { body: body });
+            }
+        } catch (e) {}
+    }
+
+    window.enableElahiNotificationsNow = function() {
+        localStorage.setItem('elahi_notif_prompt_ack', '1');
+        var modal = document.getElementById('elahiNotifPermModal');
+        if (modal) modal.style.display = 'none';
+        if ('Notification' in window && typeof Notification.requestPermission === 'function') {
+            Notification.requestPermission().then(function(perm) {
+                if (perm === 'granted') {
+                    playNotifChime();
+                    fireOsNotification('Elahi Enterprises', '✅ Notifications enabled! You will now receive live updates.');
+                }
+                if (typeof showToast === 'function') {
+                    showToast(perm === 'granted' ? '🔔 Notifications Enabled!' : '🔔 In-App Alerts Active!');
+                }
+            }).catch(function() {});
+        } else {
+            playNotifChime();
+            if (typeof showToast === 'function') showToast('🔔 Live In-App Alerts Enabled!');
+        }
+    };
+
+    window.dismissElahiNotifPrompt = function() {
+        localStorage.setItem('elahi_notif_prompt_ack', '1');
+        var modal = document.getElementById('elahiNotifPermModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    function maybePromptNotificationPermission() {
+        try {
+            var firstWa = document.getElementById('firstLaunchWaModal');
+            if (firstWa && firstWa.style.display === 'flex') return;
+            if (!localStorage.getItem('user_whatsapp_number')) return;
+            if (localStorage.getItem('elahi_notif_prompt_ack') === '1') return;
+            if ('Notification' in window && Notification.permission === 'granted') {
+                localStorage.setItem('elahi_notif_prompt_ack', '1');
+                return;
+            }
+            var modal = document.getElementById('elahiNotifPermModal');
+            if (modal) modal.style.display = 'flex';
+        } catch (e) {}
+    }
+
+    function matchesTarget(n) {
+        var target = String(n.target || 'all').toLowerCase();
+        if (target === 'all') return true;
+        var prof = (typeof window.getSavedCustomerProfile === 'function') ? window.getSavedCustomerProfile() : null;
+        var role = (prof && prof.role) ? String(prof.role).toLowerCase() : 'chemist';
+        var wa = (localStorage.getItem('user_whatsapp_number') || '').trim();
+        var code = (prof && prof.code) ? String(prof.code).trim() : '';
+        if (target === role) return true;
+        if (n.target_value && (String(n.target_value).trim() === wa || (code && String(n.target_value).trim() === code))) return true;
+        return false;
+    }
+
+    window.pollElahiBroadcastNotifications = function() {
+        fetch(SUPA_URL + '/rest/v1/reports_data?id=eq.elahi_customer_notifications&select=data', {
+            cache: 'no-store',
+            headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY }
+        })
+        .then(function(r) { return r.ok ? r.json() : []; })
+        .then(function(rows) {
+            if (!rows || !rows[0] || !Array.isArray(rows[0].data)) return;
+            var list = rows[0].data;
+            var seen = [];
+            try { seen = JSON.parse(localStorage.getItem('elahi_seen_notif_ids') || '[]'); } catch (e) {}
+            var unseen = list.filter(function(n) {
+                return n && n.id && seen.indexOf(n.id) === -1 && matchesTarget(n);
+            });
+            if (!unseen.length) return;
+
+            var latest = unseen[0];
+            unseen.forEach(function(n) { seen.push(n.id); });
+            if (seen.length > 100) seen = seen.slice(-100);
+            try { localStorage.setItem('elahi_seen_notif_ids', JSON.stringify(seen)); } catch (e) {}
+
+            playNotifChime();
+            fireOsNotification(latest.title || 'Elahi Enterprises', latest.message || '');
+
+            var tEl = document.getElementById('elahiLiveNotifTitle');
+            var bEl = document.getElementById('elahiLiveNotifBody');
+            var tmEl = document.getElementById('elahiLiveNotifTime');
+            var mod = document.getElementById('elahiLiveNotifModal');
+            if (tEl) tEl.textContent = latest.title || 'Announcement';
+            if (bEl) bEl.textContent = latest.message || '';
+            if (tmEl) tmEl.textContent = latest.created_at ? String(latest.created_at).slice(0, 16).replace('T', ' ') : 'Just now';
+            if (mod) mod.style.display = 'flex';
+        })
+        .catch(function() {});
+    };
+
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(maybePromptNotificationPermission, 2200);
+        setTimeout(window.pollElahiBroadcastNotifications, 3500);
+        setInterval(window.pollElahiBroadcastNotifications, 30000);
     });
 })();
 </script>
