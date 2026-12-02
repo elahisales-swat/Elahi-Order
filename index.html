@@ -392,24 +392,57 @@
   /* SCROLL TO TOP - now inside search bar */
 
   /* SMART CART BAR - draggable, compact, black */
+  .company-scroll-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 2px 6px;
+    box-sizing: border-box;
+  }
+  #btnFixedAllCompanies {
+    flex-shrink: 0;
+    background: #FFFFFF;
+    border: 1.8px solid #222;
+    border-radius: 50px;
+    padding: 2px 11px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #CC0000;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.16);
+  }
+  #btnFixedAllCompanies.active {
+    background: #D32F2F;
+    border-color: #B71C1C;
+    color: #FFFFFF;
+  }
+  .company-scroll-wrapper .ticker-outer {
+    flex: 1;
+    min-width: 0;
+  }
+  #sabRow > *:nth-child(2):nth-last-child(2) {
+    display: none !important;
+  }
   .mini-cart-bar {
     display: none;
-    position: fixed;
+    position: relative !important;
     top: auto !important;
-    bottom: 64px !important;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    flex-shrink: 0 !important;
     width: 100%;
     max-width: 600px;
     background: linear-gradient(135deg, #00875A, #006644);
     color: white;
     border-radius: 0;
     padding: 0 12px;
-    height: 52px;
+    height: 48px;
     font-size: 0.78rem;
     font-weight: 800;
     z-index: 350;
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.22);
+    box-shadow: 0 -3px 12px rgba(0,0,0,0.18);
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -418,12 +451,6 @@
     border-top: 2px solid #34D399;
     user-select: none;
     overflow: hidden;
-  }
-  body.has-cart-items .bottom-search-bar {
-    bottom: 116px !important;
-  }
-  body.has-cart-items .main {
-    padding-bottom: 195px !important;
   }
   body.keyboard-open .mini-cart-bar {
     display: none !important;
@@ -1152,6 +1179,7 @@
   </div>
   <div class="filters-bar">
     <div class="company-scroll-wrapper">
+      <button type="button" id="btnFixedAllCompanies" class="active" onclick="selectFixedAllCompanies()">ALL</button>
       <div class="ticker-outer">
         <div class="ticker-inner" id="companyFilter"></div>
       </div>
@@ -1329,6 +1357,23 @@
   <div class="az-bar" id="azBar"></div>
 </div>
 
+<!-- Smart Cart Bar - cleanly docked above white bottom nav bar -->
+<div class="mini-cart-bar" id="miniCartBar">
+  <div class="mcb-left" style="flex:1;">
+    <span class="mcb-icon">🛒</span>
+    <div>
+      <div class="mcb-count" id="miniCartText">0 items</div>
+      <div class="mcb-label">Tap to view order</div>
+    </div>
+  </div>
+  <div class="mcb-right" style="flex:1;justify-content:center;">
+    <div class="mcb-total" id="miniCartTotal"><span class="mcb-rs-label">Rs.</span><span class="mcb-amt">0.00</span></div>
+  </div>
+  <div style="flex:1;display:flex;justify-content:flex-end;">
+    <div class="mcb-action">VIEW ORDER ›</div>
+  </div>
+</div>
+
 <!-- BAR HTML -->
 <div class="elahi-bar">
 
@@ -1366,23 +1411,6 @@
 </div>
 </div><!-- /#appViewportShell -->
 
-<!-- Smart Cart Bar - freely draggable, starts below red banner -->
-<div class="mini-cart-bar" id="miniCartBar">
-  <div class="mcb-left" style="flex:1;">
-    <span class="mcb-icon">🛒</span>
-    <div>
-      <div class="mcb-count" id="miniCartText">0 items</div>
-      <div class="mcb-label">Tap to view • drag to move</div>
-    </div>
-  </div>
-  <div class="mcb-right" style="flex:1;justify-content:center;">
-    <div class="mcb-total" id="miniCartTotal"><span class="mcb-rs-label">Rs.</span><span class="mcb-amt">0.00</span></div>
-  </div>
-  <div style="flex:1;display:flex;justify-content:flex-end;">
-    <div class="mcb-action">VIEW ORDER ›</div>
-  </div>
-</div>
-
 <!-- Cart FAB (hidden - replaced by smart bar above) -->
 <button class="cart-fab" onclick="openCart()" id="cartFab" style="display:none;">
   🛒 <div class="cart-badge" id="cartBadge">0</div>
@@ -1416,12 +1444,12 @@
           <button type="button" onclick="if(typeof window.openFirstLaunchSetupModal==='function')window.openFirstLaunchSetupModal(true)" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:6px;padding:2px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">👤 Switch</button>
         </div>
       </div>
-      <label>🏪 Shop / Clinic Name *</label>
+      <label>🏪 BUSINESS NAME *</label>
       <div style="position: relative; display: flex; align-items: center;">
-        <input type="text" id="shopName" placeholder="Enter shop or clinic name" style="padding-right: 40px; flex: 1; margin: 0;">
+        <input type="text" id="shopName" placeholder="Enter business name" style="padding-right: 40px; flex: 1; margin: 0;">
         <button id="btnSearchCustomer" type="button" style="position: absolute; right: 8px; background: none; border: none; cursor: pointer; font-size: 1.2rem; color: var(--green); padding: 4px; display: flex; align-items: center; justify-content: center; z-index: 10;">🔍</button>
       </div>
-      <div id="shopNameWarnToast"><span class="warn-icon">⚠️</span> Please Enter Your Shop / Clinic Name<div class="warn-bar"></div></div>
+      <div id="shopNameWarnToast"><span class="warn-icon">⚠️</span> Please Enter Your Business Name<div class="warn-bar"></div></div>
     </div>
     <div class="form-group">
       <label>📍 Address <span style="color:var(--text-muted);font-weight:500;">(if known)</span></label>
@@ -2326,7 +2354,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.3</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.4</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2461,6 +2489,75 @@ window.addEventListener('beforeinstallprompt', function(e) {
 </script>
 <script src="script.js"></script>
 <script>
+// 4M LiveLinker Active/Inactive Filter + Alphabetical Index + Fixed ALL Company Bar
+window.KNOWN_INACTIVE_COMPANIES = window.KNOWN_INACTIVE_COMPANIES || new Set();
+window.isRecordActive = function(record) {
+    if (!record) return false;
+    if (typeof record === 'string') {
+        var str = record.trim().toUpperCase();
+        if (str === 'INACTIVE' || str === 'DELETED' || str.indexOf('[INACTIVE]') !== -1 || str.indexOf('(INACTIVE)') !== -1) return false;
+        return true;
+    }
+    var name = (record.name || record.shop_name || record.product || '').toString().trim().toUpperCase();
+    if (name.indexOf('[INACTIVE]') !== -1 || name.indexOf('(INACTIVE)') !== -1 || name.indexOf('[DELETED]') !== -1) return false;
+    var comp = (record.company || record.company_name || record.Company || '').toString().trim().toUpperCase();
+    if (comp.indexOf('[INACTIVE]') !== -1 || comp.indexOf('(INACTIVE)') !== -1) return false;
+    if (record.InActive === 1 || record.InActive === true || record.InActive === '1' || record.InActive === 'true' || record.InActive === 'True') return false;
+    if (record.inactive === 1 || record.inactive === true || record.inactive === '1' || record.inactive === 'true' || record.inactive === 'True') return false;
+    if (record.is_inactive === 1 || record.is_inactive === true || record.is_inactive === '1' || record.is_inactive === 'true') return false;
+    if (record.isInactive === 1 || record.isInactive === true || record.isInactive === '1' || record.isInactive === 'true') return false;
+    if (record.IsActive === 0 || record.IsActive === false || record.IsActive === '0' || record.IsActive === 'false' || record.IsActive === 'False') return false;
+    if (record.is_active === 0 || record.is_active === false || record.is_active === '0' || record.is_active === 'false' || record.is_active === 'False') return false;
+    if (record.isActive === 0 || record.isActive === false || record.isActive === '0' || record.isActive === 'false' || record.isActive === 'False') return false;
+    if (record.active === 0 || record.active === false || record.active === '0' || record.active === 'false') return false;
+    if (record.Active === 0 || record.Active === false || record.Active === '0' || record.Active === 'false') return false;
+    if (record.is_deleted === 1 || record.is_deleted === true || record.is_deleted === '1' || record.is_deleted === 'true') return false;
+    if (record.deleted === 1 || record.deleted === true || record.deleted === '1' || record.deleted === 'true') return false;
+    if (record.IsDeleted === 1 || record.IsDeleted === true || record.IsDeleted === '1' || record.IsDeleted === 'true') return false;
+    if (typeof record.status === 'string') {
+        var st = record.status.trim().toUpperCase();
+        if (st === 'INACTIVE' || st === 'DELETED' || st === 'BLOCKED' || st === 'DISABLED' || st === '0' || st === 'OFF' || st === 'CLOSE' || st === 'CLOSED') return false;
+    }
+    if (typeof record.Status === 'string') {
+        var st2 = record.Status.trim().toUpperCase();
+        if (st2 === 'INACTIVE' || st2 === 'DELETED' || st2 === 'BLOCKED' || st2 === 'DISABLED' || st2 === '0' || st2 === 'OFF' || st2 === 'CLOSE' || st2 === 'CLOSED') return false;
+    }
+    if (comp && window.KNOWN_INACTIVE_COMPANIES.has(comp)) return false;
+    return true;
+};
+
+window.sortProductsByLiveLinkerIndex = function(arr, query) {
+    if (!Array.isArray(arr)) return [];
+    var q = (query || '').trim().toUpperCase();
+    return arr.sort(function(a, b) {
+        var na = String((a && (a.name || a.product)) || '').trim().toUpperCase();
+        var nb = String((b && (b.name || b.product)) || '').trim().toUpperCase();
+        if (q) {
+            var sa = na.indexOf(q) === 0 ? 0 : 1;
+            var sb = nb.indexOf(q) === 0 ? 0 : 1;
+            if (sa !== sb) return sa - sb;
+        }
+        return na.localeCompare(nb);
+    });
+};
+
+window.applyLiveLinkerActiveAndSort = function(dbPayload) {
+    if (!dbPayload) return dbPayload;
+    if (Array.isArray(dbPayload.companies)) {
+        dbPayload.companies = dbPayload.companies.filter(function(c) { return window.isRecordActive(c); });
+    }
+    if (Array.isArray(dbPayload.products)) {
+        dbPayload.products = window.sortProductsByLiveLinkerIndex(
+            dbPayload.products.filter(function(p) { return window.isRecordActive(p); }),
+            ''
+        );
+    }
+    if (Array.isArray(dbPayload.customers)) {
+        dbPayload.customers = dbPayload.customers.filter(function(c) { return window.isRecordActive(c); });
+    }
+    return dbPayload;
+};
+
 // Shared Supabase database fetcher (companies, products, customers)
 window._elahiDbFetchPromise = null;
 window.fetchElahiCloudDatabase = function() {
@@ -2481,7 +2578,7 @@ window.fetchElahiCloudDatabase = function() {
     })
     .then(function(data) {
         if (data && data.length > 0 && data[0].data) {
-            var dbPayload = data[0].data;
+            var dbPayload = window.applyLiveLinkerActiveAndSort(data[0].data);
             if (dbPayload.companies && dbPayload.products) {
                 localStorage.setItem('elahi_supabase_data', JSON.stringify(dbPayload));
                 localStorage.setItem('elahi_cache_time', Date.now().toString());
@@ -2546,9 +2643,14 @@ window.fetchElahiCloudDatabase = function() {
                     localStorage.removeItem('elahi_supabase_data');
                     needsSync = true;
                 } else {
+                    parsed = window.applyLiveLinkerActiveAndSort(parsed);
                     window.companies = parsed.companies;
                     window.products = parsed.products;
                     window.customers = parsed.customers || [];
+                    try {
+                        if (typeof companies !== 'undefined') companies = window.companies;
+                        if (typeof products !== 'undefined') products = window.products;
+                    } catch (e) {}
                     console.log("Loaded " + window.products.length + " products and " + (window.customers ? window.customers.length : 0) + " customers from Supabase cache.");
                     if (!window.customers || window.customers.length === 0) {
                         needsSync = true;
@@ -2722,8 +2824,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 14;
-window.ELAHI_APP_VERSION_NAME = "2.3";
+window.ELAHI_APP_VERSION_CODE = 15;
+window.ELAHI_APP_VERSION_NAME = "2.4";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -7130,7 +7232,81 @@ window.startEditingOrder = function(idx) {
         .catch(function() {});
     };
 
+    // ---- Fixed ALL Company Button & LiveLinker Search Index ----
+    window.selectFixedAllCompanies = function() {
+        var btnAll = document.getElementById('btnFixedAllCompanies');
+        if (btnAll) btnAll.classList.add('active');
+        var cf = document.getElementById('companyFilter');
+        if (cf) {
+            var allPill = Array.prototype.find.call(cf.querySelectorAll('.company-pill'), function(el) {
+                var t = (el.textContent || '').trim().toUpperCase();
+                return t === 'ALL' || t === 'ALL COMPANIES';
+            });
+            if (allPill) {
+                allPill.click();
+                return;
+            }
+            Array.prototype.forEach.call(cf.querySelectorAll('.company-pill.active'), function(el) {
+                el.classList.remove('active');
+            });
+        }
+        try {
+            if (typeof selectedCompany !== 'undefined') selectedCompany = 'ALL';
+            if (typeof filterByCompany === 'function') filterByCompany('ALL');
+            else if (typeof renderProducts === 'function') renderProducts();
+        } catch (e) {}
+    };
+
+    function syncFixedAllCompanyBar() {
+        var cf = document.getElementById('companyFilter');
+        var btnAll = document.getElementById('btnFixedAllCompanies');
+        if (!cf) return;
+        var hasActiveCompany = false;
+        Array.prototype.forEach.call(cf.querySelectorAll('.company-pill'), function(el) {
+            var t = (el.textContent || '').trim().toUpperCase();
+            if (t === 'ALL' || t === 'ALL COMPANIES') {
+                el.style.display = 'none';
+                if (el.classList.contains('active') && btnAll) btnAll.classList.add('active');
+            } else if (el.classList.contains('active')) {
+                hasActiveCompany = true;
+            }
+        });
+        if (btnAll) {
+            if (hasActiveCompany) btnAll.classList.remove('active');
+            else btnAll.classList.add('active');
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', function() {
+        // Wrap renderCompanies & onSearchInput to enforce LiveLinker active filter, fixed ALL, & A-Z prefix index
+        if (typeof window.renderCompanies === 'function') {
+            var origRC = window.renderCompanies;
+            window.renderCompanies = function() {
+                var res = origRC.apply(this, arguments);
+                syncFixedAllCompanyBar();
+                return res;
+            };
+        }
+        if (typeof window.onSearchInput === 'function') {
+            var origOSI = window.onSearchInput;
+            window.onSearchInput = function() {
+                var q = (document.getElementById('searchInput') ? document.getElementById('searchInput').value : '').trim();
+                try {
+                    if (Array.isArray(window.products)) window.sortProductsByLiveLinkerIndex(window.products, q);
+                    if (typeof products !== 'undefined' && Array.isArray(products) && products !== window.products) {
+                        window.sortProductsByLiveLinkerIndex(products, q);
+                    }
+                } catch (e) {}
+                return origOSI.apply(this, arguments);
+            };
+        }
+        var cf = document.getElementById('companyFilter');
+        if (cf) {
+            cf.addEventListener('click', function() { setTimeout(syncFixedAllCompanyBar, 60); });
+            syncFixedAllCompanyBar();
+        }
+        setInterval(syncFixedAllCompanyBar, 1200);
+
         var miniCart = document.getElementById('miniCartBar');
         if (miniCart) {
             miniCart.addEventListener('click', function() {
