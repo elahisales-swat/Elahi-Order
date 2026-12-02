@@ -2536,7 +2536,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.3</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.4</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2678,17 +2678,13 @@ window.addEventListener('beforeinstallprompt', function(e) {
 // Immediately sanitize script.js's built-in companies & products arrays before any render!
 (function() {
     try {
-        if (typeof companies !== 'undefined' && Array.isArray(companies)) {
-            companies = companies.filter(function(c) { return window.isRecordActive(c); });
-            window.companies = companies;
-        }
-        if (typeof products !== 'undefined' && Array.isArray(products)) {
-            products = window.sortProductsByLiveLinkerIndex(
-                products.filter(function(p) { return window.isRecordActive(p); }),
-                ''
-            );
-            window.products = products;
-        }
+        var payload = {
+            companies: (typeof companies !== 'undefined' && Array.isArray(companies)) ? companies : [],
+            products: (typeof products !== 'undefined' && Array.isArray(products)) ? products : []
+        };
+        window.applyLiveLinkerActiveAndSort(payload);
+        if (typeof companies !== 'undefined') { companies = payload.companies; window.companies = companies; }
+        if (typeof products !== 'undefined') { products = payload.products; window.products = products; }
         if (typeof renderCompanies === 'function') renderCompanies();
         if (typeof renderProducts === 'function') renderProducts();
     } catch (e) {}
@@ -3000,8 +2996,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 24;
-window.ELAHI_APP_VERSION_NAME = "3.3";
+window.ELAHI_APP_VERSION_CODE = 25;
+window.ELAHI_APP_VERSION_NAME = "3.4";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -7626,6 +7622,33 @@ window.startEditingOrder = function(idx) {
                 var res = origRC.apply(this, arguments);
                 syncFixedAllCompanyBar();
                 return res;
+            };
+        }
+        if (typeof window.renderProducts === 'function') {
+            var origRP = window.renderProducts;
+            window.renderProducts = function() {
+                try {
+                    var activeComps = (typeof companies !== 'undefined' && Array.isArray(companies) && companies.length)
+                        ? new Set(companies.map(function(c) {
+                            return (typeof c === 'string' ? c : (c && (c.name || c.company) || '')).toString().trim().toUpperCase();
+                        }).filter(Boolean))
+                        : null;
+                    if (typeof products !== 'undefined' && Array.isArray(products)) {
+                        var cleaned = products.filter(function(p) {
+                            if (!window.isRecordActive(p)) return false;
+                            if (activeComps && activeComps.size > 0) {
+                                var pc = String((p && (p.company || p.company_name || p.Company)) || '').trim().toUpperCase();
+                                if (pc && !activeComps.has(pc)) return false;
+                            }
+                            return true;
+                        });
+                        if (cleaned.length !== products.length) {
+                            products = cleaned;
+                            window.products = cleaned;
+                        }
+                    }
+                } catch (e) {}
+                return origRP.apply(this, arguments);
             };
         }
         if (typeof window.onSearchInput === 'function') {
