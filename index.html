@@ -61,6 +61,14 @@ window.sortProductsByLiveLinkerIndex = function(arr, query) {
             var sb = nb.indexOf(q) === 0 ? 0 : 1;
             if (sa !== sb) return sa - sb;
         }
+        var p3a = String((a && a.code) || '').trim().slice(0, 3);
+        var p3b = String((b && b.code) || '').trim().slice(0, 3);
+        if (p3a !== p3b) {
+            var n3a = /^\d+$/.test(p3a) ? parseInt(p3a, 10) : NaN;
+            var n3b = /^\d+$/.test(p3b) ? parseInt(p3b, 10) : NaN;
+            if (!isNaN(n3a) && !isNaN(n3b) && n3a !== n3b) return n3a - n3b;
+            return p3a.localeCompare(p3b);
+        }
         return na.localeCompare(nb);
     });
 };
@@ -2503,7 +2511,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.9</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.0</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2789,99 +2797,144 @@ window.fetchElahiCloudDatabase = function() {
 
 
 
-// Override doSave to trigger native APK download as fallback on Android
+// Override doSave to trigger native APK download or check Supabase updates
 (function() {
-    // Check if PWA is already installed on page load
+    function isRunningInInstalledApp() {
+        if (window.location.protocol === 'file:') return true;
+        try {
+            if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+            if (window.navigator && window.navigator.standalone === true) return true;
+        } catch (e) {}
+        return false;
+    }
+
     function checkPwaStatus() {
-        if ('getInstalledRelatedApps' in navigator) {
-            navigator.getInstalledRelatedApps().then(function(relatedApps) {
-                if (relatedApps.length > 0) {
-                    window.pwaInstalled = true;
-                    var saveBtn = document.getElementById('eSaveBtn');
-                    if (saveBtn) {
-                        saveBtn.textContent = 'INSTALLED';
-                    }
-                    if (typeof setSaved === 'function') setSaved();
-                }
-            });
+        var isInstalledApp = isRunningInInstalledApp();
+        window.pwaInstalled = isInstalledApp;
+        try { if (typeof pwaInstalled !== 'undefined') pwaInstalled = isInstalledApp; } catch (e) {}
+        var saveBtn = document.getElementById('eSaveBtn');
+        if (isInstalledApp) {
+            if (saveBtn) saveBtn.textContent = 'INSTALLED';
+            if (typeof setSaved === 'function') setSaved();
+        } else {
+            if (saveBtn) saveBtn.textContent = '📲 INSTALL';
         }
     }
-    
-    // Call PWA check on load
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', checkPwaStatus);
     } else {
         checkPwaStatus();
     }
 
-    // Hook PWA install event to set status
     window.addEventListener('appinstalled', function() {
-        window.pwaInstalled = true;
-        var saveBtn = document.getElementById('eSaveBtn');
-        if (saveBtn) {
-            saveBtn.textContent = 'INSTALLED';
+        if (isRunningInInstalledApp()) {
+            window.pwaInstalled = true;
+            var saveBtn = document.getElementById('eSaveBtn');
+            if (saveBtn) saveBtn.textContent = 'INSTALLED';
+            if (typeof setSaved === 'function') setSaved();
         }
-        if (typeof setSaved === 'function') setSaved();
     });
 
-    window.doSave = function() {
-        if (window.pwaInstalled || (typeof pwaInstalled !== 'undefined' && pwaInstalled)) {
-            alert("Online Order APP Already Install On Your Mobile");
-            if (typeof closeAll === 'function') closeAll();
+    function fetchSupabaseApkMeta() {
+        var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
+        var key = "sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL";
+        return fetch(url, {
+            cache: 'no-store',
+            headers: { 'apikey': key, 'Authorization': 'Bearer ' + key }
+        }).then(function(r) { return r.ok ? r.json() : []; }).then(function(rows) {
+            return (rows && rows[0] && rows[0].data) ? rows[0].data : null;
+        });
+    }
+
+    window.smartInstallOrUpdateApk = function() {
+        var isInstalledApp = isRunningInInstalledApp();
+        var userAgent = navigator.userAgent || navigator.vendor || window.opera || '';
+        var isIOS = /iPad|iPhone|iPod/i.test(userAgent) && !window.MSStream;
+
+        if (isInstalledApp) {
+            // Already running inside installed APK or standalone PWA: check Supabase for newer version
+            if (typeof window.showElahiToast === 'function') {
+                window.showElahiToast('🔍 Checking for newer app version on cloud...');
+            }
+            fetchSupabaseApkMeta().then(function(meta) {
+                var remoteCode = meta ? (parseInt(meta.version_code, 10) || 0) : 0;
+                var localCode = parseInt(window.ELAHI_APP_VERSION_CODE, 10) || 0;
+                if (meta && remoteCode > localCode && typeof window.showCloudUpdateModal === 'function') {
+                    window.showCloudUpdateModal(meta);
+                } else {
+                    alert('✅ Elahi Order App v' + (window.ELAHI_APP_VERSION_NAME || '3.0') + ' (Build ' + localCode + ') is already installed and up to date on your mobile!');
+                }
+            }).catch(function() {
+                alert('✅ Elahi Order App v' + (window.ELAHI_APP_VERSION_NAME || '3.0') + ' is already installed on your mobile! (Connect to internet to check for updates)');
+            });
             return;
         }
-        if (typeof deferredPrompt !== 'undefined' && deferredPrompt) {
-            deferredPrompt.prompt();
-            deferredPrompt.userChoice.then(function(choiceResult) {
-                if (choiceResult.outcome === 'accepted') {
-                    window.pwaInstalled = true;
-                    deferredPrompt = null;
-                    if (typeof setSaved === 'function') setSaved();
-                    var saveBtn = document.getElementById('eSaveBtn');
-                    if (saveBtn) {
-                        saveBtn.textContent = 'INSTALLED';
-                    }
-                    if (typeof closeAll === 'function') closeAll();
-                }
-            });
-        } else {
-            var userAgent = navigator.userAgent || navigator.vendor || window.opera;
-            if (/android/i.test(userAgent)) {
-                // Automatically download APK on Android
-                var link = document.createElement('a');
-                link.href = 'ONLINE_ORDER.apk';
-                link.download = 'ONLINE_ORDER.apk';
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-            // Show normal manual instructions
+
+        // Running in web browser (app not installed as APK): download latest APK from Supabase / GitHub
+        if (isIOS) {
             var inst = document.getElementById('eInstallInstructions');
             if (inst) {
                 inst.style.display = 'block';
-                if (typeof detectOS === 'function' && typeof setInstallTab === 'function') {
-                    var os = detectOS();
-                    setInstallTab(os);
-                }
+                if (typeof setInstallTab === 'function') setInstallTab('ios');
+            }
+            return;
+        }
+
+        if (typeof window.showElahiToast === 'function') {
+            window.showElahiToast('📲 Downloading latest Elahi Order APK...');
+        }
+        fetchSupabaseApkMeta().then(function(meta) {
+            var ver = (meta && meta.version_name) ? String(meta.version_name) : (window.ELAHI_APP_VERSION_NAME || '3.0');
+            var dlUrl = (meta && meta.apk_url && String(meta.apk_url).indexOf('http') === 0)
+                ? String(meta.apk_url)
+                : 'https://elahisales-swat.github.io/Elahi-Order/ONLINE_ORDER.apk';
+            var sep = dlUrl.indexOf('?') === -1 ? '?' : '&';
+            var a = document.createElement('a');
+            a.href = dlUrl + sep + 'v=' + encodeURIComponent(ver) + '&t=' + Date.now();
+            a.download = 'Elahi_Order_v' + ver + '.apk';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            if (typeof window.showElahiToast === 'function') {
+                window.showElahiToast('✅ Downloading Elahi_Order_v' + ver + '.apk — open Downloads to Install!');
+            }
+        }).catch(function() {
+            var a = document.createElement('a');
+            a.href = 'https://elahisales-swat.github.io/Elahi-Order/ONLINE_ORDER.apk?t=' + Date.now();
+            a.download = 'Elahi_Order_v' + (window.ELAHI_APP_VERSION_NAME || '3.0') + '.apk';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
+
+        var inst = document.getElementById('eInstallInstructions');
+        if (inst) {
+            inst.style.display = 'block';
+            if (typeof detectOS === 'function' && typeof setInstallTab === 'function') {
+                setInstallTab(detectOS());
             }
         }
     };
 
-    // Override and detect native APK WebView state
-    if (window.location.protocol === 'file:') {
-        window.pwaInstalled = true;
-        setTimeout(function() {
-            if (typeof setSaved === 'function') setSaved();
-            var originalEToggle = window.eToggle;
-            window.eToggle = function(panel) {
-                if (panel === 'save') {
-                    alert("ONLINE ORDER APP ALREADY INSTALL IN YOUR MOBILE");
+    window.doSave = function() {
+        window.smartInstallOrUpdateApk();
+    };
+
+    // Intercept bottom nav Save/Install tap cleanly
+    setTimeout(function() {
+        if (isRunningInInstalledApp() && typeof setSaved === 'function') setSaved();
+        var originalEToggle = window.eToggle;
+        window.eToggle = function(panel) {
+            if (panel === 'save') {
+                if (isRunningInInstalledApp()) {
+                    window.smartInstallOrUpdateApk();
                     return;
                 }
-                if (originalEToggle) originalEToggle(panel);
-            };
-        }, 100);
-    }
+            }
+            if (originalEToggle) originalEToggle(panel);
+        };
+    }, 100);
 })();
 
 // Clear PWA caches & trigger Service Worker + HTTP app-shell refresh so Update updates BOTH app and data
@@ -2927,8 +2980,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 20;
-window.ELAHI_APP_VERSION_NAME = "2.9";
+window.ELAHI_APP_VERSION_CODE = 21;
+window.ELAHI_APP_VERSION_NAME = "3.0";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
