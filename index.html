@@ -2262,7 +2262,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.9</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.0</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2658,8 +2658,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 10;
-window.ELAHI_APP_VERSION_NAME = "1.9";
+window.ELAHI_APP_VERSION_CODE = 11;
+window.ELAHI_APP_VERSION_NAME = "2.0";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -2914,17 +2914,18 @@ window.doRefresh = function() {
       </div>
 
       <div style="flex-shrink:0;">
-        <label style="font-size:0.76rem; font-weight:800; color:#37474f; display:block; margin-bottom:4px;">2. I am a: *</label>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <button type="button" id="btnRoleChemist" onclick="setFirstLaunchRole('chemist')" style="padding:8px 6px; border:2px solid #00875A; background:#E8F5E9; color:#006644; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">🏥 Chemist / Shop</button>
-          <button type="button" id="btnRoleCompanyRep" onclick="setFirstLaunchRole('company_rep')" style="padding:8px 6px; border:2px solid #CBD5E1; background:#F8FAFC; color:#475569; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">💼 Company Rep</button>
+        <label style="font-size:0.76rem; font-weight:800; color:#37474f; display:block; margin-bottom:4px;">2. Select Category: *</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+          <button type="button" id="btnRoleChemist" onclick="setFirstLaunchRole('chemist')" style="padding:8px 4px; border:2px solid #00875A; background:#E8F5E9; color:#006644; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">🏥 Chemist</button>
+          <button type="button" id="btnRoleCompanyRep" onclick="setFirstLaunchRole('company_rep')" style="padding:8px 4px; border:2px solid #CBD5E1; background:#F8FAFC; color:#475569; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">💼 Comp. Rep</button>
+          <button type="button" id="btnRoleConsumer" onclick="setFirstLaunchRole('consumer')" style="padding:8px 4px; border:2px solid #CBD5E1; background:#F8FAFC; color:#475569; border-radius:9px; font-size:0.74rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:3px;">🛒 Consumer</button>
         </div>
       </div>
 
-      <!-- CHEMIST SECTION -->
+      <!-- UNIFIED DIRECTORY LIST VIEW (Chemist / Company Rep / Consumer) -->
       <div id="firstLaunchChemistSection" class="first-launch-cust-section">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0;">
-          <label style="font-size:0.76rem; font-weight:800; color:#37474f;">3. Select Your Shop / Clinic:</label>
+          <label id="lblFirstLaunchListTitle" style="font-size:0.76rem; font-weight:800; color:#37474f;">3. Select Your Shop / Clinic:</label>
           <span id="firstLaunchCustCount" style="font-size:0.68rem; font-weight:700; color:var(--green-dark);"></span>
         </div>
 
@@ -2940,18 +2941,21 @@ window.doRefresh = function() {
 
         <div id="firstLaunchCustList"></div>
 
-        <button type="button" onclick="openCustomerSelfRegModal()" style="width:100%; flex-shrink:0; background:linear-gradient(135deg,#F59E0B,#D97706); color:white; border:none; border-radius:8px; padding:8px 10px; font-size:0.78rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(217,119,6,0.3);">
-          ➕ Shop Not Listed? Register New Customer (0 Code)
+        <button type="button" id="btnFirstLaunchAddNew" onclick="handleFirstLaunchAddNew()" style="width:100%; flex-shrink:0; background:linear-gradient(135deg,#F59E0B,#D97706); color:white; border:none; border-radius:8px; padding:8px 10px; font-size:0.78rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(217,119,6,0.3);">
+          ➕ Not Listed? Register New Customer (0 Code)
         </button>
 
         <div id="firstLaunchCustWarn" style="display:none; flex-shrink:0; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
-          ⚠️ Please select your shop or register as a New Customer above
+          ⚠️ Please select from the list above or register new
         </div>
       </div>
 
-      <!-- COMPANY REPRESENTATIVE SECTION -->
+      <!-- ADD NEW COMPANY REPRESENTATIVE VIEW -->
       <div id="firstLaunchRepSection" style="display:none; flex-direction:column; gap:8px; flex:1 1 auto;">
-        <div style="font-size:0.76rem; font-weight:800; color:#1E3A8A;">3. Company Representative Details:</div>
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:0.76rem; font-weight:800; color:#1E3A8A;">➕ Add New Company Representative</div>
+          <button type="button" onclick="backToFirstLaunchDirectory()" style="background:#E2E8F0; color:#334155; border:none; border-radius:6px; padding:4px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;">← Back to List</button>
+        </div>
         <div>
           <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Representative Name *</label>
           <input type="text" id="txtFirstLaunchRepName" placeholder="e.g. AHMAD KHAN" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;" oninput="updateRepPreview()">
@@ -2971,6 +2975,31 @@ window.doRefresh = function() {
         <div id="firstLaunchRepWarn" style="display:none; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
           ⚠️ Please enter Name, Company Name, and Designation
         </div>
+        <button type="button" id="btnSaveNewRepToDir" onclick="saveNewCompanyRepToDirectory()" style="background:#1D4ED8; color:white; border:none; padding:10px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">✅ Save &amp; Select Company Rep</button>
+      </div>
+
+      <!-- ADD NEW CONSUMER VIEW -->
+      <div id="firstLaunchConsumerSection" style="display:none; flex-direction:column; gap:8px; flex:1 1 auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:0.76rem; font-weight:800; color:#7C3AED;">➕ Add New Consumer</div>
+          <button type="button" onclick="backToFirstLaunchDirectory()" style="background:#E2E8F0; color:#334155; border:none; border-radius:6px; padding:4px 8px; font-size:0.7rem; font-weight:800; cursor:pointer;">← Back to List</button>
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Business / Full Name *</label>
+          <input type="text" id="txtFirstLaunchConsName" placeholder="e.g. ALI TRADERS / MUHAMMAD ALI" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Delivery Address *</label>
+          <input type="text" id="txtFirstLaunchConsAddr" placeholder="e.g. GULKADA / MINGORA SWAT" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">City *</label>
+          <input type="text" id="txtFirstLaunchConsCity" value="MINGORA" placeholder="e.g. MINGORA" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
+        </div>
+        <div id="firstLaunchConsWarn" style="display:none; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
+          ⚠️ Please enter Business/Full Name and Address
+        </div>
+        <button type="button" id="btnSaveNewConsToDir" onclick="saveNewConsumerToDirectory()" style="background:#7C3AED; color:white; border:none; padding:10px; border-radius:8px; font-size:0.84rem; font-weight:900; cursor:pointer;">✅ Save &amp; Select Consumer</button>
       </div>
     </div>
     <div class="first-launch-footer">
@@ -3143,6 +3172,8 @@ window.doRefresh = function() {
         if (codeLabel && (force || codeLabel.textContent === 'Customer Code: NOT SELECTED')) {
             if (saved.role === 'company_rep') {
                 codeLabel.textContent = '💼 Company Rep: ' + (saved.company || 'REP');
+            } else if (saved.role === 'consumer') {
+                codeLabel.textContent = '🛒 Consumer' + (saved.code && saved.code !== '0' ? (' (' + saved.code + ')') : ' (0)');
             } else if (saved.code === '0') {
                 codeLabel.textContent = 'Customer Code: 0 (New Registration)';
             } else {
@@ -3721,47 +3752,114 @@ window.doRefresh = function() {
         var btnSaveWa = document.getElementById('btnSaveFirstLaunchWa');
         var chemistSec = document.getElementById('firstLaunchChemistSection');
         var repSec = document.getElementById('firstLaunchRepSection');
+        var consSec = document.getElementById('firstLaunchConsumerSection');
         var btnRoleChem = document.getElementById('btnRoleChemist');
         var btnRoleRep = document.getElementById('btnRoleCompanyRep');
+        var btnRoleCons = document.getElementById('btnRoleConsumer');
+        var lblListTitle = document.getElementById('lblFirstLaunchListTitle');
+        var btnAddNew = document.getElementById('btnFirstLaunchAddNew');
         var repNameEl = document.getElementById('txtFirstLaunchRepName');
         var repCompEl = document.getElementById('txtFirstLaunchRepCompany');
         var repDesigEl = document.getElementById('txtFirstLaunchRepDesignation');
         var repWarn = document.getElementById('firstLaunchRepWarn');
+        var consNameEl = document.getElementById('txtFirstLaunchConsName');
+        var consAddrEl = document.getElementById('txtFirstLaunchConsAddr');
+        var consCityEl = document.getElementById('txtFirstLaunchConsCity');
+        var consWarn = document.getElementById('firstLaunchConsWarn');
         var btnCloseX = document.getElementById('btnCloseFirstLaunchX');
 
         var selectedOnboardingCust = window.getSavedCustomerProfile();
-        var currentOnboardingRole = (selectedOnboardingCust && selectedOnboardingCust.role === 'company_rep') ? 'company_rep' : 'chemist';
+        var currentOnboardingRole = (selectedOnboardingCust && selectedOnboardingCust.role) ? selectedOnboardingCust.role : 'chemist';
         var onboardingLoading = false;
         var onboardingError = '';
 
-        window.setFirstLaunchRole = function(role) {
-            currentOnboardingRole = (role === 'company_rep') ? 'company_rep' : 'chemist';
-            if (currentOnboardingRole === 'company_rep') {
-                if (chemistSec) chemistSec.style.display = 'none';
-                if (repSec) repSec.style.display = 'flex';
-                if (btnRoleRep) {
-                    btnRoleRep.style.borderColor = '#1D4ED8';
-                    btnRoleRep.style.background = '#EFF6FF';
-                    btnRoleRep.style.color = '#1E3A8A';
+        window.companyRepsDirectory = window.companyRepsDirectory || [];
+        window.consumersDirectory = window.consumersDirectory || [];
+        var extraDirsLoaded = false;
+
+        function styleRoleButtons(activeRole) {
+            var map = [
+                { role: 'chemist', btn: btnRoleChem, bg: '#E8F5E9', border: '#00875A', col: '#006644' },
+                { role: 'company_rep', btn: btnRoleRep, bg: '#EFF6FF', border: '#1D4ED8', col: '#1E3A8A' },
+                { role: 'consumer', btn: btnRoleCons, bg: '#F3E8FF', border: '#7C3AED', col: '#5B21B6' }
+            ];
+            map.forEach(function(item) {
+                if (!item.btn) return;
+                if (item.role === activeRole) {
+                    item.btn.style.borderColor = item.border;
+                    item.btn.style.background = item.bg;
+                    item.btn.style.color = item.col;
+                } else {
+                    item.btn.style.borderColor = '#CBD5E1';
+                    item.btn.style.background = '#F8FAFC';
+                    item.btn.style.color = '#475569';
                 }
-                if (btnRoleChem) {
-                    btnRoleChem.style.borderColor = '#CBD5E1';
-                    btnRoleChem.style.background = '#F8FAFC';
-                    btnRoleChem.style.color = '#475569';
+            });
+        }
+
+        window.backToFirstLaunchDirectory = function() {
+            if (repSec) repSec.style.display = 'none';
+            if (consSec) consSec.style.display = 'none';
+            if (chemistSec) chemistSec.style.display = 'flex';
+            if (btnSaveWa) btnSaveWa.style.display = 'block';
+            renderOnboardingCustomers();
+        };
+
+        window.setFirstLaunchRole = function(role) {
+            currentOnboardingRole = (role === 'company_rep' || role === 'consumer') ? role : 'chemist';
+            styleRoleButtons(currentOnboardingRole);
+            if (repSec) repSec.style.display = 'none';
+            if (consSec) consSec.style.display = 'none';
+            if (chemistSec) chemistSec.style.display = 'flex';
+            if (btnSaveWa) btnSaveWa.style.display = 'block';
+
+            if (currentOnboardingRole === 'company_rep') {
+                if (lblListTitle) lblListTitle.textContent = '3. Select Your Company Rep Profile:';
+                if (custSearchInput) custSearchInput.placeholder = '🔍 Search rep name, company or designation...';
+                if (btnAddNew) {
+                    btnAddNew.textContent = '➕ Not Listed? Add New Company Rep';
+                    btnAddNew.style.background = 'linear-gradient(135deg,#2563EB,#1D4ED8)';
+                }
+            } else if (currentOnboardingRole === 'consumer') {
+                if (lblListTitle) lblListTitle.textContent = '3. Select Your Consumer Profile:';
+                if (custSearchInput) custSearchInput.placeholder = '🔍 Search consumer / business name or city...';
+                if (btnAddNew) {
+                    btnAddNew.textContent = '➕ Not Listed? Add New Consumer';
+                    btnAddNew.style.background = 'linear-gradient(135deg,#8B5CF6,#7C3AED)';
                 }
             } else {
+                if (lblListTitle) lblListTitle.textContent = '3. Select Your Shop / Clinic:';
+                if (custSearchInput) custSearchInput.placeholder = '🔍 Search shop name, code or city...';
+                if (btnAddNew) {
+                    btnAddNew.textContent = '➕ Shop Not Listed? Register New Chemist (0 Code)';
+                    btnAddNew.style.background = 'linear-gradient(135deg,#F59E0B,#D97706)';
+                }
+            }
+            if (custSearchInput) custSearchInput.value = '';
+            loadExtraDirectoriesIfNeeded();
+            renderOnboardingCustomers();
+        };
+
+        window.handleFirstLaunchAddNew = function() {
+            if (currentOnboardingRole === 'company_rep') {
+                if (chemistSec) chemistSec.style.display = 'none';
+                if (consSec) consSec.style.display = 'none';
+                if (repSec) repSec.style.display = 'flex';
+                if (btnSaveWa) btnSaveWa.style.display = 'none';
+                if (repNameEl && custSearchInput && custSearchInput.value.trim() && !repNameEl.value) {
+                    repNameEl.value = custSearchInput.value.trim().toUpperCase();
+                    window.updateRepPreview();
+                }
+            } else if (currentOnboardingRole === 'consumer') {
+                if (chemistSec) chemistSec.style.display = 'none';
                 if (repSec) repSec.style.display = 'none';
-                if (chemistSec) chemistSec.style.display = 'flex';
-                if (btnRoleChem) {
-                    btnRoleChem.style.borderColor = '#00875A';
-                    btnRoleChem.style.background = '#E8F5E9';
-                    btnRoleChem.style.color = '#006644';
+                if (consSec) consSec.style.display = 'flex';
+                if (btnSaveWa) btnSaveWa.style.display = 'none';
+                if (consNameEl && custSearchInput && custSearchInput.value.trim() && !consNameEl.value) {
+                    consNameEl.value = custSearchInput.value.trim().toUpperCase();
                 }
-                if (btnRoleRep) {
-                    btnRoleRep.style.borderColor = '#CBD5E1';
-                    btnRoleRep.style.background = '#F8FAFC';
-                    btnRoleRep.style.color = '#475569';
-                }
+            } else {
+                window.openCustomerSelfRegModal();
             }
         };
 
@@ -3778,7 +3876,7 @@ window.doRefresh = function() {
 
         function updateSelectedPreview() {
             if (!selPreview) return;
-            if (selectedOnboardingCust && selectedOnboardingCust.name && selectedOnboardingCust.role !== 'company_rep') {
+            if (selectedOnboardingCust && selectedOnboardingCust.name) {
                 selPreview.style.display = 'block';
                 if (selName) selName.textContent = '✅ ' + selectedOnboardingCust.name;
                 if (selCode) selCode.textContent = selectedOnboardingCust.code || '0';
@@ -3789,13 +3887,86 @@ window.doRefresh = function() {
             }
         }
 
+        function loadExtraDirectoriesIfNeeded() {
+            if (extraDirsLoaded) return;
+            extraDirsLoaded = true;
+            var supUrl = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
+            var supKey = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+            fetch(supUrl + '/rest/v1/reports_data?id=in.(company_reps_live,consumers_live)&select=id,data', {
+                headers: { 'apikey': supKey, 'Authorization': 'Bearer ' + supKey }
+            })
+            .then(function(r) { return r.ok ? r.json() : []; })
+            .then(function(rows) {
+                (rows || []).forEach(function(row) {
+                    if (row.id === 'company_reps_live' && Array.isArray(row.data)) {
+                        window.companyRepsDirectory = row.data;
+                    } else if (row.id === 'consumers_live' && Array.isArray(row.data)) {
+                        window.consumersDirectory = row.data;
+                    }
+                });
+                renderOnboardingCustomers();
+            }).catch(function() {});
+        }
+
+        function renderDirectoryItems(list, query, emptyMsg) {
+            if (!custListEl) return;
+            custListEl.innerHTML = '';
+            custListEl.scrollTop = 0;
+            var q = (query || '').toLowerCase();
+            var filtered = (list || []).filter(function(item) {
+                if (!item || !item.name) return false;
+                if (!q) return true;
+                return (item.name || '').toLowerCase().indexOf(q) !== -1 ||
+                       (item.address || '').toLowerCase().indexOf(q) !== -1 ||
+                       (item.company || '').toLowerCase().indexOf(q) !== -1 ||
+                       (item.designation || '').toLowerCase().indexOf(q) !== -1;
+            });
+            if (filtered.length === 0) {
+                var emp = document.createElement('div');
+                emp.style.cssText = 'text-align:center; padding:16px 10px; color:#64748B; font-size:0.78rem; font-weight:600;';
+                emp.textContent = emptyMsg;
+                custListEl.appendChild(emp);
+                return;
+            }
+            filtered.slice(0, 80).forEach(function(item) {
+                var isSel = selectedOnboardingCust && selectedOnboardingCust.name === item.name && selectedOnboardingCust.address === item.address;
+                var row = document.createElement('div');
+                row.style.cssText = 'padding:8px 10px; border-radius:8px; margin-bottom:5px; cursor:pointer; border:1.5px solid ' + (isSel ? '#00875A' : 'var(--border)') + '; background:' + (isSel ? 'var(--green-light)' : 'white') + ';';
+                row.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+                    '<span style="font-size:0.82rem;font-weight:800;color:#0F172A;">' + (isSel ? '✅ ' : '') + item.name + '</span>' +
+                    '<span style="font-size:0.66rem;font-weight:800;background:#E2E8F0;color:#334155;padding:1px 6px;border-radius:4px;">' + (item.code || '0') + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:0.72rem;color:#64748B;margin-top:2px;">' + (item.address || '-') + '</div>';
+                row.addEventListener('click', function() {
+                    selectedOnboardingCust = Object.assign({}, item, { role: currentOnboardingRole });
+                    updateSelectedPreview();
+                    renderOnboardingCustomers();
+                });
+                custListEl.appendChild(row);
+            });
+        }
+
         function renderOnboardingCustomers() {
+            var q = custSearchInput ? custSearchInput.value.trim() : '';
+            if (currentOnboardingRole === 'company_rep') {
+                var repList = window.companyRepsDirectory || [];
+                if (custCountEl) custCountEl.textContent = repList.length + ' rep(s)';
+                renderDirectoryItems(repList, q, 'No Company Rep found. Tap "Add New Company Rep" below.');
+                return;
+            }
+            if (currentOnboardingRole === 'consumer') {
+                var consList = window.consumersDirectory || [];
+                if (custCountEl) custCountEl.textContent = consList.length + ' consumer(s)';
+                renderDirectoryItems(consList, q, 'No Consumer found. Tap "Add New Consumer" below.');
+                return;
+            }
+
             var totalCount = (window.customers || []).length;
             if (custCountEl) {
                 custCountEl.textContent = totalCount > 0 ? (totalCount + ' shops') : (onboardingLoading ? 'Loading...' : '');
             }
             if (typeof window.renderCustomerPickerList !== 'function' || !custListEl) return;
-            window.renderCustomerPickerList(custListEl, custSearchInput ? custSearchInput.value.trim() : '', {
+            window.renderCustomerPickerList(custListEl, q, {
                 selectedCode: selectedOnboardingCust ? selectedOnboardingCust.code : '',
                 loading: onboardingLoading,
                 errorText: onboardingError,
@@ -3811,6 +3982,119 @@ window.doRefresh = function() {
                 }
             });
         }
+
+        function upsertDirectoryCloudDoc(docId, listArr, newObj) {
+            var supUrl = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
+            var supKey = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+            return fetch(supUrl + '/rest/v1/reports_data?id=eq.' + docId + '&select=data', {
+                headers: { 'apikey': supKey, 'Authorization': 'Bearer ' + supKey }
+            })
+            .then(function(r) { return r.ok ? r.json() : []; })
+            .then(function(rows) {
+                var arr = (rows && rows[0] && Array.isArray(rows[0].data)) ? rows[0].data : listArr.slice();
+                arr.unshift(newObj);
+                return fetch(supUrl + '/rest/v1/reports_data?on_conflict=id', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json; charset=utf-8',
+                        'apikey': supKey,
+                        'Authorization': 'Bearer ' + supKey,
+                        'Prefer': 'resolution=merge-duplicates'
+                    },
+                    body: JSON.stringify([{
+                        id: docId,
+                        date: new Date().toISOString().slice(0, 10),
+                        data: arr
+                    }])
+                });
+            });
+        }
+
+        window.saveNewCompanyRepToDirectory = function() {
+            var rName = (repNameEl ? repNameEl.value : '').trim().toUpperCase();
+            var rComp = (repCompEl ? repCompEl.value : '').trim().toUpperCase();
+            var rDesig = (repDesigEl ? repDesigEl.value : '').trim().toUpperCase();
+            if (!rName || !rComp || !rDesig) {
+                if (repWarn) repWarn.style.display = 'block';
+                return;
+            }
+            if (repWarn) repWarn.style.display = 'none';
+            var btn = document.getElementById('btnSaveNewRepToDir');
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+
+            var waNum = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
+            var newRep = {
+                code: 'REP',
+                name: rName,
+                address: rDesig + ' \\ ' + rComp,
+                role: 'company_rep',
+                company: rComp,
+                designation: rDesig,
+                whatsapp: waNum
+            };
+            upsertDirectoryCloudDoc('company_reps_live', window.companyRepsDirectory, newRep)
+                .then(function() {
+                    window.companyRepsDirectory.unshift(newRep);
+                    selectedOnboardingCust = newRep;
+                    updateSelectedPreview();
+                    window.backToFirstLaunchDirectory();
+                    if (/^03\d{9}$/.test(waNum)) saveOnboardingAndClose();
+                })
+                .catch(function(err) {
+                    alert('❌ Failed to save Company Rep: ' + err.message);
+                })
+                .finally(function() {
+                    if (btn) { btn.disabled = false; btn.textContent = '✅ Save & Select Company Rep'; }
+                });
+        };
+
+        window.saveNewConsumerToDirectory = function() {
+            var cName = (consNameEl ? consNameEl.value : '').trim().toUpperCase();
+            var cAddr = (consAddrEl ? consAddrEl.value : '').trim().toUpperCase();
+            var cCity = (consCityEl ? consCityEl.value : 'MINGORA').trim().toUpperCase() || 'MINGORA';
+            if (!cName || !cAddr) {
+                if (consWarn) consWarn.style.display = 'block';
+                return;
+            }
+            if (consWarn) consWarn.style.display = 'none';
+            var btn = document.getElementById('btnSaveNewConsToDir');
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving & Syncing...'; }
+
+            var waNum = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
+            var fullAddr = cAddr + ' (' + cCity + ')';
+            var newCons = {
+                code: '0',
+                name: cName,
+                businessName: cName,
+                shop_name: cName,
+                address: fullAddr,
+                cityName: cCity,
+                city_name: cCity,
+                city: cCity,
+                phone: waNum,
+                whatsapp: waNum,
+                role: 'consumer',
+                updated_by: 'Consumer App | WA: ' + waNum,
+                updatedBy: 'Consumer App | WA: ' + waNum
+            };
+            Promise.all([
+                upsertDirectoryCloudDoc('consumers_live', window.consumersDirectory, newCons),
+                upsertDirectoryCloudDoc('customer_master_live', [], newCons)
+            ])
+                .then(function() {
+                    window.consumersDirectory.unshift(newCons);
+                    selectedOnboardingCust = newCons;
+                    updateSelectedPreview();
+                    window.backToFirstLaunchDirectory();
+                    if (/^03\d{9}$/.test(waNum)) saveOnboardingAndClose();
+                })
+                .catch(function(err) {
+                    alert('❌ Failed to save Consumer: ' + err.message);
+                })
+                .finally(function() {
+                    if (btn) { btn.disabled = false; btn.textContent = '✅ Save & Select Consumer'; }
+                });
+        };
 
         function loadCustomersForOnboarding() {
             if ((window.customers && window.customers.length > 0) || onboardingLoading) {
@@ -3832,7 +4116,7 @@ window.doRefresh = function() {
                 })
                 .catch(function() {
                     onboardingLoading = false;
-                    onboardingError = 'Unable to load customer list. You can still Register New Customer (0 Code) below.';
+                    onboardingError = 'Unable to load list. You can still Register New below.';
                     renderOnboardingCustomers();
                 });
         }
@@ -3846,15 +4130,8 @@ window.doRefresh = function() {
             var existingWa = localStorage.getItem('user_whatsapp_number') || '';
             if (waInput && existingWa) waInput.value = existingWa;
             var existingProf = window.getSavedCustomerProfile();
-            if (existingProf && existingProf.role === 'company_rep') {
-                if (repNameEl) repNameEl.value = existingProf.name || '';
-                if (repCompEl) repCompEl.value = existingProf.company || '';
-                if (repDesigEl) repDesigEl.value = existingProf.designation || '';
-                window.updateRepPreview();
-                window.setFirstLaunchRole('company_rep');
-            } else {
-                window.setFirstLaunchRole('chemist');
-            }
+            var initRole = (existingProf && existingProf.role) ? existingProf.role : 'chemist';
+            window.setFirstLaunchRole(initRole);
             if (btnCloseX) {
                 btnCloseX.style.display = (allowClose && existingWa && existingProf) ? 'inline-block' : 'none';
             }
@@ -3891,31 +4168,12 @@ window.doRefresh = function() {
             }
             if (waWarn) waWarn.style.display = 'none';
 
-            if (currentOnboardingRole === 'company_rep') {
-                var rName = (repNameEl ? repNameEl.value : '').trim().toUpperCase();
-                var rComp = (repCompEl ? repCompEl.value : '').trim().toUpperCase();
-                var rDesig = (repDesigEl ? repDesigEl.value : '').trim().toUpperCase();
-                if (!rName || !rComp || !rDesig) {
-                    if (repWarn) repWarn.style.display = 'block';
-                    return;
-                }
-                if (repWarn) repWarn.style.display = 'none';
-                selectedOnboardingCust = {
-                    code: 'REP',
-                    name: rName,
-                    address: rDesig + ' \\ ' + rComp,
-                    role: 'company_rep',
-                    company: rComp,
-                    designation: rDesig
-                };
-            } else {
-                if (!selectedOnboardingCust || !selectedOnboardingCust.name) {
-                    if (custWarn) custWarn.style.display = 'block';
-                    if (custSearchInput) custSearchInput.focus();
-                    return;
-                }
-                if (custWarn) custWarn.style.display = 'none';
+            if (!selectedOnboardingCust || !selectedOnboardingCust.name) {
+                if (custWarn) custWarn.style.display = 'block';
+                if (custSearchInput) custSearchInput.focus();
+                return;
             }
+            if (custWarn) custWarn.style.display = 'none';
 
             localStorage.setItem('user_whatsapp_number', num);
             window.saveSelectedCustomerProfile(selectedOnboardingCust);
