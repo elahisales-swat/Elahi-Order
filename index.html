@@ -1393,7 +1393,10 @@
   </div>
   <div class="order-form" id="orderFormSection" style="display:none;">
     <div class="form-group">
-      <div id="lblCustomerCodeDisplay" style="font-size: 0.72rem; font-weight: 700; color: var(--accent); margin-bottom: 4px;">Customer Code: NOT SELECTED</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+        <div id="lblCustomerCodeDisplay" style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">Customer Code: NOT SELECTED</div>
+        <button type="button" onclick="if(typeof window.openFirstLaunchSetupModal==='function')window.openFirstLaunchSetupModal(true)" style="background:#EFF6FF;color:#1D4ED8;border:1px solid #BFDBFE;border-radius:6px;padding:2px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">👤 Switch / Edit Profile</button>
+      </div>
       <label>🏪 Shop / Clinic Name *</label>
       <div style="position: relative; display: flex; align-items: center;">
         <input type="text" id="shopName" placeholder="Enter shop or clinic name" style="padding-right: 40px; flex: 1; margin: 0;">
@@ -2259,7 +2262,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.8</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v1.9</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2655,8 +2658,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 9;
-window.ELAHI_APP_VERSION_NAME = "1.8";
+window.ELAHI_APP_VERSION_CODE = 10;
+window.ELAHI_APP_VERSION_NAME = "1.9";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -2894,24 +2897,34 @@ window.doRefresh = function() {
 </div>
 
 <!-- ===================== FIRST LAUNCH WHATSAPP MODAL ===================== -->
-<div id="firstLaunchWaModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:20000; backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:12px;">
+<div id="firstLaunchWaModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:20000; backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:10px;">
   <div class="first-launch-card">
-    <div class="first-launch-header" style="background:linear-gradient(135deg,#00875A,#006644); padding:13px 16px; text-align:center; color:white; flex-shrink:0;">
-      <span style="font-size:1.05rem; font-weight:800; display:block; margin-bottom:2px;">📱 WhatsApp &amp; Shop Setup</span>
-      <span style="font-size:0.74rem; opacity:0.92;">Enter WhatsApp number &amp; select your shop/clinic to auto-fill orders.</span>
+    <div class="first-launch-header" style="background:linear-gradient(135deg,#00875A,#006644); padding:12px 16px; text-align:center; color:white; flex-shrink:0; position:relative;">
+      <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup</span>
+      <span style="font-size:0.72rem; opacity:0.92;">Saved only on your device. Enter WhatsApp &amp; select Chemist or Company Rep.</span>
+      <button id="btnCloseFirstLaunchX" type="button" onclick="document.getElementById('firstLaunchWaModal').style.display='none'" style="display:none; position:absolute; right:10px; top:10px; background:rgba(255,255,255,0.2); border:none; color:white; border-radius:50%; width:26px; height:26px; font-weight:800; cursor:pointer;">✕</button>
     </div>
     <div class="first-launch-body">
       <div style="flex-shrink:0;">
-        <label style="font-size:0.78rem; font-weight:700; color:#37474f; display:block; margin-bottom:4px;">1. Enter 11-Digit WhatsApp Number:</label>
-        <input type="tel" id="txtFirstLaunchWa" maxlength="11" inputmode="numeric" placeholder="e.g. 03001234567" style="width:100%; padding:9px 12px; border:2px solid var(--border); border-radius:8px; font-size:1rem; outline:none; font-family:inherit; text-align:center;">
-        <div id="firstLaunchWaWarn" style="display:none; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center; margin-top:4px;">
+        <label style="font-size:0.76rem; font-weight:800; color:#37474f; display:block; margin-bottom:4px;">1. Enter 11-Digit WhatsApp Number *</label>
+        <input type="tel" id="txtFirstLaunchWa" maxlength="11" inputmode="numeric" placeholder="e.g. 03001234567" style="width:100%; padding:8px 12px; border:2px solid var(--border); border-radius:8px; font-size:0.98rem; outline:none; font-family:inherit; text-align:center; font-weight:700;">
+        <div id="firstLaunchWaWarn" style="display:none; color:#d32f2f; font-size:0.71rem; font-weight:700; text-align:center; margin-top:3px;">
           ⚠️ Please enter a valid 11-digit Pakistani number starting with 03
         </div>
       </div>
 
-      <div class="first-launch-cust-section">
+      <div style="flex-shrink:0;">
+        <label style="font-size:0.76rem; font-weight:800; color:#37474f; display:block; margin-bottom:4px;">2. I am a: *</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" id="btnRoleChemist" onclick="setFirstLaunchRole('chemist')" style="padding:8px 6px; border:2px solid #00875A; background:#E8F5E9; color:#006644; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">🏥 Chemist / Shop</button>
+          <button type="button" id="btnRoleCompanyRep" onclick="setFirstLaunchRole('company_rep')" style="padding:8px 6px; border:2px solid #CBD5E1; background:#F8FAFC; color:#475569; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;">💼 Company Rep</button>
+        </div>
+      </div>
+
+      <!-- CHEMIST SECTION -->
+      <div id="firstLaunchChemistSection" class="first-launch-cust-section">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-shrink:0;">
-          <label style="font-size:0.78rem; font-weight:700; color:#37474f;">2. Select Your Shop / Customer:</label>
+          <label style="font-size:0.76rem; font-weight:800; color:#37474f;">3. Select Your Shop / Clinic:</label>
           <span id="firstLaunchCustCount" style="font-size:0.68rem; font-weight:700; color:var(--green-dark);"></span>
         </div>
 
@@ -2923,12 +2936,40 @@ window.doRefresh = function() {
           <div id="firstLaunchSelectedAddr" style="font-size:0.71rem; color:#2e7d32; margin-top:2px;"></div>
         </div>
 
-        <input type="text" id="firstLaunchCustSearch" placeholder="🔍 Search shop name, code or city..." style="width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:8px; font-size:1rem; outline:none; font-family:inherit; flex-shrink:0;">
+        <input type="text" id="firstLaunchCustSearch" placeholder="🔍 Search shop name, code or city..." style="width:100%; padding:8px 10px; border:2px solid var(--border); border-radius:8px; font-size:0.92rem; outline:none; font-family:inherit; flex-shrink:0;">
 
         <div id="firstLaunchCustList"></div>
 
+        <button type="button" onclick="openCustomerSelfRegModal()" style="width:100%; flex-shrink:0; background:linear-gradient(135deg,#F59E0B,#D97706); color:white; border:none; border-radius:8px; padding:8px 10px; font-size:0.78rem; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 2px 6px rgba(217,119,6,0.3);">
+          ➕ Shop Not Listed? Register New Customer (0 Code)
+        </button>
+
         <div id="firstLaunchCustWarn" style="display:none; flex-shrink:0; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
-          ⚠️ Please select your shop / customer from the list
+          ⚠️ Please select your shop or register as a New Customer above
+        </div>
+      </div>
+
+      <!-- COMPANY REPRESENTATIVE SECTION -->
+      <div id="firstLaunchRepSection" style="display:none; flex-direction:column; gap:8px; flex:1 1 auto;">
+        <div style="font-size:0.76rem; font-weight:800; color:#1E3A8A;">3. Company Representative Details:</div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Representative Name *</label>
+          <input type="text" id="txtFirstLaunchRepName" placeholder="e.g. AHMAD KHAN" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;" oninput="updateRepPreview()">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Company Name *</label>
+          <input type="text" id="txtFirstLaunchRepCompany" placeholder="e.g. HIGHNOON LABORATORIES" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;" oninput="updateRepPreview()">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">Designation *</label>
+          <input type="text" id="txtFirstLaunchRepDesignation" placeholder="e.g. AREA MANAGER / MEDICAL REP" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;" oninput="updateRepPreview()">
+        </div>
+        <div id="firstLaunchRepPreview" style="background:#EFF6FF; border:1.5px solid #93C5FD; border-radius:8px; padding:8px 10px; font-size:0.74rem; color:#1E3A8A;">
+          <div><b>Order Customer Name:</b> <span id="repPrevName">-</span></div>
+          <div><b>Order Address:</b> <span id="repPrevAddr">- \ -</span></div>
+        </div>
+        <div id="firstLaunchRepWarn" style="display:none; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
+          ⚠️ Please enter Name, Company Name, and Designation
         </div>
       </div>
     </div>
@@ -2936,9 +2977,89 @@ window.doRefresh = function() {
       <button id="btnSaveFirstLaunchWa" type="button" style="background:#00875A; color:white; border:none; padding:11px; border-radius:8px; font-size:0.9rem; font-weight:800; cursor:pointer; box-shadow:0 4px 10px rgba(0,135,90,0.25);">
         CONTINUE &amp; SAVE
       </button>
-      <button id="btnSkipCustomerFirstLaunch" type="button" style="background:none; border:none; color:#54656f; font-size:0.72rem; font-weight:600; text-decoration:underline; cursor:pointer; padding:2px 4px;">
-        Shop not in list? Continue &amp; type manually
-      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== NEW CUSTOMER SELF-REGISTRATION (0 CODE -> 4M LIVELINKER) ===================== -->
+<div id="customerSelfRegModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:25500; align-items:center; justify-content:center; padding:10px; backdrop-filter:blur(3px);">
+  <div style="background:#FFFFFF; width:100%; max-width:440px; max-height:92vh; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 12px 36px rgba(0,0,0,0.4);">
+    <div style="background:linear-gradient(135deg,#ff8f00,#e65100); padding:13px 16px; display:flex; align-items:center; justify-content:space-between; color:white; flex-shrink:0;">
+      <div>
+        <div style="font-size:1rem; font-weight:900;">👤 REGISTER NEW CUSTOMER</div>
+        <div style="font-size:0.72rem; opacity:0.92;">0-Code Registration • Direct Sync to 4M LiveLinker ERP</div>
+      </div>
+      <button type="button" onclick="closeCustomerSelfRegModal()" style="background:rgba(255,255,255,0.25); border:none; color:white; border-radius:50%; width:30px; height:30px; font-size:1rem; font-weight:900; cursor:pointer;">✕</button>
+    </div>
+    <div style="padding:12px 14px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;">
+      <div>
+        <label style="font-size:0.72rem; font-weight:800; color:#37474f;">Customer Code (Auto-Assigned by ERP)</label>
+        <input type="text" id="selfRegCode" value="0" readonly style="width:100%; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.88rem; background:#f4f5f7; font-weight:900; font-family:monospace; color:#E65100;">
+      </div>
+      <div>
+        <label style="font-size:0.72rem; font-weight:800; color:#37474f;">Business / Shop / Clinic Name *</label>
+        <input type="text" id="selfRegShopName" placeholder="e.g. AL-SHIFA PHARMACY" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.88rem; text-transform:uppercase; font-weight:700;">
+      </div>
+      <div>
+        <label style="font-size:0.72rem; font-weight:800; color:#37474f;">Delivery Address *</label>
+        <input type="text" id="selfRegAddress" placeholder="e.g. MAIN BAZAAR MINGORA" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.88rem; text-transform:uppercase; font-weight:700;">
+      </div>
+      <div>
+        <label style="font-size:0.72rem; font-weight:800; color:#37474f;">Select City *</label>
+        <select id="selfRegCity" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.88rem; background:white; font-weight:700;">
+          <option value="MINGORA">MINGORA</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:0.72rem; font-weight:800; color:#37474f;">Proprietor Name</label>
+          <input type="text" id="selfRegProprietor" placeholder="Owner Name" style="width:100%; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.84rem; text-transform:uppercase; font-weight:700;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:800; color:#37474f;">WhatsApp Number *</label>
+          <input type="tel" id="selfRegWhatsapp" maxlength="11" inputmode="numeric" placeholder="03001234567" style="width:100%; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.84rem; font-weight:700;">
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label style="font-size:0.72rem; font-weight:800; color:#37474f;">Proprietor CNIC</label>
+          <input type="text" id="selfRegNic" maxlength="15" placeholder="15602-1234567-1" oninput="formatSelfRegCnic(this)" style="width:100%; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; font-family:monospace; font-weight:700;">
+        </div>
+        <div>
+          <label style="font-size:0.72rem; font-weight:800; color:#37474f;">NTN (Optional)</label>
+          <input type="text" id="selfRegNtn" placeholder="1234567-8" style="width:100%; padding:7px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.82rem; text-transform:uppercase; font-weight:700;">
+        </div>
+      </div>
+
+      <div style="border-top:1.5px dashed #cbd5e1; padding-top:8px; display:flex; flex-direction:column; gap:6px;">
+        <div style="font-size:0.74rem; font-weight:900; color:#1e3a8a;">DRUG LICENSES &amp; EXPIRY (Optional)</div>
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+          <input type="text" id="selfRegLic9" placeholder="Form 9 License #" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.8rem; font-weight:700;">
+          <input type="text" id="selfRegLic9Exp" placeholder="Exp: dd-mm-yyyy" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.78rem; font-family:monospace;">
+        </div>
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+          <input type="text" id="selfRegLic10" placeholder="Form 10 License #" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.8rem; font-weight:700;">
+          <input type="text" id="selfRegLic10Exp" placeholder="Exp: dd-mm-yyyy" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.78rem; font-family:monospace;">
+        </div>
+        <div style="display:grid; grid-template-columns:1.2fr 1fr; gap:6px;">
+          <input type="text" id="selfRegLic11" placeholder="Form 11 License #" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.8rem; font-weight:700;">
+          <input type="text" id="selfRegLic11Exp" placeholder="Exp: dd-mm-yyyy" style="padding:6px 8px; border:1px solid #cbd5e1; border-radius:6px; font-size:0.78rem; font-family:monospace;">
+        </div>
+      </div>
+
+      <div style="border-top:1.5px dashed #cbd5e1; padding-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span style="font-size:0.76rem; font-weight:900; color:#1e3a8a;">📍 GPS LOCATION</span>
+          <button type="button" onclick="captureSelfRegGps()" style="background:#0284c7; color:white; border:none; padding:5px 10px; border-radius:7px; font-size:0.74rem; font-weight:800; cursor:pointer;">🎯 <span id="lblSelfRegGpsBtn">Capture GPS</span></button>
+        </div>
+        <div id="selfRegGpsText" style="font-size:0.72rem; color:#64748b; font-family:monospace; font-weight:700; background:#f1f5f9; padding:5px 8px; border-radius:6px;">Lat: 0.000000 • Lng: 0.000000</div>
+        <input type="hidden" id="selfRegLat" value="">
+        <input type="hidden" id="selfRegLng" value="">
+      </div>
+    </div>
+    <div style="padding:10px 14px; background:#F8FAFC; border-top:1px solid #E2E8F0; display:grid; grid-template-columns:1fr 1.6fr; gap:8px; flex-shrink:0;">
+      <button type="button" onclick="closeCustomerSelfRegModal()" style="background:#CFD8DC; color:#37474F; border:none; padding:10px; border-radius:8px; font-size:0.84rem; font-weight:800; cursor:pointer;">Cancel</button>
+      <button type="button" id="btnSaveSelfRegCust" onclick="saveSelfRegisteredCustomer()" style="background:#ff8f00; color:white; border:none; padding:10px; border-radius:8px; font-size:0.86rem; font-weight:900; cursor:pointer;">✅ REGISTER &amp; SYNC</button>
     </div>
   </div>
 </div>
@@ -2985,9 +3106,12 @@ window.doRefresh = function() {
     window.saveSelectedCustomerProfile = function(cust) {
         if (!cust || !cust.name) return;
         var profile = {
-            code: cust.code || '',
+            code: (cust.code !== undefined && cust.code !== null) ? String(cust.code) : '',
             name: cust.name || '',
-            address: cust.address || ''
+            address: cust.address || '',
+            role: cust.role || 'chemist',
+            company: cust.company || '',
+            designation: cust.designation || ''
         };
         try {
             localStorage.setItem('user_selected_customer', JSON.stringify(profile));
@@ -3017,7 +3141,13 @@ window.doRefresh = function() {
             addressInput.value = saved.address || '';
         }
         if (codeLabel && (force || codeLabel.textContent === 'Customer Code: NOT SELECTED')) {
-            codeLabel.textContent = saved.code ? ('Customer Code: ' + saved.code) : 'Customer Code: MANUAL';
+            if (saved.role === 'company_rep') {
+                codeLabel.textContent = '💼 Company Rep: ' + (saved.company || 'REP');
+            } else if (saved.code === '0') {
+                codeLabel.textContent = 'Customer Code: 0 (New Registration)';
+            } else {
+                codeLabel.textContent = saved.code ? ('Customer Code: ' + saved.code) : 'Customer Code: MANUAL';
+            }
         }
     };
 
@@ -3589,18 +3719,69 @@ window.doRefresh = function() {
         var selCode = document.getElementById('firstLaunchSelectedCode');
         var selAddr = document.getElementById('firstLaunchSelectedAddr');
         var btnSaveWa = document.getElementById('btnSaveFirstLaunchWa');
-        var btnSkipCust = document.getElementById('btnSkipCustomerFirstLaunch');
+        var chemistSec = document.getElementById('firstLaunchChemistSection');
+        var repSec = document.getElementById('firstLaunchRepSection');
+        var btnRoleChem = document.getElementById('btnRoleChemist');
+        var btnRoleRep = document.getElementById('btnRoleCompanyRep');
+        var repNameEl = document.getElementById('txtFirstLaunchRepName');
+        var repCompEl = document.getElementById('txtFirstLaunchRepCompany');
+        var repDesigEl = document.getElementById('txtFirstLaunchRepDesignation');
+        var repWarn = document.getElementById('firstLaunchRepWarn');
+        var btnCloseX = document.getElementById('btnCloseFirstLaunchX');
 
         var selectedOnboardingCust = window.getSavedCustomerProfile();
+        var currentOnboardingRole = (selectedOnboardingCust && selectedOnboardingCust.role === 'company_rep') ? 'company_rep' : 'chemist';
         var onboardingLoading = false;
         var onboardingError = '';
 
+        window.setFirstLaunchRole = function(role) {
+            currentOnboardingRole = (role === 'company_rep') ? 'company_rep' : 'chemist';
+            if (currentOnboardingRole === 'company_rep') {
+                if (chemistSec) chemistSec.style.display = 'none';
+                if (repSec) repSec.style.display = 'flex';
+                if (btnRoleRep) {
+                    btnRoleRep.style.borderColor = '#1D4ED8';
+                    btnRoleRep.style.background = '#EFF6FF';
+                    btnRoleRep.style.color = '#1E3A8A';
+                }
+                if (btnRoleChem) {
+                    btnRoleChem.style.borderColor = '#CBD5E1';
+                    btnRoleChem.style.background = '#F8FAFC';
+                    btnRoleChem.style.color = '#475569';
+                }
+            } else {
+                if (repSec) repSec.style.display = 'none';
+                if (chemistSec) chemistSec.style.display = 'flex';
+                if (btnRoleChem) {
+                    btnRoleChem.style.borderColor = '#00875A';
+                    btnRoleChem.style.background = '#E8F5E9';
+                    btnRoleChem.style.color = '#006644';
+                }
+                if (btnRoleRep) {
+                    btnRoleRep.style.borderColor = '#CBD5E1';
+                    btnRoleRep.style.background = '#F8FAFC';
+                    btnRoleRep.style.color = '#475569';
+                }
+            }
+        };
+
+        window.updateRepPreview = function() {
+            var n = (repNameEl ? repNameEl.value : '').trim().toUpperCase();
+            var c = (repCompEl ? repCompEl.value : '').trim().toUpperCase();
+            var d = (repDesigEl ? repDesigEl.value : '').trim().toUpperCase();
+            var pn = document.getElementById('repPrevName');
+            var pa = document.getElementById('repPrevAddr');
+            if (pn) pn.textContent = n || '-';
+            if (pa) pa.textContent = (d || '-') + ' \\ ' + (c || '-');
+            if (repWarn) repWarn.style.display = 'none';
+        };
+
         function updateSelectedPreview() {
             if (!selPreview) return;
-            if (selectedOnboardingCust && selectedOnboardingCust.name) {
+            if (selectedOnboardingCust && selectedOnboardingCust.name && selectedOnboardingCust.role !== 'company_rep') {
                 selPreview.style.display = 'block';
                 if (selName) selName.textContent = '✅ ' + selectedOnboardingCust.name;
-                if (selCode) selCode.textContent = selectedOnboardingCust.code || 'CUSTOM';
+                if (selCode) selCode.textContent = selectedOnboardingCust.code || '0';
                 if (selAddr) selAddr.textContent = selectedOnboardingCust.address || 'No address specified';
                 if (custWarn) custWarn.style.display = 'none';
             } else {
@@ -3624,7 +3805,7 @@ window.doRefresh = function() {
                     loadCustomersForOnboarding();
                 },
                 onSelect: function(c) {
-                    selectedOnboardingCust = { code: c.code || '', name: c.name || '', address: c.address || '' };
+                    selectedOnboardingCust = { code: c.code || '', name: c.name || '', address: c.address || '', role: 'chemist' };
                     updateSelectedPreview();
                     renderOnboardingCustomers();
                 }
@@ -3651,7 +3832,7 @@ window.doRefresh = function() {
                 })
                 .catch(function() {
                     onboardingLoading = false;
-                    onboardingError = 'Unable to load customer list. Check internet or continue manually below.';
+                    onboardingError = 'Unable to load customer list. You can still Register New Customer (0 Code) below.';
                     renderOnboardingCustomers();
                 });
         }
@@ -3660,8 +3841,23 @@ window.doRefresh = function() {
             renderOnboardingCustomers();
         };
 
-        window.openFirstLaunchSetupModal = function() {
+        window.openFirstLaunchSetupModal = function(allowClose) {
             if (!firstWaModal) return;
+            var existingWa = localStorage.getItem('user_whatsapp_number') || '';
+            if (waInput && existingWa) waInput.value = existingWa;
+            var existingProf = window.getSavedCustomerProfile();
+            if (existingProf && existingProf.role === 'company_rep') {
+                if (repNameEl) repNameEl.value = existingProf.name || '';
+                if (repCompEl) repCompEl.value = existingProf.company || '';
+                if (repDesigEl) repDesigEl.value = existingProf.designation || '';
+                window.updateRepPreview();
+                window.setFirstLaunchRole('company_rep');
+            } else {
+                window.setFirstLaunchRole('chemist');
+            }
+            if (btnCloseX) {
+                btnCloseX.style.display = (allowClose && existingWa && existingProf) ? 'inline-block' : 'none';
+            }
             firstWaModal.style.display = 'flex';
             updateSelectedPreview();
             loadCustomersForOnboarding();
@@ -3678,13 +3874,14 @@ window.doRefresh = function() {
             });
         }
 
-        // A. Check if WhatsApp number is configured
+        // A. Force onboarding on first launch on this device if WhatsApp OR Profile is missing
         var savedWa = localStorage.getItem('user_whatsapp_number');
-        if (!savedWa) {
-            window.openFirstLaunchSetupModal();
+        var savedProf = window.getSavedCustomerProfile();
+        if (!savedWa || !savedProf) {
+            window.openFirstLaunchSetupModal(false);
         }
 
-        function saveOnboardingAndClose(allowWithoutCustomer) {
+        function saveOnboardingAndClose() {
             var num = waInput ? waInput.value.trim() : '';
             var waReg = /^03\d{9}$/;
             if (!waReg.test(num)) {
@@ -3694,40 +3891,232 @@ window.doRefresh = function() {
             }
             if (waWarn) waWarn.style.display = 'none';
 
-            var hasCustomers = (window.customers && window.customers.length > 0);
-            if (!allowWithoutCustomer && hasCustomers && !selectedOnboardingCust) {
-                if (custWarn) custWarn.style.display = 'block';
-                if (custSearchInput) custSearchInput.focus();
-                return;
+            if (currentOnboardingRole === 'company_rep') {
+                var rName = (repNameEl ? repNameEl.value : '').trim().toUpperCase();
+                var rComp = (repCompEl ? repCompEl.value : '').trim().toUpperCase();
+                var rDesig = (repDesigEl ? repDesigEl.value : '').trim().toUpperCase();
+                if (!rName || !rComp || !rDesig) {
+                    if (repWarn) repWarn.style.display = 'block';
+                    return;
+                }
+                if (repWarn) repWarn.style.display = 'none';
+                selectedOnboardingCust = {
+                    code: 'REP',
+                    name: rName,
+                    address: rDesig + ' \\ ' + rComp,
+                    role: 'company_rep',
+                    company: rComp,
+                    designation: rDesig
+                };
+            } else {
+                if (!selectedOnboardingCust || !selectedOnboardingCust.name) {
+                    if (custWarn) custWarn.style.display = 'block';
+                    if (custSearchInput) custSearchInput.focus();
+                    return;
+                }
+                if (custWarn) custWarn.style.display = 'none';
             }
-            if (custWarn) custWarn.style.display = 'none';
 
             localStorage.setItem('user_whatsapp_number', num);
-            if (selectedOnboardingCust && selectedOnboardingCust.name) {
-                window.saveSelectedCustomerProfile(selectedOnboardingCust);
-                window.applySavedCustomerToOrderForm(true);
-            }
+            window.saveSelectedCustomerProfile(selectedOnboardingCust);
+            window.applySavedCustomerToOrderForm(true);
+            var intimWa = document.getElementById('intimSenderName');
+            var intimCn = document.getElementById('intimCustName');
+            var intimCa = document.getElementById('intimCustAddress');
+            if (intimWa) intimWa.value = num;
+            if (intimCn) intimCn.value = selectedOnboardingCust.name || '';
+            if (intimCa) intimCa.value = selectedOnboardingCust.address || '';
+
             if (firstWaModal) firstWaModal.style.display = 'none';
             if (typeof showToast === 'function') {
-                var msg = "✅ Setup Saved: " + num;
-                if (selectedOnboardingCust && selectedOnboardingCust.name) {
-                    msg += " (" + selectedOnboardingCust.name + ")";
-                }
-                showToast(msg);
+                showToast("✅ Profile Saved: " + num + " (" + selectedOnboardingCust.name + ")");
             }
         }
 
-        // B. Bind Save & Skip Buttons for First Launch WhatsApp + Customer modal
         if (btnSaveWa) {
             btnSaveWa.addEventListener('click', function() {
-                saveOnboardingAndClose(false);
+                saveOnboardingAndClose();
             });
         }
-        if (btnSkipCust) {
-            btnSkipCust.addEventListener('click', function() {
-                saveOnboardingAndClose(true);
-            });
+
+        // ---- 0-Code New Customer Self-Registration (4M LiveLinker Compatible) ----
+        var SELF_REG_CITIES = [
+            "ALLADAND","ALOOCH","ALPURAI","AMBELA","BADWAN","BAHRAIN","BAIZAI","BANDOO","BARIKOT","BATKHELA",
+            "BEHA","BESHAM","CHAGHARZAI","CHAKESAR","CHAMLA","CHARBAGH","CHUPRIAL","DAGGAR","DAMORAI","DARGAI",
+            "DASSU","DEWANA BABA","DUBAIR","ELAI","FATEHPUR","GABRAL","GAGRA","GHALEGAY","GWALERAI","HERO SHAH",
+            "JIJAL","JOLAGRAM","JOWAR","KABAL","KALAM","KANDIA","KANJU","KARORA","KEYAL","KHADUKHEL","KHAR",
+            "KHWAZAKHELA","KOGA","KOMILA","KOPAR","LANDAKAI","MADYAN","MAIRA","MALAKAND KHAS","MALAKPUR","MANDADAN",
+            "MARTUNG","MATKANI","MATTA","MINGORA","MORA BANDA","NAGRAI","ODEGRAM","PACHA KALAY","PALAI","PALAS",
+            "PATTAN","PIR BABA","PIR KHEL","PURAN","REGGA","SAIDU SHARIF","SALARZAI","SAWARAI","SELAI PATTY",
+            "SEO","SHAHPUR","SHATIAL","SHAWARN","SHITIOL","SKHAKOT","THANA","TOTAKAN","TOTALAI","UTROR","WARI","ZULM KOT"
+        ];
+
+        function populateSelfRegCities() {
+            var sel = document.getElementById('selfRegCity');
+            if (!sel) return;
+            var current = sel.value || 'MINGORA';
+            sel.innerHTML = SELF_REG_CITIES.map(function(c) {
+                return '<option value="' + c + '">' + c + '</option>';
+            }).join('');
+            sel.value = (SELF_REG_CITIES.indexOf(current) !== -1) ? current : 'MINGORA';
         }
+
+        window.formatSelfRegCnic = function(el) {
+            if (!el) return;
+            var val = el.value.replace(/\D/g, '').substring(0, 13);
+            var out = '';
+            if (val.length > 0) out += val.substring(0, Math.min(5, val.length));
+            if (val.length > 5) out += '-' + val.substring(5, Math.min(12, val.length));
+            if (val.length > 12) out += '-' + val.substring(12, 13);
+            el.value = out;
+        };
+
+        window.captureSelfRegGps = function() {
+            var btn = document.getElementById('lblSelfRegGpsBtn');
+            var txt = document.getElementById('selfRegGpsText');
+            if (btn) btn.textContent = 'Locating...';
+            if (!navigator.geolocation) {
+                alert('Geolocation not supported on this device.');
+                if (btn) btn.textContent = 'Capture GPS';
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                var lat = pos.coords.latitude.toFixed(6);
+                var lng = pos.coords.longitude.toFixed(6);
+                var latEl = document.getElementById('selfRegLat');
+                var lngEl = document.getElementById('selfRegLng');
+                if (latEl) latEl.value = lat;
+                if (lngEl) lngEl.value = lng;
+                if (txt) { txt.textContent = 'Lat: ' + lat + ' • Lng: ' + lng; txt.style.color = '#059669'; }
+                if (btn) btn.textContent = 'GPS Captured';
+            }, function(err) {
+                if (btn) btn.textContent = 'Retry GPS';
+                alert('Unable to capture GPS: ' + err.message);
+            }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+        };
+
+        window.openCustomerSelfRegModal = function() {
+            populateSelfRegCities();
+            var waPrefill = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
+            var waFld = document.getElementById('selfRegWhatsapp');
+            if (waFld) waFld.value = waPrefill;
+            var searchPre = (custSearchInput ? custSearchInput.value.trim().toUpperCase() : '');
+            var shopFld = document.getElementById('selfRegShopName');
+            if (shopFld && searchPre && !shopFld.value) shopFld.value = searchPre;
+            var modal = document.getElementById('customerSelfRegModal');
+            if (modal) modal.style.display = 'flex';
+        };
+
+        window.closeCustomerSelfRegModal = function() {
+            var modal = document.getElementById('customerSelfRegModal');
+            if (modal) modal.style.display = 'none';
+        };
+
+        window.saveSelfRegisteredCustomer = function() {
+            var name = (document.getElementById('selfRegShopName').value || '').trim().toUpperCase();
+            var addr = (document.getElementById('selfRegAddress').value || '').trim().toUpperCase();
+            var city = (document.getElementById('selfRegCity').value || 'MINGORA').trim().toUpperCase();
+            var prop = (document.getElementById('selfRegProprietor').value || '').trim().toUpperCase();
+            var wa = (document.getElementById('selfRegWhatsapp').value || '').trim();
+            var nic = (document.getElementById('selfRegNic').value || '').trim().toUpperCase();
+            var ntn = (document.getElementById('selfRegNtn').value || '').trim().toUpperCase();
+            var lic9 = (document.getElementById('selfRegLic9').value || '').trim().toUpperCase();
+            var lic9Exp = (document.getElementById('selfRegLic9Exp').value || '').trim().toUpperCase();
+            var lic10 = (document.getElementById('selfRegLic10').value || '').trim().toUpperCase();
+            var lic10Exp = (document.getElementById('selfRegLic10Exp').value || '').trim().toUpperCase();
+            var lic11 = (document.getElementById('selfRegLic11').value || '').trim().toUpperCase();
+            var lic11Exp = (document.getElementById('selfRegLic11Exp').value || '').trim().toUpperCase();
+            var lat = (document.getElementById('selfRegLat').value || '').trim();
+            var lng = (document.getElementById('selfRegLng').value || '').trim();
+
+            if (!name) { alert('Please enter Business / Shop Name *'); return; }
+            if (!addr) { alert('Please enter Delivery Address *'); return; }
+            if (!/^03\d{9}$/.test(wa)) { alert('Please enter a valid 11-digit WhatsApp Number (03xxxxxxxxx) *'); return; }
+
+            var btn = document.getElementById('btnSaveSelfRegCust');
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Syncing to 4M LiveLinker...'; }
+
+            var newCustObj = {
+                code: '0',
+                name: name,
+                businessName: name,
+                shop_name: name,
+                address: addr,
+                cityName: city,
+                city_name: city,
+                city: city,
+                proprietor: prop,
+                owner_name: prop,
+                nic: nic,
+                ntn: ntn,
+                phone: wa,
+                whatsapp: wa,
+                lic9: lic9,
+                form9_number: lic9,
+                lic9_exp: lic9Exp,
+                form9_exp: lic9Exp,
+                lic10: lic10,
+                form10_number: lic10,
+                lic10_exp: lic10Exp,
+                form10_exp: lic10Exp,
+                lic11: lic11,
+                form11_number: lic11,
+                lic11_exp: lic11Exp,
+                form11_exp: lic11Exp,
+                lat: lat,
+                latitude: lat,
+                lng: lng,
+                longitude: lng,
+                updated_by: 'Online Customer App | WA: ' + wa,
+                updatedBy: 'Online Customer App | WA: ' + wa
+            };
+
+            var supUrl = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
+            var supKey = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+
+            // Sync directly to reports_data?id=eq.customer_master_live so 4M LiveLinker Desktop receives it
+            fetch(supUrl + '/rest/v1/reports_data?id=eq.customer_master_live&select=data', {
+                headers: { 'apikey': supKey, 'Authorization': 'Bearer ' + supKey }
+            })
+            .then(function(r) { return r.ok ? r.json() : []; })
+            .then(function(rows) {
+                var arr = (rows && rows[0] && Array.isArray(rows[0].data)) ? rows[0].data : [];
+                arr.unshift(newCustObj);
+                return fetch(supUrl + '/rest/v1/reports_data?on_conflict=id', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json; charset=utf-8',
+                        'apikey': supKey,
+                        'Authorization': 'Bearer ' + supKey,
+                        'Prefer': 'resolution=merge-duplicates'
+                    },
+                    body: JSON.stringify([{
+                        id: 'customer_master_live',
+                        date: new Date().toISOString().slice(0, 10),
+                        data: arr
+                    }])
+                });
+            })
+            .then(function(postRes) {
+                if (!postRes.ok) throw new Error('HTTP ' + postRes.status);
+                window.customers = window.customers || [];
+                window.customers.unshift(newCustObj);
+                selectedOnboardingCust = { code: '0', name: name, address: addr + ' (' + city + ')', role: 'chemist' };
+                if (waInput) waInput.value = wa;
+                localStorage.setItem('user_whatsapp_number', wa);
+                window.saveSelectedCustomerProfile(selectedOnboardingCust);
+                window.applySavedCustomerToOrderForm(true);
+                window.closeCustomerSelfRegModal();
+                if (firstWaModal) firstWaModal.style.display = 'none';
+                alert('✅ New Customer Registered (Code: 0) & Synced to 4M LiveLinker!\nShop: ' + name + '\nCity: ' + city);
+            })
+            .catch(function(err) {
+                alert('❌ Sync failed: ' + err.message + '. Please check internet and try again.');
+            })
+            .finally(function() {
+                if (btn) { btn.disabled = false; btn.textContent = '✅ REGISTER & SYNC'; }
+            });
+        };
 
         // C. Bind Confirm Upload Button
         var btnConfirm = document.getElementById('btnConfirmOrderUploaded');
