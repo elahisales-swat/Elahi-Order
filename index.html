@@ -2523,7 +2523,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.1</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.2</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2987,8 +2987,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 22;
-window.ELAHI_APP_VERSION_NAME = "3.1";
+window.ELAHI_APP_VERSION_CODE = 23;
+window.ELAHI_APP_VERSION_NAME = "3.2";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -3453,6 +3453,59 @@ window.doRefresh = function() {
 (function() {
     window.customers = window.customers || [];
 
+    window.saveProfileToIndexedDB = function(wa, profile) {
+        try {
+            if (!window.indexedDB) return;
+            var req = indexedDB.open('ElahiProfileDB', 1);
+            req.onupgradeneeded = function(e) {
+                var db = e.target.result;
+                if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+            };
+            req.onsuccess = function(e) {
+                try {
+                    var db = e.target.result;
+                    var tx = db.transaction('kv', 'readwrite');
+                    var store = tx.objectStore('kv');
+                    if (wa) store.put(String(wa), 'user_whatsapp_number');
+                    if (profile && profile.name) store.put(profile, 'user_selected_customer');
+                } catch (err) {}
+            };
+        } catch (e) {}
+    };
+
+    window.restoreProfileFromIndexedDB = function() {
+        return new Promise(function(resolve) {
+            try {
+                if (!window.indexedDB) { resolve(null); return; }
+                var done = false;
+                var timer = setTimeout(function() { if (!done) { done = true; resolve(null); } }, 600);
+                var req = indexedDB.open('ElahiProfileDB', 1);
+                req.onupgradeneeded = function(e) {
+                    var db = e.target.result;
+                    if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+                };
+                req.onerror = function() { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+                req.onsuccess = function(e) {
+                    try {
+                        var db = e.target.result;
+                        var tx = db.transaction('kv', 'readonly');
+                        var store = tx.objectStore('kv');
+                        var rWa = store.get('user_whatsapp_number');
+                        var rProf = store.get('user_selected_customer');
+                        tx.oncomplete = function() {
+                            if (!done) {
+                                done = true;
+                                clearTimeout(timer);
+                                resolve({ wa: rWa.result || '', profile: rProf.result || null });
+                            }
+                        };
+                        tx.onerror = function() { if (!done) { done = true; clearTimeout(timer); resolve(null); } };
+                    } catch (err) { if (!done) { done = true; clearTimeout(timer); resolve(null); } }
+                };
+            } catch (e) { resolve(null); }
+        });
+    };
+
     window.getSavedCustomerProfile = function() {
         try {
             var raw = localStorage.getItem('user_selected_customer');
@@ -3463,7 +3516,7 @@ window.doRefresh = function() {
         return null;
     };
 
-    window.saveSelectedCustomerProfile = function(cust) {
+    window.saveSelectedCustomerProfile = function(cust, skipIdb) {
         if (!cust || !cust.name) return;
         var profile = {
             code: (cust.code !== undefined && cust.code !== null) ? String(cust.code) : '',
@@ -3477,6 +3530,11 @@ window.doRefresh = function() {
             localStorage.setItem('user_selected_customer', JSON.stringify(profile));
             localStorage.setItem('selected_order_customer', JSON.stringify(profile));
         } catch (e) {}
+        if (!skipIdb) {
+            var wa = '';
+            try { wa = localStorage.getItem('user_whatsapp_number') || ''; } catch (e) {}
+            window.saveProfileToIndexedDB(wa, profile);
+        }
     };
 
     window.applySavedCustomerToOrderForm = function(force) {
@@ -4526,11 +4584,23 @@ window.doRefresh = function() {
             });
         }
 
-        // A. Force onboarding on first launch on this device if WhatsApp OR Profile is missing
+        // A. Force onboarding on first launch on this device if WhatsApp OR Profile is missing (check IndexedDB backup first!)
         var savedWa = localStorage.getItem('user_whatsapp_number');
         var savedProf = window.getSavedCustomerProfile();
         if (!savedWa || !savedProf) {
-            window.openFirstLaunchSetupModal(false);
+            if (typeof window.restoreProfileFromIndexedDB === 'function') {
+                window.restoreProfileFromIndexedDB().then(function(restored) {
+                    if (restored && restored.wa && restored.profile && restored.profile.name) {
+                        try { localStorage.setItem('user_whatsapp_number', restored.wa); } catch (e) {}
+                        window.saveSelectedCustomerProfile(restored.profile, true);
+                        window.applySavedCustomerToOrderForm(true);
+                        return;
+                    }
+                    window.openFirstLaunchSetupModal(false);
+                });
+            } else {
+                window.openFirstLaunchSetupModal(false);
+            }
         }
 
         function saveOnboardingAndClose() {
