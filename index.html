@@ -2503,7 +2503,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.8</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.9</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2927,8 +2927,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 19;
-window.ELAHI_APP_VERSION_NAME = "2.8";
+window.ELAHI_APP_VERSION_CODE = 20;
+window.ELAHI_APP_VERSION_NAME = "2.9";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -3034,7 +3034,7 @@ window.downloadCloudApkFromSupabase = function(meta) {
             var blobUrl = URL.createObjectURL(blob);
             var a = document.createElement('a');
             a.href = blobUrl;
-            a.download = meta.file_name || 'ONLINE_ORDER.apk';
+            a.download = 'Elahi_Order_v' + String((meta && meta.version_name) || '2.9') + '.apk';
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -4322,18 +4322,18 @@ window.doRefresh = function() {
                 designation: rDesig,
                 whatsapp: waNum
             };
-            var matchFn = orig ? function(x) {
-                return x && ((x.whatsapp && orig.whatsapp && x.whatsapp === orig.whatsapp) || (x.name === orig.name && x.company === orig.company));
-            } : null;
+            var matchFn = function(x) {
+                if (!x) return false;
+                if (orig) {
+                    return (x.whatsapp && orig.whatsapp && x.whatsapp === orig.whatsapp) || (x.name === orig.name && x.company === orig.company);
+                }
+                return (waNum && x.whatsapp && x.whatsapp === waNum) || (x.name === rName && x.company === rComp);
+            };
             upsertDirectoryCloudDoc('company_reps_live', window.companyRepsDirectory, newRep, matchFn)
                 .then(function() {
-                    if (orig) {
-                        var li = window.companyRepsDirectory.findIndex(matchFn);
-                        if (li !== -1) window.companyRepsDirectory[li] = newRep;
-                        else window.companyRepsDirectory.unshift(newRep);
-                    } else {
-                        window.companyRepsDirectory.unshift(newRep);
-                    }
+                    var li = window.companyRepsDirectory.findIndex(matchFn);
+                    if (li !== -1) window.companyRepsDirectory[li] = newRep;
+                    else window.companyRepsDirectory.unshift(newRep);
                     editingRepOriginal = null;
                     selectedOnboardingCust = newRep;
                     updateSelectedPreview();
@@ -4378,21 +4378,21 @@ window.doRefresh = function() {
                 updated_by: (orig ? 'Consumer App (Edited) | WA: ' : 'Consumer App | WA: ') + waNum,
                 updatedBy: (orig ? 'Consumer App (Edited) | WA: ' : 'Consumer App | WA: ') + waNum
             };
-            var matchFn = orig ? function(x) {
-                return x && ((x.whatsapp && orig.whatsapp && x.whatsapp === orig.whatsapp) || (x.name === orig.name && x.address === orig.address));
-            } : null;
+            var matchFn = function(x) {
+                if (!x) return false;
+                if (orig) {
+                    return (x.whatsapp && orig.whatsapp && x.whatsapp === orig.whatsapp) || (x.name === orig.name && x.address === orig.address);
+                }
+                return (waNum && x.whatsapp && x.whatsapp === waNum) || (x.name === cName);
+            };
             Promise.all([
                 upsertDirectoryCloudDoc('consumers_live', window.consumersDirectory, newCons, matchFn),
                 upsertDirectoryCloudDoc('customer_master_live', [], newCons, matchFn)
             ])
                 .then(function() {
-                    if (orig) {
-                        var li = window.consumersDirectory.findIndex(matchFn);
-                        if (li !== -1) window.consumersDirectory[li] = newCons;
-                        else window.consumersDirectory.unshift(newCons);
-                    } else {
-                        window.consumersDirectory.unshift(newCons);
-                    }
+                    var li = window.consumersDirectory.findIndex(matchFn);
+                    if (li !== -1) window.consumersDirectory[li] = newCons;
+                    else window.consumersDirectory.unshift(newCons);
                     editingConsOriginal = null;
                     selectedOnboardingCust = newCons;
                     updateSelectedPreview();
@@ -7253,7 +7253,17 @@ window.startEditingOrder = function(idx) {
                 document.body.classList.remove('has-cart-items');
                 return;
             }
+            var badgeEl = document.getElementById('cartBadge');
+            var badgeCount = badgeEl ? parseInt((badgeEl.textContent || '0').trim(), 10) : NaN;
             var cObj = (typeof cart === 'object' && cart !== null) ? cart : null;
+            if (!isNaN(badgeCount) && badgeCount === 0 && !cObj) {
+                cObj = {};
+                try {
+                    if (localStorage.getItem('ee_cart') && localStorage.getItem('ee_cart') !== '{}') {
+                        localStorage.setItem('ee_cart', '{}');
+                    }
+                } catch (e) {}
+            }
             if (!cObj) {
                 try { cObj = JSON.parse(localStorage.getItem('ee_cart') || '{}'); } catch (e) { cObj = {}; }
             }
