@@ -2536,7 +2536,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.5</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.6</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2996,8 +2996,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 26;
-window.ELAHI_APP_VERSION_NAME = "3.5";
+window.ELAHI_APP_VERSION_CODE = 27;
+window.ELAHI_APP_VERSION_NAME = "3.6";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -3546,6 +3546,18 @@ window.doRefresh = function() {
         }
     };
 
+    window.formatCompanyRepRemark = function(saved) {
+        if (!saved) return '';
+        var rName = (saved.name || '').trim();
+        var rDesig = (saved.designation || '').trim();
+        var rComp = (saved.company || '').trim();
+        if (rDesig && rComp) return (rName ? rName + ' . ' : '') + rDesig + ' - ' + rComp;
+        if (rDesig) return (rName ? rName + ' . ' : '') + rDesig;
+        if (rComp) return (rName ? rName + ' - ' : '') + rComp;
+        if (saved.address) return (rName ? rName + ' . ' : '') + String(saved.address).trim();
+        return rName;
+    };
+
     window.applySavedCustomerToOrderForm = function(force) {
         var shopNameInput = document.getElementById('shopName');
         var addressInput = document.getElementById('customerCode');
@@ -3565,21 +3577,13 @@ window.doRefresh = function() {
 
         if (saved.role === 'company_rep') {
             // For Company Representative: keep Business Name & Address blank so they pick/type the customer,
-            // and put Rep Name \ Designation \ Company in Remarks / Notes
+            // and put Rep Name . Designation - Company Name in Remarks / Notes
             if (force) {
                 if (shopNameInput) shopNameInput.value = '';
                 if (addressInput) addressInput.value = '';
             }
-            var repDesig = (saved.designation || '').trim();
             var repComp = (saved.company || '').trim();
-            var repRemark = '';
-            if (repDesig || repComp) {
-                repRemark = [saved.name, repDesig, repComp].map(function(s) { return (s || '').trim(); }).filter(Boolean).join(' \\ ');
-            } else if (saved.address) {
-                repRemark = [saved.name, saved.address].map(function(s) { return (s || '').trim(); }).filter(Boolean).join(' \\ ');
-            } else {
-                repRemark = (saved.name || '').trim();
-            }
+            var repRemark = window.formatCompanyRepRemark(saved);
             if (notesInput && (force || !notesInput.value.trim())) {
                 notesInput.value = repRemark;
             }
@@ -4664,9 +4668,24 @@ window.doRefresh = function() {
             var intimWa = document.getElementById('intimSenderName');
             var intimCn = document.getElementById('intimCustName');
             var intimCa = document.getElementById('intimCustAddress');
+            var intimRem = document.getElementById('intimRemarks');
             if (intimWa) intimWa.value = num;
-            if (intimCn) intimCn.value = selectedOnboardingCust.name || '';
-            if (intimCa) intimCa.value = selectedOnboardingCust.address || '';
+            if (selectedOnboardingCust.role === 'company_rep') {
+                if (intimCn) {
+                    intimCn.value = '';
+                    intimCn.removeAttribute('readonly');
+                    intimCn.style.pointerEvents = 'auto';
+                    intimCn.style.cursor = 'text';
+                }
+                if (intimCa) intimCa.value = '';
+                if (intimRem && typeof window.formatCompanyRepRemark === 'function') {
+                    intimRem.value = window.formatCompanyRepRemark(selectedOnboardingCust);
+                }
+            } else {
+                if (intimCn) intimCn.value = selectedOnboardingCust.name || '';
+                if (intimCa) intimCa.value = selectedOnboardingCust.address || '';
+                if (intimRem) intimRem.value = '';
+            }
 
             if (firstWaModal) firstWaModal.style.display = 'none';
             if (typeof showToast === 'function') {
@@ -6115,12 +6134,34 @@ window.startEditingOrder = function(idx) {
         var senderEl = document.getElementById('intimSenderName');
         var custEl = document.getElementById('intimCustName');
         var addrEl = document.getElementById('intimCustAddress');
+        var remEl = document.getElementById('intimRemarks');
         var codeEl = document.getElementById('intimCustCodeLabel');
 
         if (senderEl && wa && (force || !senderEl.value.trim())) {
             senderEl.value = wa;
         }
-        if (saved) {
+        if (saved && saved.role === 'company_rep') {
+            if (custEl) {
+                custEl.removeAttribute('readonly');
+                custEl.style.pointerEvents = 'auto';
+                custEl.style.cursor = 'text';
+                if (force) {
+                    custEl.value = '';
+                    intimState.custCode = '';
+                }
+            }
+            if (addrEl && force) {
+                addrEl.value = '';
+            }
+            if (remEl && (force || !remEl.value.trim()) && typeof window.formatCompanyRepRemark === 'function') {
+                remEl.value = window.formatCompanyRepRemark(saved);
+            }
+        } else if (saved) {
+            if (custEl) {
+                custEl.setAttribute('readonly', 'readonly');
+                custEl.style.pointerEvents = 'none';
+                custEl.style.cursor = 'pointer';
+            }
             if (custEl && (force || !custEl.value.trim())) {
                 custEl.value = saved.name || '';
                 intimState.custCode = saved.code || '';
@@ -6128,11 +6169,17 @@ window.startEditingOrder = function(idx) {
             if (addrEl && (force || !addrEl.value.trim())) {
                 addrEl.value = saved.address || '';
             }
+            if (remEl && force) {
+                remEl.value = '';
+            }
         }
         if (codeEl) {
             if (intimState.custCode) {
                 codeEl.textContent = 'Customer Code: ' + intimState.custCode;
                 codeEl.style.color = '#00875A';
+            } else if (saved && saved.role === 'company_rep') {
+                codeEl.textContent = '💼 Company Rep: ' + (saved.company || saved.name || 'REP');
+                codeEl.style.color = '#1D4ED8';
             } else {
                 codeEl.textContent = 'Customer Code: NOT SELECTED';
                 codeEl.style.color = '#E65100';
