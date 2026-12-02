@@ -4,6 +4,96 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title>Elahi Enterprises - Order Form</title>
+<script>
+// Run BEFORE script.js: 4M LiveLinker Active/Inactive Filter + Alphabetical Index
+window.KNOWN_INACTIVE_COMPANIES = window.KNOWN_INACTIVE_COMPANIES || new Set();
+window.isRecordActive = function(record) {
+    if (!record) return false;
+    var badTokens = ['[INACTIVE]', '(INACTIVE)', '[DELETED]', '(DELETED)', 'DISCONTINUED', '(DISCONTINUED)', '[DISCONTINUED]'];
+    function hasBadToken(s) {
+        if (!s) return false;
+        for (var i = 0; i < badTokens.length; i++) {
+            if (s.indexOf(badTokens[i]) !== -1) return true;
+        }
+        return false;
+    }
+    if (typeof record === 'string') {
+        var str = record.trim().toUpperCase();
+        if (str === 'INACTIVE' || str === 'DELETED' || hasBadToken(str)) return false;
+        return true;
+    }
+    var name = (record.name || record.shop_name || record.product || '').toString().trim().toUpperCase();
+    if (hasBadToken(name)) return false;
+    var comp = (record.company || record.company_name || record.Company || '').toString().trim().toUpperCase();
+    if (hasBadToken(comp)) return false;
+    if (record.InActive === 1 || record.InActive === true || record.InActive === '1' || record.InActive === 'true' || record.InActive === 'True') return false;
+    if (record.inactive === 1 || record.inactive === true || record.inactive === '1' || record.inactive === 'true' || record.inactive === 'True') return false;
+    if (record.is_inactive === 1 || record.is_inactive === true || record.is_inactive === '1' || record.is_inactive === 'true') return false;
+    if (record.isInactive === 1 || record.isInactive === true || record.isInactive === '1' || record.isInactive === 'true') return false;
+    if (record.IsActive === 0 || record.IsActive === false || record.IsActive === '0' || record.IsActive === 'false' || record.IsActive === 'False') return false;
+    if (record.is_active === 0 || record.is_active === false || record.is_active === '0' || record.is_active === 'false' || record.is_active === 'False') return false;
+    if (record.isActive === 0 || record.isActive === false || record.isActive === '0' || record.isActive === 'false' || record.isActive === 'False') return false;
+    if (record.active === 0 || record.active === false || record.active === '0' || record.active === 'false') return false;
+    if (record.Active === 0 || record.Active === false || record.Active === '0' || record.Active === 'false') return false;
+    if (record.is_deleted === 1 || record.is_deleted === true || record.is_deleted === '1' || record.is_deleted === 'true') return false;
+    if (record.deleted === 1 || record.deleted === true || record.deleted === '1' || record.deleted === 'true') return false;
+    if (record.IsDeleted === 1 || record.IsDeleted === true || record.IsDeleted === '1' || record.IsDeleted === 'true') return false;
+    if (typeof record.status === 'string') {
+        var st = record.status.trim().toUpperCase();
+        if (st === 'INACTIVE' || st === 'DELETED' || st === 'BLOCKED' || st === 'DISABLED' || st === '0' || st === 'OFF' || st === 'CLOSE' || st === 'CLOSED') return false;
+    }
+    if (typeof record.Status === 'string') {
+        var st2 = record.Status.trim().toUpperCase();
+        if (st2 === 'INACTIVE' || st2 === 'DELETED' || st2 === 'BLOCKED' || st2 === 'DISABLED' || st2 === '0' || st2 === 'OFF' || st2 === 'CLOSE' || st2 === 'CLOSED') return false;
+    }
+    if (comp && window.KNOWN_INACTIVE_COMPANIES.has(comp)) return false;
+    return true;
+};
+
+window.sortProductsByLiveLinkerIndex = function(arr, query) {
+    if (!Array.isArray(arr)) return [];
+    var q = (query || '').trim().toUpperCase();
+    return arr.sort(function(a, b) {
+        var na = String((a && (a.name || a.product)) || '').trim().toUpperCase();
+        var nb = String((b && (b.name || b.product)) || '').trim().toUpperCase();
+        if (q) {
+            var sa = na.indexOf(q) === 0 ? 0 : 1;
+            var sb = nb.indexOf(q) === 0 ? 0 : 1;
+            if (sa !== sb) return sa - sb;
+        }
+        return na.localeCompare(nb);
+    });
+};
+
+window.applyLiveLinkerActiveAndSort = function(dbPayload) {
+    if (!dbPayload) return dbPayload;
+    if (Array.isArray(dbPayload.companies)) {
+        dbPayload.companies = dbPayload.companies.filter(function(c) { return window.isRecordActive(c); });
+    }
+    if (Array.isArray(dbPayload.products)) {
+        dbPayload.products = window.sortProductsByLiveLinkerIndex(
+            dbPayload.products.filter(function(p) { return window.isRecordActive(p); }),
+            ''
+        );
+    }
+    if (Array.isArray(dbPayload.customers)) {
+        dbPayload.customers = dbPayload.customers.filter(function(c) { return window.isRecordActive(c); });
+    }
+    return dbPayload;
+};
+
+// Sanitize cached Supabase DB before script.js reads it
+try {
+    var _preCache = localStorage.getItem('elahi_supabase_data');
+    if (_preCache) {
+        var _parsedPre = JSON.parse(_preCache);
+        if (_parsedPre && (_parsedPre.companies || _parsedPre.products)) {
+            window.applyLiveLinkerActiveAndSort(_parsedPre);
+            localStorage.setItem('elahi_supabase_data', JSON.stringify(_parsedPre));
+        }
+    }
+} catch (e) {}
+</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#00875A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1252,12 +1342,16 @@
 
 <!-- SCROLLABLE PRODUCTS -->
 <div class="main">
-  <div id="elahiDesktopPromoTicker" style="display:none;background:linear-gradient(90deg,#FEF3C7,#FDE68A);border:1.5px solid #F59E0B;border-radius:10px;padding:7px 10px;margin:4px 0 8px;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-shadow:0 2px 6px rgba(245,158,11,0.18);" onclick="onPromoTickerTap()">
+  <div id="elahiDesktopPromoTicker" style="display:none;background:linear-gradient(90deg,#FEF3C7,#FDE68A);border:1.5px solid #F59E0B;border-radius:10px;padding:7px 10px;margin:4px 0 6px;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;box-shadow:0 2px 6px rgba(245,158,11,0.18);" onclick="onPromoTickerTap()">
     <div style="display:flex;align-items:center;gap:6px;min-width:0;flex:1;">
       <span style="background:#D97706;color:white;font-size:0.62rem;font-weight:900;padding:2px 6px;border-radius:6px;flex-shrink:0;">🔥 OFFER</span>
       <span id="elahiPromoTickerText" style="font-size:0.74rem;font-weight:800;color:#78350F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></span>
     </div>
     <span style="font-size:0.68rem;font-weight:900;color:#B45309;flex-shrink:0;">Tap ›</span>
+  </div>
+  <div id="quickRepeatBar" style="display:none;background:linear-gradient(90deg,#EFF6FF,#DBEAFE);border:1.5px solid #93C5FD;border-radius:10px;padding:6px 10px;margin:2px 0 6px;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;" onclick="quickRepeatLastOrder()">
+    <span id="quickRepeatText" style="font-size:0.74rem;font-weight:800;color:#1E3A8A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⚡ Repeat Last Order</span>
+    <span style="background:#1D4ED8;color:white;font-size:0.66rem;font-weight:900;padding:3px 8px;border-radius:6px;flex-shrink:0;">1-Tap Load ›</span>
   </div>
   <div class="products-grid" id="productsGrid"></div>
 </div>
@@ -2404,7 +2498,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.6</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.7</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2539,74 +2633,24 @@ window.addEventListener('beforeinstallprompt', function(e) {
 </script>
 <script src="script.js"></script>
 <script>
-// 4M LiveLinker Active/Inactive Filter + Alphabetical Index + Fixed ALL Company Bar
-window.KNOWN_INACTIVE_COMPANIES = window.KNOWN_INACTIVE_COMPANIES || new Set();
-window.isRecordActive = function(record) {
-    if (!record) return false;
-    if (typeof record === 'string') {
-        var str = record.trim().toUpperCase();
-        if (str === 'INACTIVE' || str === 'DELETED' || str.indexOf('[INACTIVE]') !== -1 || str.indexOf('(INACTIVE)') !== -1) return false;
-        return true;
-    }
-    var name = (record.name || record.shop_name || record.product || '').toString().trim().toUpperCase();
-    if (name.indexOf('[INACTIVE]') !== -1 || name.indexOf('(INACTIVE)') !== -1 || name.indexOf('[DELETED]') !== -1) return false;
-    var comp = (record.company || record.company_name || record.Company || '').toString().trim().toUpperCase();
-    if (comp.indexOf('[INACTIVE]') !== -1 || comp.indexOf('(INACTIVE)') !== -1) return false;
-    if (record.InActive === 1 || record.InActive === true || record.InActive === '1' || record.InActive === 'true' || record.InActive === 'True') return false;
-    if (record.inactive === 1 || record.inactive === true || record.inactive === '1' || record.inactive === 'true' || record.inactive === 'True') return false;
-    if (record.is_inactive === 1 || record.is_inactive === true || record.is_inactive === '1' || record.is_inactive === 'true') return false;
-    if (record.isInactive === 1 || record.isInactive === true || record.isInactive === '1' || record.isInactive === 'true') return false;
-    if (record.IsActive === 0 || record.IsActive === false || record.IsActive === '0' || record.IsActive === 'false' || record.IsActive === 'False') return false;
-    if (record.is_active === 0 || record.is_active === false || record.is_active === '0' || record.is_active === 'false' || record.is_active === 'False') return false;
-    if (record.isActive === 0 || record.isActive === false || record.isActive === '0' || record.isActive === 'false' || record.isActive === 'False') return false;
-    if (record.active === 0 || record.active === false || record.active === '0' || record.active === 'false') return false;
-    if (record.Active === 0 || record.Active === false || record.Active === '0' || record.Active === 'false') return false;
-    if (record.is_deleted === 1 || record.is_deleted === true || record.is_deleted === '1' || record.is_deleted === 'true') return false;
-    if (record.deleted === 1 || record.deleted === true || record.deleted === '1' || record.deleted === 'true') return false;
-    if (record.IsDeleted === 1 || record.IsDeleted === true || record.IsDeleted === '1' || record.IsDeleted === 'true') return false;
-    if (typeof record.status === 'string') {
-        var st = record.status.trim().toUpperCase();
-        if (st === 'INACTIVE' || st === 'DELETED' || st === 'BLOCKED' || st === 'DISABLED' || st === '0' || st === 'OFF' || st === 'CLOSE' || st === 'CLOSED') return false;
-    }
-    if (typeof record.Status === 'string') {
-        var st2 = record.Status.trim().toUpperCase();
-        if (st2 === 'INACTIVE' || st2 === 'DELETED' || st2 === 'BLOCKED' || st2 === 'DISABLED' || st2 === '0' || st2 === 'OFF' || st2 === 'CLOSE' || st2 === 'CLOSED') return false;
-    }
-    if (comp && window.KNOWN_INACTIVE_COMPANIES.has(comp)) return false;
-    return true;
-};
-
-window.sortProductsByLiveLinkerIndex = function(arr, query) {
-    if (!Array.isArray(arr)) return [];
-    var q = (query || '').trim().toUpperCase();
-    return arr.sort(function(a, b) {
-        var na = String((a && (a.name || a.product)) || '').trim().toUpperCase();
-        var nb = String((b && (b.name || b.product)) || '').trim().toUpperCase();
-        if (q) {
-            var sa = na.indexOf(q) === 0 ? 0 : 1;
-            var sb = nb.indexOf(q) === 0 ? 0 : 1;
-            if (sa !== sb) return sa - sb;
+// Immediately sanitize script.js's built-in companies & products arrays before any render!
+(function() {
+    try {
+        if (typeof companies !== 'undefined' && Array.isArray(companies)) {
+            companies = companies.filter(function(c) { return window.isRecordActive(c); });
+            window.companies = companies;
         }
-        return na.localeCompare(nb);
-    });
-};
-
-window.applyLiveLinkerActiveAndSort = function(dbPayload) {
-    if (!dbPayload) return dbPayload;
-    if (Array.isArray(dbPayload.companies)) {
-        dbPayload.companies = dbPayload.companies.filter(function(c) { return window.isRecordActive(c); });
-    }
-    if (Array.isArray(dbPayload.products)) {
-        dbPayload.products = window.sortProductsByLiveLinkerIndex(
-            dbPayload.products.filter(function(p) { return window.isRecordActive(p); }),
-            ''
-        );
-    }
-    if (Array.isArray(dbPayload.customers)) {
-        dbPayload.customers = dbPayload.customers.filter(function(c) { return window.isRecordActive(c); });
-    }
-    return dbPayload;
-};
+        if (typeof products !== 'undefined' && Array.isArray(products)) {
+            products = window.sortProductsByLiveLinkerIndex(
+                products.filter(function(p) { return window.isRecordActive(p); }),
+                ''
+            );
+            window.products = products;
+        }
+        if (typeof renderCompanies === 'function') renderCompanies();
+        if (typeof renderProducts === 'function') renderProducts();
+    } catch (e) {}
+})();
 
 // Shared Supabase database fetcher (companies, products, customers)
 window._elahiDbFetchPromise = null;
@@ -2874,8 +2918,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 17;
-window.ELAHI_APP_VERSION_NAME = "2.6";
+window.ELAHI_APP_VERSION_CODE = 18;
+window.ELAHI_APP_VERSION_NAME = "2.7";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -7221,11 +7265,53 @@ window.startEditingOrder = function(idx) {
                 miniCart.style.display = 'flex';
                 miniCart.classList.add('show');
                 document.body.classList.add('has-cart-items');
+                var qrb = document.getElementById('quickRepeatBar');
+                if (qrb) qrb.style.display = 'none';
             } else {
                 miniCart.classList.remove('show');
                 miniCart.style.display = 'none';
                 document.body.classList.remove('has-cart-items');
+                updateQuickRepeatBar();
             }
+        } catch (e) {}
+    };
+
+    function updateQuickRepeatBar() {
+        var qrb = document.getElementById('quickRepeatBar');
+        var qrt = document.getElementById('quickRepeatText');
+        if (!qrb || !qrt) return;
+        try {
+            var hist = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
+            if (!hist || !hist.length || !hist[0].items || !hist[0].items.length) {
+                qrb.style.display = 'none';
+                return;
+            }
+            var last = hist[0];
+            qrt.textContent = '⚡ Repeat Last Order: ' + last.items.length + ' item(s) • Rs. ' + Number(last.totalAmt || 0).toFixed(0);
+            qrb.style.display = 'flex';
+        } catch (e) { qrb.style.display = 'none'; }
+    }
+
+    window.quickRepeatLastOrder = function() {
+        try {
+            if (typeof repeatOrder === 'function') {
+                repeatOrder(0);
+                return;
+            }
+            var hist = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
+            if (!hist || !hist.length || !hist[0].items) return;
+            var newCart = {};
+            hist[0].items.forEach(function(it) {
+                if (it && it.code && it.qty > 0) newCart[it.code] = parseInt(it.qty, 10) || 1;
+            });
+            if (typeof cart === 'object' && cart !== null) {
+                Object.keys(cart).forEach(function(k) { delete cart[k]; });
+                Object.assign(cart, newCart);
+            }
+            localStorage.setItem('ee_cart', JSON.stringify(newCart));
+            if (typeof renderProducts === 'function') renderProducts();
+            window.syncBottomMiniCartBar();
+            if (typeof openCart === 'function') openCart();
         } catch (e) {}
     };
 
