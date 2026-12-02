@@ -451,15 +451,21 @@
     width: auto !important;
     min-width: 0 !important;
     white-space: nowrap !important;
-    padding: 6px 10px !important;
-    font-size: 0.72rem !important;
-    line-height: 1.2 !important;
-    height: auto !important;
-    min-height: 0 !important;
+    padding: 5px 6px !important;
+    font-size: 0.68rem !important;
+    line-height: 1.1 !important;
+    height: 30px !important;
+    min-height: 30px !important;
     display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 5px !important;
+    gap: 4px !important;
+  }
+  #sabRow > * > * {
+    display: inline !important;
+    white-space: nowrap !important;
   }
   #sabRow > * br {
     display: none !important;
@@ -2398,7 +2404,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.5</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.6</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2868,8 +2874,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 16;
-window.ELAHI_APP_VERSION_NAME = "2.5";
+window.ELAHI_APP_VERSION_CODE = 17;
+window.ELAHI_APP_VERSION_NAME = "2.6";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -7182,8 +7188,16 @@ window.startEditingOrder = function(idx) {
                 return;
             }
             var cObj = (typeof cart === 'object' && cart !== null) ? cart : null;
-            if (!cObj || Object.keys(cObj).length === 0) {
+            if (!cObj) {
                 try { cObj = JSON.parse(localStorage.getItem('ee_cart') || '{}'); } catch (e) { cObj = {}; }
+            }
+            // Keep ee_cart synced with live in-memory cart so stale ghost items never appear
+            if (typeof cart === 'object' && cart !== null && Object.keys(cart).length === 0) {
+                try {
+                    if (localStorage.getItem('ee_cart') && localStorage.getItem('ee_cart') !== '{}') {
+                        localStorage.setItem('ee_cart', '{}');
+                    }
+                } catch (e) {}
             }
             var prods = window.products || (window.DATA && window.DATA.products) || [];
             var itemCount = 0;
@@ -7285,7 +7299,7 @@ window.startEditingOrder = function(idx) {
         if (pinned) { pinned.style.display = 'none'; pinned.textContent = ''; }
         if (cf) cf.classList.remove('ticker-paused');
 
-        // Trigger script.js's real ALL COMPANIES reset button inside #sabRow (or ALL pill)
+        // Trigger script.js's real ALL COMPANIES reset button inside #sabRow (do NOT overwrite selectedCompany with wrong string!)
         var sabMidBtn = document.querySelector('#sabRow > *:nth-child(2):nth-last-child(2)');
         if (sabMidBtn) {
             sabMidBtn.click();
@@ -7296,12 +7310,6 @@ window.startEditingOrder = function(idx) {
             });
             if (allPill) allPill.click();
         }
-        try {
-            if (typeof selectedCompany !== 'undefined') selectedCompany = 'Sab Companies';
-            if (typeof activeCompany !== 'undefined') activeCompany = 'Sab Companies';
-            if (typeof filterByCompany === 'function') filterByCompany('Sab Companies');
-            if (typeof renderProducts === 'function') renderProducts();
-        } catch (e) {}
         setTimeout(syncFixedAllCompanyBar, 80);
     };
 
