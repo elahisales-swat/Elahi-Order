@@ -417,9 +417,52 @@
     border-color: #B71C1C;
     color: #FFFFFF;
   }
+  #selectedCompanyPinnedPill {
+    display: none;
+    flex-shrink: 0;
+    background: #1A1A1A;
+    border: 1.8px solid #1A1A1A;
+    border-radius: 50px;
+    padding: 2px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+  }
   .company-scroll-wrapper .ticker-outer {
     flex: 1;
     min-width: 0;
+  }
+  #companyFilter.ticker-paused {
+    transform: none !important;
+    transition: none !important;
+  }
+  #sabRow {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    margin: 2px 0 !important;
+  }
+  #sabRow > * {
+    flex: 1 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    padding: 6px 10px !important;
+    font-size: 0.72rem !important;
+    line-height: 1.2 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+  }
+  #sabRow > * br {
+    display: none !important;
   }
   #sabRow > *:nth-child(2):nth-last-child(2) {
     display: none !important;
@@ -1180,6 +1223,7 @@
   <div class="filters-bar">
     <div class="company-scroll-wrapper">
       <button type="button" id="btnFixedAllCompanies" class="active" onclick="selectFixedAllCompanies()">ALL</button>
+      <button type="button" id="selectedCompanyPinnedPill" onclick="selectFixedAllCompanies()"></button>
       <div class="ticker-outer">
         <div class="ticker-inner" id="companyFilter"></div>
       </div>
@@ -2354,7 +2398,7 @@
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.4</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v2.5</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2824,8 +2868,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 15;
-window.ELAHI_APP_VERSION_NAME = "2.4";
+window.ELAHI_APP_VERSION_CODE = 16;
+window.ELAHI_APP_VERSION_NAME = "2.5";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -7235,45 +7279,61 @@ window.startEditingOrder = function(idx) {
     // ---- Fixed ALL Company Button & LiveLinker Search Index ----
     window.selectFixedAllCompanies = function() {
         var btnAll = document.getElementById('btnFixedAllCompanies');
-        if (btnAll) btnAll.classList.add('active');
+        var pinned = document.getElementById('selectedCompanyPinnedPill');
         var cf = document.getElementById('companyFilter');
-        if (cf) {
+        if (btnAll) btnAll.classList.add('active');
+        if (pinned) { pinned.style.display = 'none'; pinned.textContent = ''; }
+        if (cf) cf.classList.remove('ticker-paused');
+
+        // Trigger script.js's real ALL COMPANIES reset button inside #sabRow (or ALL pill)
+        var sabMidBtn = document.querySelector('#sabRow > *:nth-child(2):nth-last-child(2)');
+        if (sabMidBtn) {
+            sabMidBtn.click();
+        } else if (cf) {
             var allPill = Array.prototype.find.call(cf.querySelectorAll('.company-pill'), function(el) {
                 var t = (el.textContent || '').trim().toUpperCase();
-                return t === 'ALL' || t === 'ALL COMPANIES';
+                return t === 'ALL' || t === 'ALL COMPANIES' || t === 'SAB COMPANIES';
             });
-            if (allPill) {
-                allPill.click();
-                return;
-            }
-            Array.prototype.forEach.call(cf.querySelectorAll('.company-pill.active'), function(el) {
-                el.classList.remove('active');
-            });
+            if (allPill) allPill.click();
         }
         try {
-            if (typeof selectedCompany !== 'undefined') selectedCompany = 'ALL';
-            if (typeof filterByCompany === 'function') filterByCompany('ALL');
-            else if (typeof renderProducts === 'function') renderProducts();
+            if (typeof selectedCompany !== 'undefined') selectedCompany = 'Sab Companies';
+            if (typeof activeCompany !== 'undefined') activeCompany = 'Sab Companies';
+            if (typeof filterByCompany === 'function') filterByCompany('Sab Companies');
+            if (typeof renderProducts === 'function') renderProducts();
         } catch (e) {}
+        setTimeout(syncFixedAllCompanyBar, 80);
     };
 
     function syncFixedAllCompanyBar() {
         var cf = document.getElementById('companyFilter');
         var btnAll = document.getElementById('btnFixedAllCompanies');
+        var pinned = document.getElementById('selectedCompanyPinnedPill');
         if (!cf) return;
-        var hasActiveCompany = false;
+        var activeName = '';
         Array.prototype.forEach.call(cf.querySelectorAll('.company-pill'), function(el) {
-            var t = (el.textContent || '').trim().toUpperCase();
-            if (t === 'ALL' || t === 'ALL COMPANIES') {
+            var t = (el.textContent || '').trim();
+            var ut = t.toUpperCase();
+            if (ut === 'ALL' || ut === 'ALL COMPANIES' || ut === 'SAB COMPANIES') {
                 el.style.display = 'none';
-                if (el.classList.contains('active') && btnAll) btnAll.classList.add('active');
             } else if (el.classList.contains('active')) {
-                hasActiveCompany = true;
+                activeName = t;
             }
         });
-        if (btnAll) {
-            if (hasActiveCompany) btnAll.classList.remove('active');
-            else btnAll.classList.add('active');
+        if (activeName) {
+            if (btnAll) btnAll.classList.remove('active');
+            if (pinned) {
+                pinned.textContent = activeName + ' ✕';
+                pinned.style.display = 'inline-flex';
+            }
+            cf.classList.add('ticker-paused');
+        } else {
+            if (btnAll) btnAll.classList.add('active');
+            if (pinned) {
+                pinned.style.display = 'none';
+                pinned.textContent = '';
+            }
+            cf.classList.remove('ticker-paused');
         }
     }
 
