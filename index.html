@@ -7766,27 +7766,28 @@ window.startEditingOrder = function(idx) {
         if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
-            sabRow.style.gap = '5px';
-            Array.prototype.forEach.call(sabRow.children, function(ch) {
-                if (ch.id !== 'btnOpenSettingsDrawer' && ch.style.display !== 'none') {
-                    ch.style.flex = '1 1 0';
-                    ch.style.minWidth = '0';
-                }
-            });
+            sabRow.style.gap = '6px';
             if (!document.getElementById('btnOpenSettingsDrawer')) {
                 var setBtn = document.createElement('button');
                 setBtn.id = 'btnOpenSettingsDrawer';
                 setBtn.type = 'button';
                 setBtn.title = 'Menu & Profile Settings';
                 setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 36px;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
-                setBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>' +
-                    '<span style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:30px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
+                setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
                 setBtn.onclick = function() {
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
                 };
-                sabRow.appendChild(setBtn);
+                sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
+            Array.prototype.forEach.call(sabRow.children, function(ch, idx) {
+                if (ch.id === 'btnOpenSettingsDrawer') return;
+                // Keep hidden middle sabMidBtn hidden; size the two visible action buttons cleanly
+                if (window.getComputedStyle(ch).display !== 'none' && !ch.classList.contains('sab-mid')) {
+                    ch.style.flex = '1 1 0';
+                    ch.style.minWidth = '0';
+                }
+            });
         }
         var cf = document.getElementById('companyFilter');
         if (btnAll) btnAll.classList.add('active');
@@ -7812,27 +7813,28 @@ window.startEditingOrder = function(idx) {
         if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
-            sabRow.style.gap = '5px';
-            Array.prototype.forEach.call(sabRow.children, function(ch) {
-                if (ch.id !== 'btnOpenSettingsDrawer' && ch.style.display !== 'none') {
-                    ch.style.flex = '1 1 0';
-                    ch.style.minWidth = '0';
-                }
-            });
+            sabRow.style.gap = '6px';
             if (!document.getElementById('btnOpenSettingsDrawer')) {
                 var setBtn = document.createElement('button');
                 setBtn.id = 'btnOpenSettingsDrawer';
                 setBtn.type = 'button';
                 setBtn.title = 'Menu & Profile Settings';
                 setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 36px;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
-                setBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>' +
-                    '<span style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:30px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
+                setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
                 setBtn.onclick = function() {
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
                 };
-                sabRow.appendChild(setBtn);
+                sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
+            Array.prototype.forEach.call(sabRow.children, function(ch, idx) {
+                if (ch.id === 'btnOpenSettingsDrawer') return;
+                // Keep hidden middle sabMidBtn hidden; size the two visible action buttons cleanly
+                if (window.getComputedStyle(ch).display !== 'none' && !ch.classList.contains('sab-mid')) {
+                    ch.style.flex = '1 1 0';
+                    ch.style.minWidth = '0';
+                }
+            });
         }
         var cf = document.getElementById('companyFilter');
         var btnAll = document.getElementById('btnFixedAllCompanies');
@@ -7990,27 +7992,28 @@ window.startEditingOrder = function(idx) {
         if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
-            sabRow.style.gap = '5px';
-            Array.prototype.forEach.call(sabRow.children, function(ch) {
-                if (ch.id !== 'btnOpenSettingsDrawer' && ch.style.display !== 'none') {
-                    ch.style.flex = '1 1 0';
-                    ch.style.minWidth = '0';
-                }
-            });
+            sabRow.style.gap = '6px';
             if (!document.getElementById('btnOpenSettingsDrawer')) {
                 var setBtn = document.createElement('button');
                 setBtn.id = 'btnOpenSettingsDrawer';
                 setBtn.type = 'button';
                 setBtn.title = 'Menu & Profile Settings';
                 setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 36px;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
-                setBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>' +
-                    '<span style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:30px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
+                setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
                 setBtn.onclick = function() {
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
                 };
-                sabRow.appendChild(setBtn);
+                sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
+            Array.prototype.forEach.call(sabRow.children, function(ch, idx) {
+                if (ch.id === 'btnOpenSettingsDrawer') return;
+                // Keep hidden middle sabMidBtn hidden; size the two visible action buttons cleanly
+                if (window.getComputedStyle(ch).display !== 'none' && !ch.classList.contains('sab-mid')) {
+                    ch.style.flex = '1 1 0';
+                    ch.style.minWidth = '0';
+                }
+            });
         }
         var cf = document.getElementById('companyFilter');
         if (cf) {
@@ -8155,12 +8158,12 @@ window.startEditingOrder = function(idx) {
       <button type="button" onclick="closeProfileDetailModal()" style="width:30px;height:30px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-weight:900;cursor:pointer;">✕</button>
     </div>
 
-    <div style="margin-bottom:13px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:11px;padding:8px 10px;">
-      <div style="font-size:0.72rem;font-weight:900;color:#0F172A;margin-bottom:6px;">User Category</div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.75rem;font-weight:800;color:#1E293B;">
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="radio" name="profCatRadio" value="chemist" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;"> Chemist &amp; Druggist</label>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="radio" name="profCatRadio" value="consumer" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;"> Consumer &amp; FMCG</label>
-        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="radio" name="profCatRadio" value="company_rep" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;"> Representative</label>
+    <div style="margin-bottom:13px;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:12px;padding:9px 11px;">
+      <div style="font-size:0.72rem;font-weight:900;color:#0F172A;margin-bottom:7px;letter-spacing:0.2px;">User Category</div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:0.8rem;font-weight:800;color:#1E293B;">
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 9px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer;"><input type="radio" name="profCatRadio" value="chemist" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;width:16px;height:16px;margin:0;"> <span>Chemist &amp; Druggist</span></label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 9px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer;"><input type="radio" name="profCatRadio" value="consumer" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;width:16px;height:16px;margin:0;"> <span>Consumer &amp; FMCG</span></label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 9px;background:#FFFFFF;border:1px solid #E2E8F0;border-radius:8px;cursor:pointer;"><input type="radio" name="profCatRadio" value="company_rep" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;width:16px;height:16px;margin:0;"> <span>Representative</span></label>
       </div>
     </div>
 
@@ -8205,13 +8208,10 @@ window.startEditingOrder = function(idx) {
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
-      <button type="button" onclick="closeProfileDetailModal();if(typeof window.openEditMyProfileModal==='function')window.openEditMyProfileModal();" style="background:#FFF3E0;color:#E65100;border:1.5px solid #FFCC80;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">✏️ Edit</button>
-      <button type="button" onclick="closeProfileDetailModal();if(typeof window.openFirstLaunchSetupModal==='function')window.openFirstLaunchSetupModal(true);" style="background:#EFF6FF;color:#1D4ED8;border:1.5px solid #BFDBFE;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">👤 Switch</button>
-      <button type="button" onclick="deleteMySavedProfile()" style="background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">🗑️ Delete</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+      <button type="button" id="btnSaveProfileDetailModal" onclick="saveProfileDetailModal()" style="background:linear-gradient(135deg,#00875A,#006644);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(0,135,90,0.28);">UPDATE PROFILE</button>
+      <button type="button" onclick="deleteMySavedProfile()" style="background:linear-gradient(135deg,#EF4444,#DC2626);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,0.25);">DELETE PROFILE</button>
     </div>
-
-    <button type="button" id="btnSaveProfileDetailModal" onclick="saveProfileDetailModal()" style="width:100%;background:linear-gradient(135deg,#00875A,#006644);color:white;border:none;border-radius:11px;padding:12px;font-size:0.88rem;font-weight:900;letter-spacing:0.4px;cursor:pointer;box-shadow:0 4px 14px rgba(0,135,90,0.3);">UPDATE PROFILE</button>
   </div>
 </div>
 
