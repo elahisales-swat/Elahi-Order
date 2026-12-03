@@ -7939,9 +7939,12 @@ window.startEditingOrder = function(idx) {
                 refBtn.title = 'Refresh & Sync Data';
                 refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#006644);color:#FFFFFF;border:none;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(0,135,90,0.28);white-space:nowrap;';
                 refBtn.innerHTML = '🔄 Refresh Data';
-                refBtn.onclick = function() {
+                refBtn.onclick = function(e) {
+                    if (e) e.stopPropagation();
                     window._elahiReturnToMenu = false;
-                    if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                    setTimeout(function() {
+                        if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                    }, 25);
                 };
                 sabRow.appendChild(refBtn);
             }
@@ -8023,9 +8026,12 @@ window.startEditingOrder = function(idx) {
                 refBtn.title = 'Refresh & Sync Data';
                 refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#006644);color:#FFFFFF;border:none;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(0,135,90,0.28);white-space:nowrap;';
                 refBtn.innerHTML = '🔄 Refresh Data';
-                refBtn.onclick = function() {
+                refBtn.onclick = function(e) {
+                    if (e) e.stopPropagation();
                     window._elahiReturnToMenu = false;
-                    if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                    setTimeout(function() {
+                        if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                    }, 25);
                 };
                 sabRow.appendChild(refBtn);
             }
@@ -8103,12 +8109,14 @@ window.startEditingOrder = function(idx) {
                                   '<div class="ci-line" style="font-size:0.74rem;color:#64748B;margin-top:2px;">Rs.' + net.toFixed(2) + ' × ' + q + ' = <strong style="color:#047857;">Rs.' + line.toFixed(2) + '</strong></div>' +
                                 '</div>' +
                                 '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
-                                  '<div style="display:flex;align-items:center;border:1.5px solid #00875A;border-radius:8px;overflow:hidden;height:34px;background:#FFFFFF;">' +
-                                    '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',-1)" style="width:30px;height:100%;border:none;background:#9CA3AF;color:#FFFFFF;font-size:1rem;font-weight:900;cursor:pointer;">−</button>' +
-                                    '<span class="ci-qty-num" style="min-width:34px;text-align:center;font-size:0.86rem;font-weight:900;color:#0F172A;">' + q + '</span>' +
-                                    '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',1)" style="width:30px;height:100%;border:none;background:#FFFFFF;color:#D32F2F;font-size:1rem;font-weight:900;cursor:pointer;border-left:1px solid #E2E8F0;">+</button>' +
+                                  '<div style="display:inline-flex;align-items:center;border:1.5px solid #00875A;border-radius:8px;overflow:hidden;height:32px;background:#FFFFFF;">' +
+                                    '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',-1)" style="width:30px;height:32px;border:none;background:#9CA3AF;color:#FFFFFF;font-size:1.05rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">−</button>' +
+                                    '<input type="number" class="ci-qty-num" value="' + q + '" onchange="window._elahiCartSet(\'' + code + '\',this.value)" style="width:40px;height:32px;text-align:center;border:none;font-size:0.86rem;font-weight:900;color:#0F172A;outline:none;padding:0;background:#FFFFFF;">' +
+                                    '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',1)" style="width:30px;height:32px;border:none;background:#FFFFFF;color:#D32F2F;font-size:1.05rem;font-weight:900;cursor:pointer;border-left:1px solid #E2E8F0;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">+</button>' +
                                   '</div>' +
-                                  '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',0)" style="width:30px;height:32px;border:none;border-radius:7px;background:#EF4444;color:#FFFFFF;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">🗑️</button>' +
+                                  '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',0)" title="Remove" style="width:32px;height:32px;border:none;border-radius:8px;background:#D32F2F;color:#FFFFFF;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">' +
+                                    '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>' +
+                                  '</button>' +
                                 '</div></div>';
                         });
                         if (html) {
@@ -8127,6 +8135,21 @@ window.startEditingOrder = function(idx) {
                 return res;
             };
         }
+        window._elahiCartSet = function(code, val) {
+            try {
+                var c = window.collectLiveCartObject();
+                var nxt = parseInt(val, 10);
+                if (isNaN(nxt) || nxt === 0) delete c[code];
+                else c[code] = nxt;
+                localStorage.setItem('ee_cart', JSON.stringify(c));
+                if (typeof cart === 'object' && cart !== null) {
+                    if (isNaN(nxt) || nxt === 0) delete cart[code];
+                    else cart[code] = nxt;
+                }
+                if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+                if (typeof window.openCart === 'function') window.openCart();
+            } catch (e) {}
+        };
         window._elahiCartAdj = function(code, delta) {
             try {
                 var c = window.collectLiveCartObject();
@@ -8248,9 +8271,12 @@ window.startEditingOrder = function(idx) {
                 refBtn.title = 'Refresh & Sync Data';
                 refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#006644);color:#FFFFFF;border:none;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(0,135,90,0.28);white-space:nowrap;';
                 refBtn.innerHTML = '🔄 Refresh Data';
-                refBtn.onclick = function() {
+                refBtn.onclick = function(e) {
+                    if (e) e.stopPropagation();
                     window._elahiReturnToMenu = false;
-                    if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                    setTimeout(function() {
+                        if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                    }, 25);
                 };
                 sabRow.appendChild(refBtn);
             }
@@ -8348,7 +8374,7 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="window._elahiReturnToMenu=true;closeSettingsHubModal();var hb=document.querySelector('#sabRow > [data-is-sab-hist=\'1\']');if(hb){hb.click();}else if(typeof openHistoryModal==='function'){openHistoryModal();}">
+    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('history')">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#EFF6FF;color:#1D4ED8;">📦</div>
         <div>
@@ -8359,7 +8385,7 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof switchAppMode==='function')switchAppMode('intimation');if(typeof switchIntimSubTab==='function')switchIntimSubTab('history');">
+    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('retexp')">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#FEF2F2;color:#DC2626;">📋</div>
         <div>
@@ -8370,7 +8396,7 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="window._elahiReturnToMenu=true;closeSettingsHubModal();var bb=document.querySelector('#sabRow > [data-is-sab-bon=\'1\']');if(bb){bb.click();}">
+    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('bonus')">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#FFF7ED;color:#C2410C;">🎁</div>
         <div>
@@ -8381,7 +8407,7 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="window._elahiReturnToMenu=true;closeSettingsHubModal();if(typeof window.eToggle==='function')window.eToggle('warning_info');">
+    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('notice')">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#FEF3C7;color:#D97706;">⚠️</div>
         <div>
@@ -8392,7 +8418,7 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="window._elahiReturnToMenu=true;closeSettingsHubModal();if(typeof window.eToggle==='function')window.eToggle('refresh');">
+    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('refresh')">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#ECFDF5;color:#047857;">🔄</div>
         <div>
@@ -8403,7 +8429,7 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="window._elahiReturnToMenu=true;closeSettingsHubModal();if(typeof window.smartInstallOrUpdateApk==='function')window.smartInstallOrUpdateApk();">
+    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('install')">
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#EEF2FF;color:#4338CA;">📲</div>
         <div>
@@ -8661,40 +8687,96 @@ window.startEditingOrder = function(idx) {
     };
 
     // Universal Back-to-Menu controller: returning/closing any sub-page opened from ☰ Menu returns straight to ☰ Menu
-    (function wireUniversalReturnToMenu() {
-        function maybeReturnToMenu() {
-            if (window._elahiReturnToMenu) {
-                window._elahiReturnToMenu = false;
-                setTimeout(function() {
-                    if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
-                }, 40);
+    window.launchFromSettingsMenu = function(target) {
+        window._elahiReturnToMenu = true;
+        window._elahiMenuTarget = target;
+        window.closeSettingsHubModal();
+        try { history.pushState({ elahiSubPage: target }, ''); } catch (e) {}
+        setTimeout(function() {
+            if (target === 'history') {
+                var hb = document.querySelector('#sabRow > [data-is-sab-hist="1"]');
+                if (hb) hb.click();
+                else if (typeof openHistory === 'function') openHistory();
+                else if (typeof openHistoryModal === 'function') openHistoryModal();
+            } else if (target === 'retexp') {
+                if (typeof switchAppMode === 'function') switchAppMode('intimation');
+                if (typeof switchIntimSubTab === 'function') switchIntimSubTab('history');
+            } else if (target === 'bonus') {
+                var bb = document.querySelector('#sabRow > [data-is-sab-bon="1"]');
+                if (bb) bb.click();
+            } else if (target === 'notice') {
+                if (typeof window.eToggle === 'function') window.eToggle('warning_info');
+            } else if (target === 'refresh') {
+                if (typeof window.eToggle === 'function') window.eToggle('refresh');
+            } else if (target === 'install') {
+                if (typeof window.smartInstallOrUpdateApk === 'function') window.smartInstallOrUpdateApk();
             }
+        }, 30);
+    };
+
+    (function wireUniversalReturnToMenu() {
+        function isVisible(el) {
+            if (!el) return false;
+            var cs = window.getComputedStyle(el);
+            return cs.display !== 'none' && cs.visibility !== 'hidden' && (el.classList.contains('open') || el.classList.contains('show') || el.style.display === 'flex' || el.style.display === 'block' || cs.display === 'flex' || cs.display === 'block');
+        }
+        function maybeReturnToMenu() {
+            if (!window._elahiReturnToMenu) return;
+            window._elahiReturnToMenu = false;
+            window._elahiMenuTarget = null;
+            setTimeout(function() {
+                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+            }, 40);
+        }
+        function watchClose(el) {
+            if (!el || el._retMenuWatched) return;
+            el._retMenuWatched = true;
+            var wasVis = isVisible(el);
+            var obs = new MutationObserver(function() {
+                var nowVis = isVisible(el);
+                if (wasVis && !nowVis) {
+                    maybeReturnToMenu();
+                }
+                wasVis = nowVis;
+            });
+            obs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
         }
         window.addEventListener('load', function() {
-            if (typeof window.closeHistoryModal === 'function') {
-                var origCH = window.closeHistoryModal;
-                window.closeHistoryModal = function() {
+            ['historyPanel', 'ePopRefresh', 'ePopWarning', 'ePopSave', 'profileDetailModal'].forEach(function(id) {
+                watchClose(document.getElementById(id));
+            });
+            if (typeof window.closeHistory === 'function') {
+                var origCH = window.closeHistory;
+                window.closeHistory = function() {
                     var r = origCH.apply(this, arguments);
                     maybeReturnToMenu();
                     return r;
                 };
             }
-            if (typeof window.closeAll === 'function') {
-                var origCA = window.closeAll;
-                window.closeAll = function() {
-                    var r = origCA.apply(this, arguments);
-                    maybeReturnToMenu();
+            if (typeof window.switchAppMode === 'function') {
+                var origSAM = window.switchAppMode;
+                window.switchAppMode = function(mode) {
+                    var r = origSAM.apply(this, arguments);
+                    if (mode === 'order' && window._elahiReturnToMenu && window._elahiMenuTarget === 'retexp') {
+                        maybeReturnToMenu();
+                    }
                     return r;
                 };
             }
-            document.addEventListener('click', function(e) {
-                var t = e.target;
-                if (!t || !t.closest) return;
-                var closeBtn = t.closest('#historyModal .close, #historyModal [onclick*="close"], .ep-close, .close-btn');
-                if (closeBtn) {
-                    setTimeout(maybeReturnToMenu, 60);
+            window.addEventListener('popstate', function() {
+                if (window._elahiReturnToMenu) {
+                    var hp = document.getElementById('historyPanel');
+                    if (hp && isVisible(hp) && typeof window.closeHistory === 'function') window.closeHistory();
+                    if (typeof window.closeAll === 'function') window.closeAll();
+                    var pm = document.getElementById('profileDetailModal');
+                    if (pm && isVisible(pm)) window.closeProfileDetailModal();
+                    if (window._elahiMenuTarget === 'retexp' && typeof window.switchAppMode === 'function') window.switchAppMode('order');
+                    maybeReturnToMenu();
+                } else {
+                    var sm = document.getElementById('settingsHubModal');
+                    if (sm && isVisible(sm)) window.closeSettingsHubModal();
                 }
-            }, true);
+            });
         });
     })();
     window.saveProfileDetailModal = function() {
