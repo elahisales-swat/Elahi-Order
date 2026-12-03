@@ -5849,7 +5849,7 @@ window.startEditingOrder = function(idx) {
         var heightDrop = baselineHeight - vHeight;
         var kbOpen = focused && heightDrop > 110;
         var kbCompact = kbOpen && vHeight < 440;
-        var inProductList = !!(activeEl && activeEl.closest && activeEl.closest('#productList'));
+        var inProductList = !!(activeEl && activeEl.closest && activeEl.closest('#productsGrid, #productList'));
         var touchLockedInList = !!(window._elahiSearchTouchLockUntil && Date.now() < window._elahiSearchTouchLockUntil);
         var wasSearchMode = !!(document.body && document.body.classList.contains('search-focus-mode'));
         var searchFocused = !!(activeEl && activeEl.id === 'searchInput') || (wasSearchMode && (inProductList || touchLockedInList));
@@ -5917,10 +5917,10 @@ window.startEditingOrder = function(idx) {
         }
     }, { passive: true });
 
-    // Prevent search keyboard from closing & list from jumping when tapping +/- buttons inside #productList
+    // Prevent search keyboard from closing & list from jumping when tapping +/- buttons inside #productsGrid
     (function wireSearchProductListStability() {
         function getProdList(el) {
-            return el && el.closest ? el.closest('#productList') : null;
+            return el && el.closest ? el.closest('#productsGrid, #productList') : null;
         }
         document.addEventListener('mousedown', function(e) {
             if (!document.body || !document.body.classList.contains('search-focus-mode')) return;
@@ -7586,7 +7586,7 @@ window.startEditingOrder = function(idx) {
             }
         } catch (e) {}
         try {
-            var pl = document.getElementById('productList');
+            var pl = document.getElementById('productsGrid') || document.getElementById('productList');
             if (pl) {
                 var inputs = pl.querySelectorAll('input[type="number"], input.qty-input, input[data-code]');
                 Array.prototype.forEach.call(inputs, function(inp) {
@@ -7762,6 +7762,24 @@ window.startEditingOrder = function(idx) {
     window.selectFixedAllCompanies = function() {
         var btnAll = document.getElementById('btnFixedAllCompanies');
         var pinned = document.getElementById('selectedCompanyPinnedPill');
+        var sabRow = document.getElementById('sabRow');
+        if (sabRow && !document.getElementById('btnOpenSettingsDrawer')) {
+            sabRow.style.display = 'flex';
+            sabRow.style.alignItems = 'center';
+            sabRow.style.gap = '5px';
+            var setBtn = document.createElement('button');
+            setBtn.id = 'btnOpenSettingsDrawer';
+            setBtn.type = 'button';
+            setBtn.title = 'Settings & Profile';
+            setBtn.setAttribute('aria-label', 'Settings & Profile');
+            setBtn.style.cssText = 'position:relative;flex-shrink:0;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
+            setBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>' +
+                '<span style="position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+            setBtn.onclick = function() {
+                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+            };
+            sabRow.appendChild(setBtn);
+        }
         var cf = document.getElementById('companyFilter');
         if (btnAll) btnAll.classList.add('active');
         if (pinned) { pinned.style.display = 'none'; pinned.textContent = ''; }
@@ -7782,6 +7800,24 @@ window.startEditingOrder = function(idx) {
     };
 
     function syncFixedAllCompanyBar() {
+        var sabRow = document.getElementById('sabRow');
+        if (sabRow && !document.getElementById('btnOpenSettingsDrawer')) {
+            sabRow.style.display = 'flex';
+            sabRow.style.alignItems = 'center';
+            sabRow.style.gap = '5px';
+            var setBtn = document.createElement('button');
+            setBtn.id = 'btnOpenSettingsDrawer';
+            setBtn.type = 'button';
+            setBtn.title = 'Settings & Profile';
+            setBtn.setAttribute('aria-label', 'Settings & Profile');
+            setBtn.style.cssText = 'position:relative;flex-shrink:0;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
+            setBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>' +
+                '<span style="position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+            setBtn.onclick = function() {
+                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+            };
+            sabRow.appendChild(setBtn);
+        }
         var cf = document.getElementById('companyFilter');
         var btnAll = document.getElementById('btnFixedAllCompanies');
         var pinned = document.getElementById('selectedCompanyPinnedPill');
@@ -7934,6 +7970,24 @@ window.startEditingOrder = function(idx) {
                 return origOSI.apply(this, arguments);
             };
         }
+        var sabRow = document.getElementById('sabRow');
+        if (sabRow && !document.getElementById('btnOpenSettingsDrawer')) {
+            sabRow.style.display = 'flex';
+            sabRow.style.alignItems = 'center';
+            sabRow.style.gap = '5px';
+            var setBtn = document.createElement('button');
+            setBtn.id = 'btnOpenSettingsDrawer';
+            setBtn.type = 'button';
+            setBtn.title = 'Settings & Profile';
+            setBtn.setAttribute('aria-label', 'Settings & Profile');
+            setBtn.style.cssText = 'position:relative;flex-shrink:0;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
+            setBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>' +
+                '<span style="position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+            setBtn.onclick = function() {
+                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+            };
+            sabRow.appendChild(setBtn);
+        }
         var cf = document.getElementById('companyFilter');
         if (cf) {
             cf.addEventListener('click', function() { setTimeout(syncFixedAllCompanyBar, 60); });
@@ -7978,6 +8032,260 @@ window.startEditingOrder = function(idx) {
             });
         };
     });
+})();
+</script>
+
+<!-- SETTINGS HUB & PERSONAL INFORMATION PROFILE MODALS -->
+<style>
+  .elahi-set-backdrop { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.58); backdrop-filter:blur(3px); z-index:22000; align-items:center; justify-content:center; padding:12px; }
+  .elahi-set-card { width:100%; max-width:410px; max-height:90vh; overflow-y:auto; background:#FFFFFF; border-radius:20px; box-shadow:0 20px 50px rgba(0,0,0,0.28); padding:16px; animation:popIn .18s ease; }
+  .elahi-set-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 12px; border:1.5px solid #E2E8F0; border-radius:13px; margin-bottom:8px; cursor:pointer; background:#FFFFFF; transition:all .15s; }
+  .elahi-set-row:active { transform:scale(0.99); background:#F8FAFC; }
+  .elahi-set-ico { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0; }
+  .elahi-fl-wrap { position:relative; margin-bottom:13px; }
+  .elahi-fl-lbl { position:absolute; top:-8px; left:12px; background:#FFFFFF; padding:0 5px; font-size:0.68rem; font-weight:800; color:#D32F2F; letter-spacing:0.2px; z-index:2; }
+  .elahi-fl-inp { width:100%; box-sizing:border-box; padding:11px 12px; border:1.5px solid #334155; border-radius:10px; font-size:0.86rem; font-weight:700; color:#0F172A; background:#FFFFFF; outline:none; }
+  .elahi-fl-inp:focus { border-color:#D32F2F; }
+</style>
+
+<div id="settingsHubModal" class="elahi-set-backdrop" onclick="if(event.target===this)closeSettingsHubModal()">
+  <div class="elahi-set-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="width:34px;height:34px;border-radius:10px;background:#FEF2F2;color:#D32F2F;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;">⚙️</span>
+        <div>
+          <div style="font-size:0.98rem;font-weight:900;color:#0F172A;">Settings &amp; Account</div>
+          <div style="font-size:0.68rem;color:#64748B;font-weight:600;">Elahi Enterprises • v3.8</div>
+        </div>
+      </div>
+      <button type="button" onclick="closeSettingsHubModal()" style="width:30px;height:30px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+
+    <div id="settingsActiveUserBanner" style="background:linear-gradient(135deg,#00875A,#006644);color:white;border-radius:14px;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <div style="min-width:0;">
+        <div id="setBanRole" style="font-size:0.64rem;font-weight:800;text-transform:uppercase;opacity:0.9;letter-spacing:0.4px;">Chemist &amp; Druggist</div>
+        <div id="setBanName" style="font-size:0.9rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Not Selected</div>
+        <div id="setBanWa" style="font-size:0.72rem;opacity:0.9;font-weight:600;">-</div>
+      </div>
+      <span style="background:rgba(255,255,255,0.2);padding:4px 9px;border-radius:20px;font-size:0.66rem;font-weight:800;flex-shrink:0;">Active</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="openProfileDetailModal()">
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <div class="elahi-set-ico" style="background:#FEF2F2;color:#D32F2F;">👤</div>
+        <div style="min-width:0;">
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">My Profile</div>
+          <div id="setRowProfileSub" style="font-size:0.71rem;color:#64748B;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">View, edit, switch or delete profile</div>
+        </div>
+      </div>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof openHistoryModal==='function')openHistoryModal();">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="elahi-set-ico" style="background:#EFF6FF;color:#1D4ED8;">📊</div>
+        <div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Reports &amp; Order History</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">View submitted orders &amp; status</div>
+        </div>
+      </div>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof window.eToggle==='function')window.eToggle('warn');">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="elahi-set-ico" style="background:#FEF3C7;color:#D97706;">🔔</div>
+        <div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Notifications &amp; Notices</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Offers, broadcasts &amp; announcements</div>
+        </div>
+      </div>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="if(typeof showToast==='function')showToast('🔐 Biometric & App Lock coming in next update!');else alert('🔐 Biometric & App Lock coming soon!');">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="elahi-set-ico" style="background:#F1F5F9;color:#475569;">🔐</div>
+        <div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Biometric &amp; Security</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Fingerprint / PIN app protection</div>
+        </div>
+      </div>
+      <span style="background:#E2E8F0;color:#475569;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">SOON</span>
+    </div>
+  </div>
+</div>
+
+<div id="profileDetailModal" class="elahi-set-backdrop" onclick="if(event.target===this)closeProfileDetailModal()">
+  <div class="elahi-set-card" style="padding:18px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <span style="width:36px;height:36px;border-radius:11px;background:#FEF2F2;color:#D32F2F;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+        </span>
+        <div>
+          <div style="font-size:0.96rem;font-weight:900;color:#0F172A;letter-spacing:0.3px;">PERSONAL INFORMATION</div>
+          <div id="profRoleBadge" style="font-size:0.68rem;font-weight:800;color:#00875A;">Chemist &amp; Druggist</div>
+        </div>
+      </div>
+      <button type="button" onclick="closeProfileDetailModal()" style="width:30px;height:30px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl" id="profLblName">Business / Name</span>
+        <input type="text" id="profInpName" class="elahi-fl-inp" placeholder="Name">
+      </div>
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl" id="profLblCode">Code / Designation</span>
+        <input type="text" id="profInpCode" class="elahi-fl-inp" placeholder="Code">
+      </div>
+    </div>
+
+    <div class="elahi-fl-wrap">
+      <span class="elahi-fl-lbl">Phone Number (WhatsApp)</span>
+      <input type="tel" id="profInpPhone" class="elahi-fl-inp" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX">
+    </div>
+
+    <div class="elahi-fl-wrap">
+      <span class="elahi-fl-lbl">Address / Company</span>
+      <input type="text" id="profInpAddr" class="elahi-fl-inp" placeholder="Address / Company">
+    </div>
+
+    <div class="elahi-fl-wrap">
+      <span class="elahi-fl-lbl">Email Address (Optional)</span>
+      <input type="email" id="profInpEmail" class="elahi-fl-inp" placeholder="example@gmail.com">
+    </div>
+
+    <div style="margin-bottom:13px;">
+      <div style="font-size:0.78rem;font-weight:900;color:#0F172A;margin-bottom:6px;">Gender</div>
+      <div style="display:flex;align-items:center;gap:14px;font-size:0.8rem;font-weight:700;color:#1E293B;">
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="profGender" value="Male" style="accent-color:#D32F2F;"> Male</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="profGender" value="Female" style="accent-color:#D32F2F;"> Female</label>
+        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="profGender" value="Other" style="accent-color:#D32F2F;"> Other</label>
+      </div>
+    </div>
+
+    <div class="elahi-fl-wrap" style="margin-bottom:14px;">
+      <span class="elahi-fl-lbl">Date of Birth (Optional)</span>
+      <input type="date" id="profInpDob" class="elahi-fl-inp">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+      <button type="button" onclick="closeProfileDetailModal();if(typeof window.openEditMyProfileModal==='function')window.openEditMyProfileModal();" style="background:#FFF3E0;color:#E65100;border:1.5px solid #FFCC80;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">✏️ Edit</button>
+      <button type="button" onclick="closeProfileDetailModal();if(typeof window.openFirstLaunchSetupModal==='function')window.openFirstLaunchSetupModal(true);" style="background:#EFF6FF;color:#1D4ED8;border:1.5px solid #BFDBFE;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">👤 Switch</button>
+      <button type="button" onclick="deleteMySavedProfile()" style="background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">🗑️ Delete</button>
+    </div>
+
+    <button type="button" onclick="saveProfileDetailModal()" style="width:100%;background:linear-gradient(135deg,#D32F2F,#B91C1C);color:white;border:none;border-radius:11px;padding:12px;font-size:0.88rem;font-weight:900;letter-spacing:0.4px;cursor:pointer;box-shadow:0 4px 14px rgba(211,47,47,0.3);">UPDATE PROFILE</button>
+  </div>
+</div>
+
+<script>
+(function() {
+    function getRoleDisplay(role) {
+        if (role === 'company_rep') return 'Company Representative';
+        if (role === 'consumer') return 'Consumer & FMCG';
+        return 'Chemist & Druggist';
+    }
+    window.openSettingsHubModal = function() {
+        var modal = document.getElementById('settingsHubModal');
+        if (!modal) return;
+        var saved = (typeof window.getSavedCustomerProfile === 'function') ? window.getSavedCustomerProfile() : null;
+        var wa = '';
+        try { wa = localStorage.getItem('user_whatsapp_number') || ''; } catch (e) {}
+        var bRole = document.getElementById('setBanRole');
+        var bName = document.getElementById('setBanName');
+        var bWa = document.getElementById('setBanWa');
+        var sub = document.getElementById('setRowProfileSub');
+        if (bRole) bRole.textContent = getRoleDisplay(saved && saved.role);
+        if (bName) bName.textContent = (saved && saved.name) ? saved.name : 'Setup Required';
+        if (bWa) bWa.textContent = wa ? ('WhatsApp: ' + wa) : 'No WhatsApp saved';
+        if (sub) sub.textContent = (saved && saved.name) ? (saved.name + (wa ? ' • ' + wa : '')) : 'Tap to view or setup profile';
+        modal.style.display = 'flex';
+    };
+    window.closeSettingsHubModal = function() {
+        var modal = document.getElementById('settingsHubModal');
+        if (modal) modal.style.display = 'none';
+    };
+    window.openProfileDetailModal = function() {
+        window.closeSettingsHubModal();
+        var modal = document.getElementById('profileDetailModal');
+        if (!modal) return;
+        var saved = (typeof window.getSavedCustomerProfile === 'function') ? window.getSavedCustomerProfile() : {};
+        saved = saved || {};
+        var wa = '';
+        var extra = {};
+        try {
+            wa = localStorage.getItem('user_whatsapp_number') || '';
+            extra = JSON.parse(localStorage.getItem('elahi_profile_extra') || '{}') || {};
+        } catch (e) {}
+        var roleEl = document.getElementById('profRoleBadge');
+        if (roleEl) roleEl.textContent = getRoleDisplay(saved.role);
+        var isRep = saved.role === 'company_rep';
+        var lblName = document.getElementById('profLblName');
+        var lblCode = document.getElementById('profLblCode');
+        if (lblName) lblName.textContent = isRep ? 'Rep Name' : 'Business / Name';
+        if (lblCode) lblCode.textContent = isRep ? 'Designation' : 'Customer Code';
+        document.getElementById('profInpName').value = saved.name || '';
+        document.getElementById('profInpCode').value = isRep ? (saved.designation || '') : (saved.code || '0');
+        document.getElementById('profInpPhone').value = wa;
+        document.getElementById('profInpAddr').value = isRep ? (saved.company || saved.address || '') : (saved.address || '');
+        document.getElementById('profInpEmail').value = extra.email || '';
+        document.getElementById('profInpDob').value = extra.dob || '';
+        var g = extra.gender || 'Male';
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="profGender"]'), function(r) {
+            r.checked = (r.value === g);
+        });
+        modal.style.display = 'flex';
+    };
+    window.closeProfileDetailModal = function() {
+        var modal = document.getElementById('profileDetailModal');
+        if (modal) modal.style.display = 'none';
+    };
+    window.saveProfileDetailModal = function() {
+        var name = (document.getElementById('profInpName').value || '').trim().toUpperCase();
+        var codeOrDesig = (document.getElementById('profInpCode').value || '').trim().toUpperCase();
+        var phone = (document.getElementById('profInpPhone').value || '').trim();
+        var addrOrComp = (document.getElementById('profInpAddr').value || '').trim().toUpperCase();
+        var email = (document.getElementById('profInpEmail').value || '').trim();
+        var dob = (document.getElementById('profInpDob').value || '').trim();
+        var gEl = document.querySelector('input[name="profGender"]:checked');
+        var gender = gEl ? gEl.value : 'Male';
+        if (!name) { alert('Please enter your Name / Business Name.'); return; }
+        if (!/^03\d{9}$/.test(phone)) { alert('Please enter valid 11-digit WhatsApp number (03XXXXXXXXX).'); return; }
+        var cur = (typeof window.getSavedCustomerProfile === 'function' ? window.getSavedCustomerProfile() : null) || {};
+        var isRep = cur.role === 'company_rep';
+        var updated = Object.assign({}, cur, {
+            name: name,
+            code: isRep ? 'REP' : (codeOrDesig || cur.code || '0'),
+            designation: isRep ? codeOrDesig : (cur.designation || ''),
+            company: isRep ? addrOrComp : (cur.company || ''),
+            address: isRep ? (codeOrDesig + ' \\ ' + addrOrComp) : addrOrComp
+        });
+        try {
+            localStorage.setItem('user_whatsapp_number', phone);
+            localStorage.setItem('elahi_profile_extra', JSON.stringify({ email: email, dob: dob, gender: gender }));
+        } catch (e) {}
+        if (typeof window.saveSelectedCustomerProfile === 'function') window.saveSelectedCustomerProfile(updated);
+        if (typeof window.applySavedCustomerToOrderForm === 'function') window.applySavedCustomerToOrderForm(true);
+        window.closeProfileDetailModal();
+        if (typeof showToast === 'function') showToast('✅ Profile Updated Successfully!');
+        else alert('✅ Profile Updated Successfully!');
+    };
+    window.deleteMySavedProfile = function() {
+        if (!confirm('Delete saved profile from this device? You can select or add a new profile anytime.')) return;
+        try {
+            localStorage.removeItem('user_whatsapp_number');
+            localStorage.removeItem('user_selected_customer');
+            localStorage.removeItem('selected_order_customer');
+            localStorage.removeItem('elahi_profile_extra');
+            if (window.indexedDB) indexedDB.deleteDatabase('ElahiProfileDB');
+        } catch (e) {}
+        if (typeof window.applySavedCustomerToOrderForm === 'function') window.applySavedCustomerToOrderForm(true);
+        window.closeProfileDetailModal();
+        if (typeof window.openFirstLaunchSetupModal === 'function') window.openFirstLaunchSetupModal(false);
+    };
 })();
 </script>
 </body>
