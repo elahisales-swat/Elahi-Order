@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elahi-order-cache-v38g';
+const CACHE_NAME = 'elahi-order-cache-v38h';
 const ASSETS = [
     './',
     './index.html',
@@ -62,18 +62,21 @@ self.addEventListener('fetch', event => {
             url.pathname.endsWith('/manifest.json')
         );
 
-    // Core app shell files (HTML, script.js, manifest.json): Network-First so app updates land immediately
+    // Core app shell files (HTML, script.js, manifest.json): Stale-While-Revalidate for instant web startup + background update
     if (isSameOriginAppShell || (event.request.headers.get('accept') && event.request.headers.get('accept').includes('text/html'))) {
         event.respondWith(
-            fetch(event.request, { cache: 'no-store' })
-                .then(response => {
-                    if (response && response.status === 200) {
-                        const copy = response.clone();
-                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-                    }
-                    return response;
-                })
-                .catch(() => caches.match(event.request).then(res => res || caches.match('./index.html')))
+            caches.match(event.request).then(cached => {
+                const networkFetch = fetch(event.request, { cache: 'no-store' })
+                    .then(response => {
+                        if (response && response.status === 200) {
+                            const copy = response.clone();
+                            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+                        }
+                        return response;
+                    })
+                    .catch(() => cached || caches.match('./index.html'));
+                return cached || networkFetch;
+            })
         );
         return;
     }
