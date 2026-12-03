@@ -593,7 +593,9 @@ try {
   #sabRow > * br {
     display: none !important;
   }
-  #sabRow > *:nth-child(2):nth-last-child(2) {
+  #sabRow > *:nth-child(2):nth-last-child(2),
+  #sabRow > #btnOpenSettingsDrawer ~ *:nth-child(3):nth-last-child(2),
+  #sabRow > [data-is-sab-mid="1"] {
     display: none !important;
   }
   .mini-cart-bar {
@@ -4710,6 +4712,7 @@ window.doRefresh = function() {
             "PATTAN","PIR BABA","PIR KHEL","PURAN","REGGA","SAIDU SHARIF","SALARZAI","SAWARAI","SELAI PATTY",
             "SEO","SHAHPUR","SHATIAL","SHAWARN","SHITIOL","SKHAKOT","THANA","TOTAKAN","TOTALAI","UTROR","WARI","ZULM KOT"
         ];
+        window.ELAHI_SELF_REG_CITIES = SELF_REG_CITIES;
 
         function populateSelfRegCities() {
             var sel = document.getElementById('selfRegCity');
@@ -7780,13 +7783,16 @@ window.startEditingOrder = function(idx) {
                 };
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
-            Array.prototype.forEach.call(sabRow.children, function(ch, idx) {
+            Array.prototype.forEach.call(sabRow.children, function(ch) {
                 if (ch.id === 'btnOpenSettingsDrawer') return;
-                // Keep hidden middle sabMidBtn hidden; size the two visible action buttons cleanly
-                if (window.getComputedStyle(ch).display !== 'none' && !ch.classList.contains('sab-mid')) {
-                    ch.style.flex = '1 1 0';
-                    ch.style.minWidth = '0';
+                var txt = (ch.textContent || '').toUpperCase();
+                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1 || ch.dataset.isSabMid === '1') {
+                    ch.dataset.isSabMid = '1';
+                    ch.style.setProperty('display', 'none', 'important');
+                    return;
                 }
+                ch.style.flex = '1 1 0';
+                ch.style.minWidth = '0';
             });
         }
         var cf = document.getElementById('companyFilter');
@@ -7795,7 +7801,7 @@ window.startEditingOrder = function(idx) {
         if (cf) cf.classList.remove('ticker-paused');
 
         // Trigger script.js's real ALL COMPANIES reset button inside #sabRow (do NOT overwrite selectedCompany with wrong string!)
-        var sabMidBtn = document.querySelector('#sabRow > *:nth-child(2):nth-last-child(2)');
+        var sabMidBtn = document.querySelector('#sabRow > [data-is-sab-mid="1"]') || document.querySelector('#sabRow > #btnOpenSettingsDrawer ~ *:nth-child(3):nth-last-child(2)') || document.querySelector('#sabRow > *:nth-child(2):nth-last-child(2)');
         if (sabMidBtn) {
             sabMidBtn.click();
         } else if (cf) {
@@ -7827,13 +7833,16 @@ window.startEditingOrder = function(idx) {
                 };
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
-            Array.prototype.forEach.call(sabRow.children, function(ch, idx) {
+            Array.prototype.forEach.call(sabRow.children, function(ch) {
                 if (ch.id === 'btnOpenSettingsDrawer') return;
-                // Keep hidden middle sabMidBtn hidden; size the two visible action buttons cleanly
-                if (window.getComputedStyle(ch).display !== 'none' && !ch.classList.contains('sab-mid')) {
-                    ch.style.flex = '1 1 0';
-                    ch.style.minWidth = '0';
+                var txt = (ch.textContent || '').toUpperCase();
+                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1 || ch.dataset.isSabMid === '1') {
+                    ch.dataset.isSabMid = '1';
+                    ch.style.setProperty('display', 'none', 'important');
+                    return;
                 }
+                ch.style.flex = '1 1 0';
+                ch.style.minWidth = '0';
             });
         }
         var cf = document.getElementById('companyFilter');
@@ -8006,13 +8015,16 @@ window.startEditingOrder = function(idx) {
                 };
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
-            Array.prototype.forEach.call(sabRow.children, function(ch, idx) {
+            Array.prototype.forEach.call(sabRow.children, function(ch) {
                 if (ch.id === 'btnOpenSettingsDrawer') return;
-                // Keep hidden middle sabMidBtn hidden; size the two visible action buttons cleanly
-                if (window.getComputedStyle(ch).display !== 'none' && !ch.classList.contains('sab-mid')) {
-                    ch.style.flex = '1 1 0';
-                    ch.style.minWidth = '0';
+                var txt = (ch.textContent || '').toUpperCase();
+                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1 || ch.dataset.isSabMid === '1') {
+                    ch.dataset.isSabMid = '1';
+                    ch.style.setProperty('display', 'none', 'important');
+                    return;
                 }
+                ch.style.flex = '1 1 0';
+                ch.style.minWidth = '0';
             });
         }
         var cf = document.getElementById('companyFilter');
@@ -8188,8 +8200,23 @@ window.startEditingOrder = function(idx) {
         <input type="text" id="profInpAddr" class="elahi-fl-inp" placeholder="Shop / Home Address">
       </div>
       <div class="elahi-fl-wrap">
-        <span class="elahi-fl-lbl">City / Area</span>
-        <input type="text" id="profInpCity" class="elahi-fl-inp" placeholder="MINGORA">
+        <span class="elahi-fl-lbl">City / Area *</span>
+        <select id="profInpCity" class="elahi-fl-inp" style="padding:10px 10px;"></select>
+      </div>
+      <div id="profChemistLicWrap" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px;margin-bottom:12px;">
+        <div style="font-size:0.7rem;font-weight:900;color:#0F172A;margin-bottom:7px;">Drug License Details (Chemist &amp; Druggist)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <input type="text" id="profLic9" class="elahi-fl-inp" placeholder="Form 9 Lic #" style="padding:7px 9px;font-size:0.78rem;">
+          <input type="text" id="profLic9Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+          <input type="text" id="profLic10" class="elahi-fl-inp" placeholder="Form 10 Lic #" style="padding:7px 9px;font-size:0.78rem;">
+          <input type="text" id="profLic10Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <input type="text" id="profLic11" class="elahi-fl-inp" placeholder="Form 11 Lic #" style="padding:7px 9px;font-size:0.78rem;">
+          <input type="text" id="profLic11Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+        </div>
       </div>
     </div>
 
@@ -8209,8 +8236,8 @@ window.startEditingOrder = function(idx) {
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
-      <button type="button" id="btnSaveProfileDetailModal" onclick="saveProfileDetailModal()" style="background:linear-gradient(135deg,#00875A,#006644);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(0,135,90,0.28);">UPDATE PROFILE</button>
       <button type="button" onclick="deleteMySavedProfile()" style="background:linear-gradient(135deg,#EF4444,#DC2626);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,0.25);">DELETE PROFILE</button>
+      <button type="button" id="btnSaveProfileDetailModal" onclick="saveProfileDetailModal()" style="background:linear-gradient(135deg,#00875A,#006644);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(0,135,90,0.28);">UPDATE PROFILE</button>
     </div>
   </div>
 </div>
@@ -8223,11 +8250,27 @@ window.startEditingOrder = function(idx) {
         if (role === 'consumer') return 'Consumer & FMCG';
         return 'Chemist & Druggist';
     }
+    function populateProfileCities(selectedCity) {
+        var sel = document.getElementById('profInpCity');
+        if (!sel) return;
+        var list = Array.isArray(window.ELAHI_SELF_REG_CITIES) ? window.ELAHI_SELF_REG_CITIES.slice() : ['MINGORA'];
+        var target = (selectedCity || 'MINGORA').trim().toUpperCase();
+        if (target && list.indexOf(target) === -1) list.unshift(target);
+        sel.innerHTML = '';
+        list.forEach(function(c) {
+            var opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = c;
+            if (c === target) opt.selected = true;
+            sel.appendChild(opt);
+        });
+    }
     function applyProfileCategoryFields(role) {
         var r = role || 'chemist';
         var ccWrap = document.getElementById('profFieldsChemistCons');
         var repWrap = document.getElementById('profFieldsRep');
         var codeWrap = document.getElementById('profCodeWrap');
+        var licWrap = document.getElementById('profChemistLicWrap');
         var lblName = document.getElementById('profLblName');
         var roleEl = document.getElementById('profRoleBadge');
         if (roleEl) roleEl.textContent = getRoleDisplay(r);
@@ -8239,6 +8282,7 @@ window.startEditingOrder = function(idx) {
             if (repWrap) repWrap.style.display = 'none';
             if (lblName) lblName.textContent = (r === 'consumer') ? 'Consumer / Business Name *' : 'Shop / Chemist Name *';
             if (codeWrap) codeWrap.style.display = (r === 'consumer') ? 'none' : 'block';
+            if (licWrap) licWrap.style.display = (r === 'chemist') ? 'block' : 'none';
         }
     }
     window.onProfileCategorySwitch = function(newRole) {
@@ -8283,13 +8327,21 @@ window.startEditingOrder = function(idx) {
             document.getElementById('profInpRepName').value = saved.name || '';
             document.getElementById('profInpRepDesig').value = saved.designation || '';
             document.getElementById('profInpRepComp').value = saved.company || '';
+            populateProfileCities('MINGORA');
         } else {
             document.getElementById('profInpName').value = saved.name || '';
             document.getElementById('profInpCode').value = saved.code || '0';
             var rawAddr = saved.address || '';
             var cityMatch = rawAddr.match(/\(([^()]+)\)\s*$/);
             document.getElementById('profInpAddr').value = cityMatch ? rawAddr.replace(/\(([^()]+)\)\s*$/, '').trim() : rawAddr;
-            document.getElementById('profInpCity').value = cityMatch ? cityMatch[1].trim() : 'MINGORA';
+            populateProfileCities(saved.cityName || saved.city || (cityMatch ? cityMatch[1].trim() : 'MINGORA'));
+            var custRec = (window.customers || []).find(function(x) { return x && saved.code && String(x.code) === String(saved.code); }) || saved;
+            document.getElementById('profLic9').value = custRec.lic9 || custRec.form9_number || '';
+            document.getElementById('profLic9Exp').value = custRec.lic9_exp || custRec.form9_exp || '';
+            document.getElementById('profLic10').value = custRec.lic10 || custRec.form10_number || '';
+            document.getElementById('profLic10Exp').value = custRec.lic10_exp || custRec.form10_exp || '';
+            document.getElementById('profLic11').value = custRec.lic11 || custRec.form11_number || '';
+            document.getElementById('profLic11Exp').value = custRec.lic11_exp || custRec.form11_exp || '';
         }
         modal.style.display = 'flex';
     };
@@ -8320,11 +8372,20 @@ window.startEditingOrder = function(idx) {
             var bCity = (document.getElementById('profInpCity').value || 'MINGORA').trim().toUpperCase() || 'MINGORA';
             if (!bName || !bAddr) { alert('Please fill Name and Address.'); return; }
             var fullAddr = bAddr.indexOf('(' + bCity + ')') !== -1 ? bAddr : (bAddr + ' (' + bCity + ')');
+            var l9 = (document.getElementById('profLic9') ? document.getElementById('profLic9').value : '').trim().toUpperCase();
+            var l9e = (document.getElementById('profLic9Exp') ? document.getElementById('profLic9Exp').value : '').trim().toUpperCase();
+            var l10 = (document.getElementById('profLic10') ? document.getElementById('profLic10').value : '').trim().toUpperCase();
+            var l10e = (document.getElementById('profLic10Exp') ? document.getElementById('profLic10Exp').value : '').trim().toUpperCase();
+            var l11 = (document.getElementById('profLic11') ? document.getElementById('profLic11').value : '').trim().toUpperCase();
+            var l11e = (document.getElementById('profLic11Exp') ? document.getElementById('profLic11Exp').value : '').trim().toUpperCase();
             updated = {
                 code: (role === 'consumer') ? (orig.code || '0') : bCode,
                 name: bName, businessName: bName, shop_name: bName,
                 address: fullAddr, cityName: bCity, city_name: bCity, city: bCity,
                 phone: phone, whatsapp: phone, role: role,
+                lic9: l9, lic9_exp: l9e, form9_number: l9, form9_exp: l9e,
+                lic10: l10, lic10_exp: l10e, form10_number: l10, form10_exp: l10e,
+                lic11: l11, lic11_exp: l11e, form11_number: l11, form11_exp: l11e,
                 updated_by: 'Profile Edit | WA: ' + phone, updatedBy: 'Profile Edit | WA: ' + phone
             };
         }
