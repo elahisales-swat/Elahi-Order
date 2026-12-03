@@ -2536,7 +2536,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.7</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.8</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2996,8 +2996,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 28;
-window.ELAHI_APP_VERSION_NAME = "3.7";
+window.ELAHI_APP_VERSION_CODE = 29;
+window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -5849,7 +5849,10 @@ window.startEditingOrder = function(idx) {
         var heightDrop = baselineHeight - vHeight;
         var kbOpen = focused && heightDrop > 110;
         var kbCompact = kbOpen && vHeight < 440;
-        var searchFocused = !!(activeEl && activeEl.id === 'searchInput');
+        var inProductList = !!(activeEl && activeEl.closest && activeEl.closest('#productList'));
+        var touchLockedInList = !!(window._elahiSearchTouchLockUntil && Date.now() < window._elahiSearchTouchLockUntil);
+        var wasSearchMode = !!(document.body && document.body.classList.contains('search-focus-mode'));
+        var searchFocused = !!(activeEl && activeEl.id === 'searchInput') || (wasSearchMode && (inProductList || touchLockedInList));
 
         var rootStyle = document.documentElement.style;
         rootStyle.setProperty('--vv-top', vTop + 'px');
@@ -5913,6 +5916,28 @@ window.startEditingOrder = function(idx) {
             window.scrollTo(0, 0);
         }
     }, { passive: true });
+
+    // Prevent search keyboard from closing & list from jumping when tapping +/- buttons inside #productList
+    (function wireSearchProductListStability() {
+        function getProdList(el) {
+            return el && el.closest ? el.closest('#productList') : null;
+        }
+        document.addEventListener('mousedown', function(e) {
+            if (!document.body || !document.body.classList.contains('search-focus-mode')) return;
+            if (!getProdList(e.target)) return;
+            window._elahiSearchTouchLockUntil = Date.now() + 600;
+            // Keep #searchInput focused when tapping + / - buttons so keyboard doesn't collapse before click
+            if (e.target.closest && e.target.closest('button, .qty-btn, .plus-btn, .minus-btn') && !e.target.closest('input, textarea, select')) {
+                e.preventDefault();
+            }
+        }, true);
+        document.addEventListener('touchstart', function(e) {
+            if (!document.body || !document.body.classList.contains('search-focus-mode')) return;
+            if (getProdList(e.target)) {
+                window._elahiSearchTouchLockUntil = Date.now() + 600;
+            }
+        }, { capture: true, passive: true });
+    })();
 
     document.addEventListener('focusin', function(e) {
         var target = e.target;
@@ -7539,6 +7564,52 @@ window.startEditingOrder = function(idx) {
         .catch(function() {});
     };
 
+    // Collect live cart items (any item with qty != 0, both > 0 and < 0) from in-memory cart, localStorage ee_cart, and DOM #productList
+    window.collectLiveCartObject = function() {
+        var merged = {};
+        try {
+            var stored = JSON.parse(localStorage.getItem('ee_cart') || '{}');
+            if (stored && typeof stored === 'object') {
+                Object.keys(stored).forEach(function(k) {
+                    var q = parseInt(stored[k], 10);
+                    if (!isNaN(q) && q !== 0) merged[String(k)] = q;
+                });
+            }
+        } catch (e) {}
+        try {
+            if (typeof cart === 'object' && cart !== null) {
+                Object.keys(cart).forEach(function(k) {
+                    var q = parseInt(cart[k], 10);
+                    if (!isNaN(q) && q !== 0) merged[String(k)] = q;
+                    else if (q === 0) delete merged[String(k)];
+                });
+            }
+        } catch (e) {}
+        try {
+            var pl = document.getElementById('productList');
+            if (pl) {
+                var inputs = pl.querySelectorAll('input[type="number"], input.qty-input, input[data-code]');
+                Array.prototype.forEach.call(inputs, function(inp) {
+                    var code = inp.getAttribute('data-code') || '';
+                    if (!code) {
+                        var card = inp.closest('[data-code], .product-card, .p-card, .prod-row');
+                        if (card) {
+                            code = card.getAttribute('data-code') || '';
+                            if (!code) {
+                                var cEl = card.querySelector('.p-code, .prod-code, .code');
+                                if (cEl) code = (cEl.textContent || '').trim();
+                            }
+                        }
+                    }
+                    if (!code) return;
+                    var q = parseInt(inp.value, 10);
+                    if (!isNaN(q) && q !== 0) merged[String(code)] = q;
+                });
+            }
+        } catch (e) {}
+        return merged;
+    };
+
     // ---- Bottom Live Cart Summary Bar (above REFRESH DATA | NOTICE | INSTALLED) ----
     window.syncBottomMiniCartBar = function() {
         try {
@@ -7551,35 +7622,14 @@ window.startEditingOrder = function(idx) {
                 document.body.classList.remove('has-cart-items');
                 return;
             }
-            var badgeEl = document.getElementById('cartBadge');
-            var badgeCount = badgeEl ? parseInt((badgeEl.textContent || '0').trim(), 10) : NaN;
-            var cObj = (typeof cart === 'object' && cart !== null) ? cart : null;
-            if (!isNaN(badgeCount) && badgeCount === 0 && !cObj) {
-                cObj = {};
-                try {
-                    if (localStorage.getItem('ee_cart') && localStorage.getItem('ee_cart') !== '{}') {
-                        localStorage.setItem('ee_cart', '{}');
-                    }
-                } catch (e) {}
-            }
-            if (!cObj) {
-                try { cObj = JSON.parse(localStorage.getItem('ee_cart') || '{}'); } catch (e) { cObj = {}; }
-            }
-            // Keep ee_cart synced with live in-memory cart so stale ghost items never appear
-            if (typeof cart === 'object' && cart !== null && Object.keys(cart).length === 0) {
-                try {
-                    if (localStorage.getItem('ee_cart') && localStorage.getItem('ee_cart') !== '{}') {
-                        localStorage.setItem('ee_cart', '{}');
-                    }
-                } catch (e) {}
-            }
+            var cObj = window.collectLiveCartObject();
             var prods = window.products || (window.DATA && window.DATA.products) || [];
             var itemCount = 0;
             var totalQty = 0;
             var totalAmt = 0;
             Object.keys(cObj || {}).forEach(function(code) {
                 var q = parseInt(cObj[code], 10) || 0;
-                if (q > 0) {
+                if (q !== 0) {
                     itemCount++;
                     totalQty += q;
                     var p = prods.find(function(x) { return x && String(x.code) === String(code); });
@@ -7587,6 +7637,8 @@ window.startEditingOrder = function(idx) {
                     totalAmt += q * net;
                 }
             });
+            var badgeEl = document.getElementById('cartBadge');
+            if (badgeEl) badgeEl.textContent = String(itemCount);
             var txtEl = document.getElementById('miniCartText');
             var amtEl = document.querySelector('#miniCartTotal .mcb-amt');
             if (itemCount > 0) {
@@ -7775,6 +7827,65 @@ window.startEditingOrder = function(idx) {
 
     document.addEventListener('DOMContentLoaded', function() {
         // Wrap renderCompanies & onSearchInput to enforce LiveLinker active filter, fixed ALL, & A-Z prefix index
+        if (typeof window.openCart === 'function') {
+            var origOC = window.openCart;
+            window.openCart = function() {
+                var res = origOC.apply(this, arguments);
+                try {
+                    var liveCart = window.collectLiveCartObject();
+                    var keys = Object.keys(liveCart);
+                    var cb = document.getElementById('cartBody');
+                    var existingRows = cb ? cb.querySelectorAll('.cart-item').length : 0;
+                    if (cb && keys.length > 0 && existingRows < keys.length) {
+                        var prods = window.products || (window.DATA && window.DATA.products) || [];
+                        var html = '';
+                        var sum = 0;
+                        keys.forEach(function(code) {
+                            var q = parseInt(liveCart[code], 10) || 0;
+                            if (q === 0) return;
+                            var p = prods.find(function(x) { return x && String(x.code) === String(code); });
+                            var name = p ? (p.name || code) : code;
+                            var net = p ? (parseFloat(p.net || p.price || 0) || 0) : 0;
+                            var line = q * net;
+                            sum += line;
+                            html += '<div class="cart-item" data-code="' + code + '">' +
+                                '<div class="ci-info"><span class="ci-code">' + code + '</span><span class="ci-name">' + name + '</span>' +
+                                '<span class="ci-line">Rs.' + net.toFixed(2) + ' × ' + q + ' = <strong>Rs.' + line.toFixed(2) + '</strong></span></div>' +
+                                '<div class="ci-ctrl">' +
+                                '<button type="button" class="ci-btn" onclick="window._elahiCartAdj(\'' + code + '\',-1)">−</button>' +
+                                '<span class="ci-qty-num">' + q + '</span>' +
+                                '<button type="button" class="ci-btn" onclick="window._elahiCartAdj(\'' + code + '\',1)">+</button>' +
+                                '<button type="button" class="ci-del" onclick="window._elahiCartAdj(\'' + code + '\',0)">🗑️</button>' +
+                                '</div></div>';
+                        });
+                        if (html) {
+                            cb.innerHTML = html;
+                            var totEl = document.getElementById('cartTotal') || document.querySelector('#cartPanel .cart-total-val');
+                            if (totEl) totEl.textContent = 'Rs. ' + sum.toFixed(2);
+                            var orderSec = document.getElementById('orderFormSection');
+                            if (orderSec) orderSec.style.display = 'block';
+                        }
+                    }
+                } catch (e) {}
+                return res;
+            };
+        }
+        window._elahiCartAdj = function(code, delta) {
+            try {
+                var c = window.collectLiveCartObject();
+                var cur = parseInt(c[code] || 0, 10) || 0;
+                var nxt = (delta === 0) ? 0 : (cur + delta);
+                if (nxt === 0) delete c[code];
+                else c[code] = nxt;
+                localStorage.setItem('ee_cart', JSON.stringify(c));
+                if (typeof cart === 'object' && cart !== null) {
+                    if (nxt === 0) delete cart[code];
+                    else cart[code] = nxt;
+                }
+                if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+                if (typeof window.openCart === 'function') window.openCart();
+            } catch (e) {}
+        };
         if (typeof window.renderCompanies === 'function') {
             var origRC = window.renderCompanies;
             window.renderCompanies = function() {
