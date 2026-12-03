@@ -4320,6 +4320,24 @@ window.doRefresh = function() {
             renderOnboardingCustomers();
         };
 
+        (function wireFirstLaunchRoleTabsInstantTap() {
+            var map = {
+                btnRoleChemist: 'chemist',
+                btnRoleConsumer: 'consumer',
+                btnRoleCompanyRep: 'company_rep'
+            };
+            Object.keys(map).forEach(function(id) {
+                var btn = document.getElementById(id);
+                if (!btn || btn._instantWired) return;
+                btn._instantWired = true;
+                btn.addEventListener('pointerdown', function(e) {
+                    e.preventDefault();
+                    window.setFirstLaunchRole(map[id]);
+                    if (waInput && document.activeElement === waInput) waInput.blur();
+                });
+            });
+        })();
+
         window.handleFirstLaunchAddNew = function() {
             var ft = document.querySelector('#firstLaunchWaModal .first-launch-footer');
             if (currentOnboardingRole === 'company_rep') {
