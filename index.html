@@ -4290,6 +4290,8 @@ window.doRefresh = function() {
             if (consSec) consSec.style.display = 'none';
             if (chemistSec) chemistSec.style.display = 'flex';
             if (btnSaveWa) btnSaveWa.style.display = 'block';
+            var ft = document.querySelector('#firstLaunchWaModal .first-launch-footer');
+            if (ft) ft.style.display = 'grid';
 
             if (currentOnboardingRole === 'company_rep') {
                 if (lblListTitle) lblListTitle.textContent = '3. Select Your Company Rep Profile:';
@@ -4319,11 +4321,13 @@ window.doRefresh = function() {
         };
 
         window.handleFirstLaunchAddNew = function() {
+            var ft = document.querySelector('#firstLaunchWaModal .first-launch-footer');
             if (currentOnboardingRole === 'company_rep') {
                 if (chemistSec) chemistSec.style.display = 'none';
                 if (consSec) consSec.style.display = 'none';
                 if (repSec) repSec.style.display = 'flex';
                 if (btnSaveWa) btnSaveWa.style.display = 'none';
+                if (ft) ft.style.display = 'none';
                 if (repNameEl && custSearchInput && custSearchInput.value.trim() && !repNameEl.value) {
                     repNameEl.value = custSearchInput.value.trim().toUpperCase();
                     window.updateRepPreview();
@@ -4333,6 +4337,7 @@ window.doRefresh = function() {
                 if (repSec) repSec.style.display = 'none';
                 if (consSec) consSec.style.display = 'flex';
                 if (btnSaveWa) btnSaveWa.style.display = 'none';
+                if (ft) ft.style.display = 'none';
                 if (consNameEl && custSearchInput && custSearchInput.value.trim() && !consNameEl.value) {
                     consNameEl.value = custSearchInput.value.trim().toUpperCase();
                 }
@@ -8259,11 +8264,12 @@ window.startEditingOrder = function(idx) {
   <div class="elahi-set-card" style="padding:18px 16px;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:9px;">
-        <span style="width:36px;height:36px;border-radius:11px;background:#FEF2F2;color:#D32F2F;display:inline-flex;align-items:center;justify-content:center;">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
+        <button type="button" onclick="closeProfileDetailModal();openSettingsHubModal();" title="Back to Menu" style="width:32px;height:32px;border-radius:10px;border:none;background:#F1F5F9;color:#0F172A;font-size:1rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">←</button>
+        <span style="width:34px;height:34px;border-radius:10px;background:#FEF2F2;color:#D32F2F;display:inline-flex;align-items:center;justify-content:center;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
         </span>
         <div>
-          <div style="font-size:0.96rem;font-weight:900;color:#0F172A;letter-spacing:0.3px;">MY PROFILE DETAILS</div>
+          <div style="font-size:0.94rem;font-weight:900;color:#0F172A;letter-spacing:0.3px;">MY PROFILE DETAILS</div>
           <div id="profRoleBadge" style="font-size:0.68rem;font-weight:800;color:#00875A;">Chemist &amp; Druggist</div>
         </div>
       </div>
