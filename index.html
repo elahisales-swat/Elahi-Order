@@ -1162,37 +1162,43 @@ try {
     font-family: inherit;
     white-space: nowrap;
   }
+  @keyframes elahiTabDotFlash {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(255,255,255,0.45), 0 0 8px rgba(255,255,255,0.85); transform: scale(1); opacity: 1; }
+    50% { box-shadow: 0 0 0 4px rgba(255,255,255,0.18), 0 0 14px rgba(255,255,255,1); transform: scale(1.18); opacity: 0.85; }
+  }
   .app-mode-tab::before {
     content: '';
-    width: 7px;
-    height: 7px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.35);
     flex-shrink: 0;
   }
   .app-mode-tab.active-order {
     background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
     color: #FFFFFF;
-    border: 2px solid #1E40AF;
+    border: 2px solid #60A5FA;
     border-bottom: none;
     box-shadow: 0 -2px 12px rgba(30,58,138,0.42);
     transform: translateY(1px);
   }
   .app-mode-tab.active-order::before {
-    background: #60A5FA;
-    box-shadow: 0 0 0 2px rgba(96,165,250,0.38);
+    background: #FFFFFF;
+    border: 1.5px solid #93C5FD;
+    animation: elahiTabDotFlash 1.2s ease-in-out infinite;
   }
   .app-mode-tab.active-intimation {
     background: linear-gradient(135deg, #B91C1C, #DC2626);
     color: #FFFFFF;
-    border: 2px solid #991B1B;
+    border: 2px solid #FCA5A5;
     border-bottom: none;
     box-shadow: 0 -2px 12px rgba(185,28,28,0.42);
     transform: translateY(1px);
   }
   .app-mode-tab.active-intimation::before {
-    background: #FCA5A5;
-    box-shadow: 0 0 0 2px rgba(252,165,165,0.38);
+    background: #FFFFFF;
+    border: 1.5px solid #FCA5A5;
+    animation: elahiTabDotFlash 1.2s ease-in-out infinite;
   }
   .intim-tab-badge {
     background: #111827;
@@ -7723,7 +7729,9 @@ window.startEditingOrder = function(idx) {
                     }
                     if (!code) return;
                     var q = parseInt(inp.value, 10);
-                    if (!isNaN(q) && q !== 0) merged[String(code)] = q;
+                    if (!isNaN(q) && q !== 0 && !Object.prototype.hasOwnProperty.call(merged, String(code))) {
+                        merged[String(code)] = q;
+                    }
                 });
             }
         } catch (e) {}
@@ -7919,7 +7927,7 @@ window.startEditingOrder = function(idx) {
                 if (prodCnt.parentElement !== sabRow) {
                     sabRow.appendChild(prodCnt);
                 }
-                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
+                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;width:auto !important;flex:1 1 0%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
                 // Hide trailing "900 PRODUCTS" count element/text
                 Array.prototype.forEach.call(prodCnt.children, function(c) {
                     if (/\bPRODUCTS?\b/i.test(c.textContent || '')) {
@@ -7932,12 +7940,13 @@ window.startEditingOrder = function(idx) {
                     }
                 });
             }
-            if (!document.getElementById('btnQuickRefreshHeader')) {
-                var refBtn = document.createElement('button');
+            var refBtn = document.getElementById('btnQuickRefreshHeader');
+            if (!refBtn) {
+                refBtn = document.createElement('button');
                 refBtn.id = 'btnQuickRefreshHeader';
                 refBtn.type = 'button';
                 refBtn.title = 'Refresh & Sync Data';
-                refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#006644);color:#FFFFFF;border:none;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(0,135,90,0.28);white-space:nowrap;';
+                refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#047857);color:#FFFFFF;border:1.5px solid #34D399;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(0,135,90,0.32);white-space:nowrap;';
                 refBtn.innerHTML = '🔄 Refresh Data';
                 refBtn.onclick = function(e) {
                     if (e) e.stopPropagation();
@@ -7946,6 +7955,8 @@ window.startEditingOrder = function(idx) {
                         if (typeof window.eToggle === 'function') window.eToggle('refresh');
                     }, 25);
                 };
+            }
+            if (refBtn.parentElement !== sabRow || sabRow.lastElementChild !== refBtn) {
                 sabRow.appendChild(refBtn);
             }
         }
@@ -8006,7 +8017,7 @@ window.startEditingOrder = function(idx) {
                 if (prodCnt.parentElement !== sabRow) {
                     sabRow.appendChild(prodCnt);
                 }
-                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
+                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;width:auto !important;flex:1 1 0%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
                 // Hide trailing "900 PRODUCTS" count element/text
                 Array.prototype.forEach.call(prodCnt.children, function(c) {
                     if (/\bPRODUCTS?\b/i.test(c.textContent || '')) {
@@ -8019,12 +8030,13 @@ window.startEditingOrder = function(idx) {
                     }
                 });
             }
-            if (!document.getElementById('btnQuickRefreshHeader')) {
-                var refBtn = document.createElement('button');
+            var refBtn = document.getElementById('btnQuickRefreshHeader');
+            if (!refBtn) {
+                refBtn = document.createElement('button');
                 refBtn.id = 'btnQuickRefreshHeader';
                 refBtn.type = 'button';
                 refBtn.title = 'Refresh & Sync Data';
-                refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#006644);color:#FFFFFF;border:none;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(0,135,90,0.28);white-space:nowrap;';
+                refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#047857);color:#FFFFFF;border:1.5px solid #34D399;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(0,135,90,0.32);white-space:nowrap;';
                 refBtn.innerHTML = '🔄 Refresh Data';
                 refBtn.onclick = function(e) {
                     if (e) e.stopPropagation();
@@ -8033,6 +8045,8 @@ window.startEditingOrder = function(idx) {
                         if (typeof window.eToggle === 'function') window.eToggle('refresh');
                     }, 25);
                 };
+            }
+            if (refBtn.parentElement !== sabRow || sabRow.lastElementChild !== refBtn) {
                 sabRow.appendChild(refBtn);
             }
         }
@@ -8111,7 +8125,7 @@ window.startEditingOrder = function(idx) {
                                 '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
                                   '<div style="display:inline-flex;align-items:center;border:1.5px solid #00875A;border-radius:8px;overflow:hidden;height:32px;background:#FFFFFF;">' +
                                     '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',-1)" style="width:30px;height:32px;border:none;background:#9CA3AF;color:#FFFFFF;font-size:1.05rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">−</button>' +
-                                    '<input type="number" class="ci-qty-num" value="' + q + '" onchange="window._elahiCartSet(\'' + code + '\',this.value)" style="width:40px;height:32px;text-align:center;border:none;font-size:0.86rem;font-weight:900;color:#0F172A;outline:none;padding:0;background:#FFFFFF;">' +
+                                    '<input type="number" class="ci-qty-num" value="' + q + '" onchange="window._elahiCartSet(\'' + code + '\',this.value)" style="width:40px;height:32px;line-height:32px;text-align:center;border:none;font-size:0.86rem;font-weight:900;color:#0F172A;outline:none;padding:0;margin:0;background:#FFFFFF;-moz-appearance:textfield;">' +
                                     '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',1)" style="width:30px;height:32px;border:none;background:#FFFFFF;color:#D32F2F;font-size:1.05rem;font-weight:900;cursor:pointer;border-left:1px solid #E2E8F0;display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;">+</button>' +
                                   '</div>' +
                                   '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',0)" title="Remove" style="width:32px;height:32px;border:none;border-radius:8px;background:#D32F2F;color:#FFFFFF;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">' +
@@ -8135,17 +8149,46 @@ window.startEditingOrder = function(idx) {
                 return res;
             };
         }
+        function syncProductGridDomQty(code, nxt) {
+            try {
+                var pl = document.getElementById('productsGrid') || document.getElementById('productList');
+                if (!pl) return;
+                var cards = pl.querySelectorAll('[data-code="' + code + '"]');
+                if (!cards.length) {
+                    var allInps = pl.querySelectorAll('input[type="number"], input.qty-input');
+                    Array.prototype.forEach.call(allInps, function(inp) {
+                        var card = inp.closest('.product-card, .p-card, .prod-row, div');
+                        var cEl = card ? card.querySelector('.p-code, .prod-code, .code') : null;
+                        if (cEl && cEl.textContent.trim() === String(code)) {
+                            inp.value = nxt;
+                            inp.dispatchEvent(new Event('input', { bubbles: true }));
+                            inp.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    });
+                } else {
+                    Array.prototype.forEach.call(cards, function(card) {
+                        var inp = card.querySelector('input[type="number"], input.qty-input');
+                        if (inp) {
+                            inp.value = nxt;
+                            inp.dispatchEvent(new Event('input', { bubbles: true }));
+                            inp.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
         window._elahiCartSet = function(code, val) {
             try {
                 var c = window.collectLiveCartObject();
                 var nxt = parseInt(val, 10);
-                if (isNaN(nxt) || nxt === 0) delete c[code];
+                if (isNaN(nxt) || nxt === 0) { delete c[code]; nxt = 0; }
                 else c[code] = nxt;
                 localStorage.setItem('ee_cart', JSON.stringify(c));
                 if (typeof cart === 'object' && cart !== null) {
-                    if (isNaN(nxt) || nxt === 0) delete cart[code];
+                    if (nxt === 0) delete cart[code];
                     else cart[code] = nxt;
                 }
+                syncProductGridDomQty(code, nxt);
                 if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
                 if (typeof window.openCart === 'function') window.openCart();
             } catch (e) {}
@@ -8162,6 +8205,7 @@ window.startEditingOrder = function(idx) {
                     if (nxt === 0) delete cart[code];
                     else cart[code] = nxt;
                 }
+                syncProductGridDomQty(code, nxt);
                 if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
                 if (typeof window.openCart === 'function') window.openCart();
             } catch (e) {}
@@ -8251,7 +8295,7 @@ window.startEditingOrder = function(idx) {
                 if (prodCnt.parentElement !== sabRow) {
                     sabRow.appendChild(prodCnt);
                 }
-                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
+                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;width:auto !important;flex:1 1 0%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
                 // Hide trailing "900 PRODUCTS" count element/text
                 Array.prototype.forEach.call(prodCnt.children, function(c) {
                     if (/\bPRODUCTS?\b/i.test(c.textContent || '')) {
@@ -8264,12 +8308,13 @@ window.startEditingOrder = function(idx) {
                     }
                 });
             }
-            if (!document.getElementById('btnQuickRefreshHeader')) {
-                var refBtn = document.createElement('button');
+            var refBtn = document.getElementById('btnQuickRefreshHeader');
+            if (!refBtn) {
+                refBtn = document.createElement('button');
                 refBtn.id = 'btnQuickRefreshHeader';
                 refBtn.type = 'button';
                 refBtn.title = 'Refresh & Sync Data';
-                refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#006644);color:#FFFFFF;border:none;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 5px rgba(0,135,90,0.28);white-space:nowrap;';
+                refBtn.style.cssText = 'flex:0 0 auto;background:linear-gradient(135deg,#00875A,#047857);color:#FFFFFF;border:1.5px solid #34D399;border-radius:8px;padding:4px 9px;font-size:0.68rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 6px rgba(0,135,90,0.32);white-space:nowrap;';
                 refBtn.innerHTML = '🔄 Refresh Data';
                 refBtn.onclick = function(e) {
                     if (e) e.stopPropagation();
@@ -8278,6 +8323,8 @@ window.startEditingOrder = function(idx) {
                         if (typeof window.eToggle === 'function') window.eToggle('refresh');
                     }, 25);
                 };
+            }
+            if (refBtn.parentElement !== sabRow || sabRow.lastElementChild !== refBtn) {
                 sabRow.appendChild(refBtn);
             }
         }
@@ -8637,6 +8684,8 @@ window.startEditingOrder = function(idx) {
         if (modal) modal.style.display = 'none';
     };
     window.openProfileDetailModal = function() {
+        window._elahiReturnToMenu = true;
+        window._elahiMenuTarget = 'profile';
         window.closeSettingsHubModal();
         var modal = document.getElementById('profileDetailModal');
         if (!modal) return;
@@ -8684,6 +8733,13 @@ window.startEditingOrder = function(idx) {
     window.closeProfileDetailModal = function() {
         var modal = document.getElementById('profileDetailModal');
         if (modal) modal.style.display = 'none';
+        if (window._elahiReturnToMenu) {
+            window._elahiReturnToMenu = false;
+            window._elahiMenuTarget = null;
+            setTimeout(function() {
+                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+            }, 40);
+        }
     };
 
     // Universal Back-to-Menu controller: returning/closing any sub-page opened from ☰ Menu returns straight to ☰ Menu
@@ -8718,7 +8774,9 @@ window.startEditingOrder = function(idx) {
         function isVisible(el) {
             if (!el) return false;
             var cs = window.getComputedStyle(el);
-            return cs.display !== 'none' && cs.visibility !== 'hidden' && (el.classList.contains('open') || el.classList.contains('show') || el.style.display === 'flex' || el.style.display === 'block' || cs.display === 'flex' || cs.display === 'block');
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity || '1') === 0) return false;
+            if (el.classList.contains('elahi-popup')) return el.classList.contains('open');
+            return true;
         }
         function maybeReturnToMenu() {
             if (!window._elahiReturnToMenu) return;
@@ -8726,7 +8784,7 @@ window.startEditingOrder = function(idx) {
             window._elahiMenuTarget = null;
             setTimeout(function() {
                 if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
-            }, 40);
+            }, 45);
         }
         function watchClose(el) {
             if (!el || el._retMenuWatched) return;
@@ -8741,19 +8799,23 @@ window.startEditingOrder = function(idx) {
             });
             obs.observe(el, { attributes: true, attributeFilter: ['style', 'class'] });
         }
-        window.addEventListener('load', function() {
-            ['historyPanel', 'ePopRefresh', 'ePopWarning', 'ePopSave', 'profileDetailModal'].forEach(function(id) {
+        function setupWatchers() {
+            ['historyPanel', 'ePopRefresh', 'ePopWarning', 'ePopSave', 'profileDetailModal', 'sabModal', 'bonusModal', 'infoModal'].forEach(function(id) {
                 watchClose(document.getElementById(id));
             });
-            if (typeof window.closeHistory === 'function') {
+            document.querySelectorAll('.elahi-popup, [id$="Modal"], [id$="Panel"]').forEach(function(el) {
+                if (el.id !== 'settingsHubModal') watchClose(el);
+            });
+            if (typeof window.closeHistory === 'function' && !window.closeHistory._wrappedMenu) {
                 var origCH = window.closeHistory;
                 window.closeHistory = function() {
                     var r = origCH.apply(this, arguments);
                     maybeReturnToMenu();
                     return r;
                 };
+                window.closeHistory._wrappedMenu = true;
             }
-            if (typeof window.switchAppMode === 'function') {
+            if (typeof window.switchAppMode === 'function' && !window.switchAppMode._wrappedMenu) {
                 var origSAM = window.switchAppMode;
                 window.switchAppMode = function(mode) {
                     var r = origSAM.apply(this, arguments);
@@ -8762,21 +8824,28 @@ window.startEditingOrder = function(idx) {
                     }
                     return r;
                 };
+                window.switchAppMode._wrappedMenu = true;
             }
-            window.addEventListener('popstate', function() {
-                if (window._elahiReturnToMenu) {
-                    var hp = document.getElementById('historyPanel');
-                    if (hp && isVisible(hp) && typeof window.closeHistory === 'function') window.closeHistory();
-                    if (typeof window.closeAll === 'function') window.closeAll();
-                    var pm = document.getElementById('profileDetailModal');
-                    if (pm && isVisible(pm)) window.closeProfileDetailModal();
-                    if (window._elahiMenuTarget === 'retexp' && typeof window.switchAppMode === 'function') window.switchAppMode('order');
-                    maybeReturnToMenu();
-                } else {
-                    var sm = document.getElementById('settingsHubModal');
-                    if (sm && isVisible(sm)) window.closeSettingsHubModal();
-                }
-            });
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', setupWatchers);
+        } else {
+            setupWatchers();
+        }
+        window.addEventListener('load', setupWatchers);
+        window.addEventListener('popstate', function() {
+            if (window._elahiReturnToMenu) {
+                var hp = document.getElementById('historyPanel');
+                if (hp && isVisible(hp) && typeof window.closeHistory === 'function') window.closeHistory();
+                if (typeof window.closeAll === 'function') window.closeAll();
+                var pm = document.getElementById('profileDetailModal');
+                if (pm && isVisible(pm)) window.closeProfileDetailModal();
+                if (window._elahiMenuTarget === 'retexp' && typeof window.switchAppMode === 'function') window.switchAppMode('order');
+                maybeReturnToMenu();
+            } else {
+                var sm = document.getElementById('settingsHubModal');
+                if (sm && isVisible(sm)) window.closeSettingsHubModal();
+            }
         });
     })();
     window.saveProfileDetailModal = function() {
