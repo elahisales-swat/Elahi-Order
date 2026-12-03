@@ -3332,8 +3332,9 @@ window.doRefresh = function() {
           <input type="text" id="txtFirstLaunchConsAddr" placeholder="e.g. GULKADA / MINGORA SWAT" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
         </div>
         <div>
-          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">City *</label>
-          <input type="text" id="txtFirstLaunchConsCity" value="MINGORA" placeholder="e.g. MINGORA" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
+          <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">City / Area *</label>
+          <select id="txtFirstLaunchConsCity" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; background:white; outline:none;"></select>
+          <input type="text" id="txtFirstLaunchConsCityOther" placeholder="Enter City / Area Name *" style="display:none; margin-top:6px; width:100%; padding:8px 10px; border:2px solid #7C3AED; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
         </div>
         <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:7px 9px;">
           <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
@@ -3387,6 +3388,7 @@ window.doRefresh = function() {
         <select id="selfRegCity" style="width:100%; padding:8px 10px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.88rem; background:white; font-weight:700;">
           <option value="MINGORA">MINGORA</option>
         </select>
+        <input type="text" id="selfRegCityOther" placeholder="Enter City / Area Name *" style="display:none; margin-top:6px; width:100%; padding:8px 10px; border:1.5px solid #e65100; border-radius:8px; font-size:0.88rem; font-weight:700; text-transform:uppercase;">
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
@@ -4520,7 +4522,9 @@ window.doRefresh = function() {
         window.saveNewConsumerToDirectory = function() {
             var cName = (consNameEl ? consNameEl.value : '').trim().toUpperCase();
             var cAddr = (consAddrEl ? consAddrEl.value : '').trim().toUpperCase();
-            var cCity = (consCityEl ? consCityEl.value : 'MINGORA').trim().toUpperCase() || 'MINGORA';
+            var cCity = (typeof window.readCityDropdownValue === 'function')
+                ? (window.readCityDropdownValue('txtFirstLaunchConsCity', 'txtFirstLaunchConsCityOther') || 'MINGORA')
+                : ((consCityEl ? consCityEl.value : 'MINGORA').trim().toUpperCase() || 'MINGORA');
             if (!cName || !cAddr) {
                 if (consWarn) consWarn.style.display = 'block';
                 return;
@@ -4724,15 +4728,57 @@ window.doRefresh = function() {
         ];
         window.ELAHI_SELF_REG_CITIES = SELF_REG_CITIES;
 
+        window.populateCityDropdownWithOthers = function(selectId, customInputId, selectedCity) {
+            var sel = document.getElementById(selectId);
+            var custInp = customInputId ? document.getElementById(customInputId) : null;
+            if (!sel) return;
+            var list = SELF_REG_CITIES.slice();
+            var target = (selectedCity || 'MINGORA').trim().toUpperCase();
+            sel.innerHTML = list.map(function(c) {
+                return '<option value="' + c + '">' + c + '</option>';
+            }).join('') + '<option value="__OTHERS__">➕ OTHERS (TYPE MANUALLY)</option>';
+            if (target && list.indexOf(target) !== -1) {
+                sel.value = target;
+                if (custInp) { custInp.style.display = 'none'; custInp.value = ''; }
+            } else if (target && target !== '__OTHERS__') {
+                sel.value = '__OTHERS__';
+                if (custInp) { custInp.style.display = 'block'; custInp.value = target; }
+            } else {
+                sel.value = 'MINGORA';
+                if (custInp) { custInp.style.display = 'none'; custInp.value = ''; }
+            }
+            if (!sel._othersWired) {
+                sel._othersWired = true;
+                sel.addEventListener('change', function() {
+                    var inp = customInputId ? document.getElementById(customInputId) : null;
+                    if (!inp) return;
+                    if (sel.value === '__OTHERS__') {
+                        inp.style.display = 'block';
+                        inp.focus();
+                    } else {
+                        inp.style.display = 'none';
+                        inp.value = '';
+                    }
+                });
+            }
+        };
+
+        window.readCityDropdownValue = function(selectId, customInputId) {
+            var sel = document.getElementById(selectId);
+            var custInp = customInputId ? document.getElementById(customInputId) : null;
+            if (!sel) return 'MINGORA';
+            if (sel.value === '__OTHERS__') {
+                return (custInp ? custInp.value : '').trim().toUpperCase();
+            }
+            return (sel.value || 'MINGORA').trim().toUpperCase();
+        };
+
         function populateSelfRegCities() {
             var sel = document.getElementById('selfRegCity');
             if (!sel) return;
-            var current = sel.value || 'MINGORA';
-            sel.innerHTML = SELF_REG_CITIES.map(function(c) {
-                return '<option value="' + c + '">' + c + '</option>';
-            }).join('');
-            sel.value = (SELF_REG_CITIES.indexOf(current) !== -1) ? current : 'MINGORA';
+            window.populateCityDropdownWithOthers('selfRegCity', 'selfRegCityOther', sel.value || 'MINGORA');
         }
+        window.populateCityDropdownWithOthers('txtFirstLaunchConsCity', 'txtFirstLaunchConsCityOther', 'MINGORA');
 
         window.formatSelfRegCnic = function(el) {
             if (!el) return;
@@ -4853,7 +4899,10 @@ window.doRefresh = function() {
             var isEdit = (custCode !== '0');
             var name = (document.getElementById('selfRegShopName').value || '').trim().toUpperCase();
             var addr = (document.getElementById('selfRegAddress').value || '').trim().toUpperCase();
-            var city = (document.getElementById('selfRegCity').value || 'MINGORA').trim().toUpperCase();
+            var city = (typeof window.readCityDropdownValue === 'function')
+                ? window.readCityDropdownValue('selfRegCity', 'selfRegCityOther')
+                : (document.getElementById('selfRegCity').value || 'MINGORA').trim().toUpperCase();
+            if (!city) { alert('Please enter City / Area name.'); return; }
             var prop = (document.getElementById('selfRegProprietor').value || '').trim().toUpperCase();
             var wa = (document.getElementById('selfRegWhatsapp').value || '').trim();
             var nic = (document.getElementById('selfRegNic').value || '').trim().toUpperCase();
@@ -8221,6 +8270,7 @@ window.startEditingOrder = function(idx) {
       <div class="elahi-fl-wrap">
         <span class="elahi-fl-lbl">City / Area *</span>
         <select id="profInpCity" class="elahi-fl-inp" style="padding:10px 10px;"></select>
+        <input type="text" id="profInpCityOther" class="elahi-fl-inp" placeholder="Enter City / Area Name *" style="display:none;margin-top:7px;border-color:#D32F2F;">
       </div>
       <div id="profChemistExtraWrap">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -8293,19 +8343,9 @@ window.startEditingOrder = function(idx) {
         return 'Chemist & Druggist';
     }
     function populateProfileCities(selectedCity) {
-        var sel = document.getElementById('profInpCity');
-        if (!sel) return;
-        var list = Array.isArray(window.ELAHI_SELF_REG_CITIES) ? window.ELAHI_SELF_REG_CITIES.slice() : ['MINGORA'];
-        var target = (selectedCity || 'MINGORA').trim().toUpperCase();
-        if (target && list.indexOf(target) === -1) list.unshift(target);
-        sel.innerHTML = '';
-        list.forEach(function(c) {
-            var opt = document.createElement('option');
-            opt.value = c;
-            opt.textContent = c;
-            if (c === target) opt.selected = true;
-            sel.appendChild(opt);
-        });
+        if (typeof window.populateCityDropdownWithOthers === 'function') {
+            window.populateCityDropdownWithOthers('profInpCity', 'profInpCityOther', selectedCity || 'MINGORA');
+        }
     }
     window.captureGenericGps = function(btnLblId, txtId, storeKey) {
         var btn = document.getElementById(btnLblId);
@@ -8440,7 +8480,10 @@ window.startEditingOrder = function(idx) {
             var bName = (document.getElementById('profInpName').value || '').trim().toUpperCase();
             var bCode = (document.getElementById('profInpCode').value || '0').trim() || '0';
             var bAddr = (document.getElementById('profInpAddr').value || '').trim().toUpperCase();
-            var bCity = (document.getElementById('profInpCity').value || 'MINGORA').trim().toUpperCase() || 'MINGORA';
+            var bCity = (typeof window.readCityDropdownValue === 'function')
+                ? window.readCityDropdownValue('profInpCity', 'profInpCityOther')
+                : ((document.getElementById('profInpCity').value || 'MINGORA').trim().toUpperCase() || 'MINGORA');
+            if (!bCity) { alert('Please enter City / Area Name.'); return; }
             if (!bName || !bAddr) { alert('Please fill Name and Address.'); return; }
             var fullAddr = bAddr.indexOf('(' + bCity + ')') !== -1 ? bAddr : (bAddr + ' (' + bCity + ')');
             var l9 = (document.getElementById('profLic9') ? document.getElementById('profLic9').value : '').trim().toUpperCase();

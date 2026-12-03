@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elahi-order-cache-v38f';
+const CACHE_NAME = 'elahi-order-cache-v38g';
 const ASSETS = [
     './',
     './index.html',
