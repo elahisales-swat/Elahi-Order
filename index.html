@@ -2536,7 +2536,7 @@ try {
     <div class="ep-row">
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
-        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.6</span></div>
+        <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.7</span></div>
         <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
       </div>
       <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
@@ -2996,8 +2996,8 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 27;
-window.ELAHI_APP_VERSION_NAME = "3.6";
+window.ELAHI_APP_VERSION_CODE = 28;
+window.ELAHI_APP_VERSION_NAME = "3.7";
 
 window.checkElahiAppUpdate = function() {
     var url = "https://qlgmmxknbvgrhidvksfp.supabase.co/rest/v1/reports_data?id=eq.app_update_customer_orders";
@@ -6368,6 +6368,87 @@ window.startEditingOrder = function(idx) {
         }
     };
 
+    window.formatIntimExpiryInput = function(raw) {
+        var s = String(raw || '').trim();
+        if (!s) return '';
+        // Handle separated formats like DD/MM/YYYY, MM/YY, MM-YYYY, DD-MM-YY
+        if (/[\/\-\.]/.test(s)) {
+            var segs = s.split(/[\/\-\.]+/).filter(Boolean);
+            if (segs.length === 2) {
+                var m2 = parseInt(segs[0], 10), y2 = segs[1];
+                if (m2 >= 1 && m2 <= 12) {
+                    var yr2 = y2.length === 2 ? ('20' + y2) : y2;
+                    if (/^\d{4}$/.test(yr2)) return '01-' + String(m2).padStart(2, '0') + '-' + yr2;
+                }
+            } else if (segs.length === 3) {
+                var d3 = parseInt(segs[0], 10), m3 = parseInt(segs[1], 10), y3 = segs[2];
+                if (d3 >= 1 && d3 <= 31 && m3 >= 1 && m3 <= 12) {
+                    var yr3 = y3.length === 2 ? ('20' + y3) : y3;
+                    if (/^\d{4}$/.test(yr3)) return String(d3).padStart(2, '0') + '-' + String(m3).padStart(2, '0') + '-' + yr3;
+                }
+            }
+            return s;
+        }
+        var d = s.replace(/\D/g, '');
+        if (!d) return s;
+        var dd = 1, mm = 0, yyyy = '';
+        if (d.length === 3) {
+            // MYY e.g. 726 -> 01-07-2026
+            mm = parseInt(d.slice(0, 1), 10);
+            yyyy = '20' + d.slice(1, 3);
+        } else if (d.length === 4) {
+            // MMYY e.g. 1226 -> 01-12-2026
+            mm = parseInt(d.slice(0, 2), 10);
+            yyyy = '20' + d.slice(2, 4);
+        } else if (d.length === 5) {
+            // MYYYY e.g. 72026 -> 01-07-2026
+            mm = parseInt(d.slice(0, 1), 10);
+            yyyy = d.slice(1, 5);
+        } else if (d.length === 6) {
+            // MMYYYY (e.g. 122026) or DDMMYY (e.g. 151226)
+            var last4 = parseInt(d.slice(2, 6), 10);
+            if (last4 >= 2000 && last4 <= 2099 && parseInt(d.slice(0, 2), 10) <= 12) {
+                mm = parseInt(d.slice(0, 2), 10);
+                yyyy = d.slice(2, 6);
+            } else {
+                dd = parseInt(d.slice(0, 2), 10);
+                mm = parseInt(d.slice(2, 4), 10);
+                yyyy = '20' + d.slice(4, 6);
+            }
+        } else if (d.length === 7) {
+            // DMMYYYY e.g. 7122025 -> 07-12-2025
+            dd = parseInt(d.slice(0, 1), 10);
+            mm = parseInt(d.slice(1, 3), 10);
+            yyyy = d.slice(3, 7);
+        } else if (d.length === 8) {
+            // DDMMYYYY e.g. 15122025 -> 15-12-2025
+            dd = parseInt(d.slice(0, 2), 10);
+            mm = parseInt(d.slice(2, 4), 10);
+            yyyy = d.slice(4, 8);
+        } else {
+            return s;
+        }
+        if (dd >= 1 && dd <= 31 && mm >= 1 && mm <= 12 && /^\d{4}$/.test(yyyy)) {
+            return String(dd).padStart(2, '0') + '-' + String(mm).padStart(2, '0') + '-' + yyyy;
+        }
+        return s;
+    };
+
+    (function wireIntimExpiryAutoFormatter() {
+        var el = document.getElementById('intimExpiryDate');
+        if (!el || el._expFmtWired) return;
+        el._expFmtWired = true;
+        function applyFmt() {
+            var formatted = window.formatIntimExpiryInput(el.value);
+            if (formatted && formatted !== el.value) el.value = formatted;
+        }
+        el.addEventListener('blur', applyFmt);
+        el.addEventListener('change', applyFmt);
+        el.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') applyFmt();
+        });
+    })();
+
     window.onIntimDatePicked = function(val) {
         if (!val) return;
         var parts = val.split('-');
@@ -6529,7 +6610,9 @@ window.startEditingOrder = function(idx) {
         var disc = parseFloat(document.getElementById('intimDiscount').value) || 0;
         var net = parseFloat(document.getElementById('intimNetPrice').value);
         var batch = (document.getElementById('intimBatchNo').value || '').trim().toUpperCase();
-        var exp = (document.getElementById('intimExpiryDate').value || '').trim();
+        var expRaw = (document.getElementById('intimExpiryDate').value || '').trim();
+        var exp = (typeof window.formatIntimExpiryInput === 'function') ? window.formatIntimExpiryInput(expRaw) : expRaw;
+        if (exp && exp !== expRaw) document.getElementById('intimExpiryDate').value = exp;
 
         if (!prod) { alert('Please select Product Name *'); return; }
         if (!qty || qty <= 0) { alert('Please enter valid Quantity *'); return; }
