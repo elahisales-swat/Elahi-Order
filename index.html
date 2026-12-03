@@ -2575,16 +2575,23 @@ try {
       <div class="ep-ico ep-ico-refresh">🔃</div>
       <div class="ep-info">
         <div class="ep-title">REFRESH DATA <span style="font-size:0.68rem;color:#00875A;font-weight:800;">• v3.8</span></div>
-        <div class="ep-sub">انٹرنیٹ سے تازہ ڈیٹا لے کر خود بخود محفوظ ہو جائے گا</div>
+        <div class="ep-sub" id="eRefreshSubTxt">Syncing latest products, rates &amp; customers...</div>
       </div>
-      <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">🔃 UPDATE</button>
+      <button class="ep-btn ep-btn-refresh" id="eRefreshBtn" onclick="doRefresh()">⏳</button>
     </div>
     <div class="ep-status" id="eRefreshStatus">
       <div class="ep-spinner" id="eRefreshSpinner"></div>
       <span class="ep-msg" id="eRefreshMsg"></span>
     </div>
-    <div class="ep-hint">
-      <span>✅ انٹرنیٹ ہو تو لنک سے تازہ فائل آئے گی اور خودبخود سیو ہو جائے گی</span>
+    <div id="eRefreshOfflineBox" style="display:none;margin-top:10px;background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:12px;padding:11px 12px;text-align:left;">
+      <div style="font-size:0.84rem;font-weight:900;color:#92400E;margin-bottom:4px;">📶 Internet Connection Required</div>
+      <div style="font-size:0.76rem;color:#78350F;font-weight:600;line-height:1.45;margin-bottom:10px;">
+        Internet is required to refresh data. Please turn on your <b>Wi-Fi</b> or <b>Mobile Data</b>, then tap <b>Retry</b>.
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" onclick="window.doRefresh()" style="flex:1;padding:9px 10px;border:none;border-radius:9px;background:#00875A;color:#FFFFFF;font-size:0.82rem;font-weight:900;cursor:pointer;">🔄 Retry</button>
+        <button type="button" onclick="window.cancelRefreshPopup()" style="flex:1;padding:9px 10px;border:1.5px solid #CBD5E1;border-radius:9px;background:#FFFFFF;color:#334155;font-size:0.82rem;font-weight:800;cursor:pointer;">Cancel</button>
+      </div>
     </div>
   </div>
 </div>
@@ -3039,7 +3046,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 33;
+window.ELAHI_APP_VERSION_CODE = 34;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -3184,26 +3191,47 @@ window.downloadCloudApkFromSupabase = function(meta) {
 };
 
 // Override doRefresh to auto-update BOTH entire app shell/SW caches AND Supabase cloud database + app version check
+window.cancelRefreshPopup = function() {
+    var offlineBox = document.getElementById('eRefreshOfflineBox');
+    var refreshStatus = document.getElementById('eRefreshStatus');
+    if (offlineBox) offlineBox.style.display = 'none';
+    if (refreshStatus) refreshStatus.classList.remove('loading');
+    var epRef = document.getElementById('ePopRefresh');
+    if (epRef) epRef.classList.remove('open');
+    if (typeof window.closeAll === 'function') window.closeAll();
+    if (typeof window._elahiMaybeReturnToMenu === 'function') window._elahiMaybeReturnToMenu();
+};
+
 window.doRefresh = function() {
     var refreshBtn = document.getElementById('eRefreshBtn');
     var refreshStatus = document.getElementById('eRefreshStatus');
     var refreshMsg = document.getElementById('eRefreshMsg');
     var refreshSpinner = document.getElementById('eRefreshSpinner');
-    
-    if (!navigator.onLine) {
-        if (refreshStatus) refreshStatus.classList.add('loading');
+    var offlineBox = document.getElementById('eRefreshOfflineBox');
+    var subTxt = document.getElementById('eRefreshSubTxt');
+
+    function showOfflinePrompt() {
         if (refreshSpinner) refreshSpinner.style.display = 'none';
-        if (refreshMsg) refreshMsg.textContent = 'No Internet Connection';
-        setTimeout(function() {
-            if (refreshStatus) refreshStatus.classList.remove('loading');
-        }, 3000);
+        if (refreshStatus) refreshStatus.classList.remove('loading');
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = '📶';
+        }
+        if (subTxt) subTxt.textContent = 'No active internet signal detected';
+        if (offlineBox) offlineBox.style.display = 'block';
+    }
+
+    if (offlineBox) offlineBox.style.display = 'none';
+    if (!navigator.onLine) {
+        showOfflinePrompt();
         return;
     }
-    
+
     if (refreshBtn) {
         refreshBtn.disabled = true;
         refreshBtn.textContent = '⏳';
     }
+    if (subTxt) subTxt.textContent = 'Syncing latest products, rates & customers...';
     if (refreshStatus) {
         refreshStatus.classList.add('loading');
     }
@@ -3213,25 +3241,33 @@ window.doRefresh = function() {
     if (refreshMsg) {
         refreshMsg.textContent = 'Updating App & Data...';
     }
-    
+
+    window._elahiDbFetchPromise = null;
     var pendingAppUpdate = null;
-    window.fetchElahiCloudDatabase()
-    .then(function() {
-        if (refreshMsg) refreshMsg.textContent = 'Checking App Version...';
-        return window.checkElahiAppUpdate();
-    })
-    .then(function(updateMeta) {
-        pendingAppUpdate = updateMeta;
-        if (refreshMsg) refreshMsg.textContent = 'Updating App Files...';
-        return refreshAppShellAndCaches();
-    })
+    var timeoutGuard = new Promise(function(_, reject) {
+        setTimeout(function() { reject(new Error('Network timeout')); }, 15000);
+    });
+
+    Promise.race([
+        window.fetchElahiCloudDatabase()
+        .then(function() {
+            if (refreshMsg) refreshMsg.textContent = 'Checking App Version...';
+            return window.checkElahiAppUpdate();
+        })
+        .then(function(updateMeta) {
+            pendingAppUpdate = updateMeta;
+            if (refreshMsg) refreshMsg.textContent = 'Updating App Files...';
+            return refreshAppShellAndCaches();
+        }),
+        timeoutGuard
+    ])
     .then(function() {
         if (refreshSpinner) refreshSpinner.style.display = 'none';
         if (pendingAppUpdate) {
             if (refreshMsg) refreshMsg.textContent = '🚀 New App v' + pendingAppUpdate.version_name + ' Available!';
             if (refreshBtn) {
                 refreshBtn.disabled = false;
-                refreshBtn.textContent = '🔄 UPDATE';
+                refreshBtn.textContent = '✅';
             }
             if (refreshStatus) refreshStatus.classList.remove('loading');
             var epRef = document.getElementById('ePopRefresh');
@@ -3240,31 +3276,23 @@ window.doRefresh = function() {
             window.showCloudAppUpdateModal(pendingAppUpdate);
             return;
         }
-        if (refreshMsg) refreshMsg.textContent = '✅ App (v' + window.ELAHI_APP_VERSION_NAME + '), Data & Settings Updated!';
+        if (subTxt) subTxt.textContent = 'Update completed successfully!';
+        if (refreshMsg) refreshMsg.textContent = '✅ Data & App (v' + window.ELAHI_APP_VERSION_NAME + ') Updated!';
         if (refreshBtn) {
             refreshBtn.disabled = false;
             refreshBtn.textContent = '✅';
         }
         setTimeout(function() {
             if (refreshStatus) refreshStatus.classList.remove('loading');
-            if (refreshBtn) refreshBtn.textContent = '🔃 UPDATE';
             var epRef = document.getElementById('ePopRefresh');
             if (epRef) epRef.classList.remove('open');
             if (typeof window.closeAll === 'function') window.closeAll();
             setTimeout(function() { location.reload(); }, 180);
-        }, 800);
+        }, 900);
     })
     .catch(function(error) {
         console.error("Sync error:", error);
-        if (refreshSpinner) refreshSpinner.style.display = 'none';
-        if (refreshMsg) refreshMsg.textContent = 'Failed: ' + error.message;
-        if (refreshBtn) {
-            refreshBtn.disabled = false;
-            refreshBtn.textContent = '🔄 UPDATE';
-        }
-        setTimeout(function() {
-            if (refreshStatus) refreshStatus.classList.remove('loading');
-        }, 3000);
+        showOfflinePrompt();
     });
 };
 </script>
@@ -8738,6 +8766,9 @@ window.startEditingOrder = function(idx) {
                 if (typeof window.eToggle === 'function') window.eToggle('warning_info');
             } else if (target === 'refresh') {
                 if (typeof window.eToggle === 'function') window.eToggle('refresh');
+                setTimeout(function() {
+                    if (typeof window.doRefresh === 'function') window.doRefresh();
+                }, 60);
             } else if (target === 'install') {
                 if (typeof window.smartInstallOrUpdateApk === 'function') window.smartInstallOrUpdateApk();
             }
