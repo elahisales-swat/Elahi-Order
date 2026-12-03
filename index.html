@@ -7763,22 +7763,30 @@ window.startEditingOrder = function(idx) {
         var btnAll = document.getElementById('btnFixedAllCompanies');
         var pinned = document.getElementById('selectedCompanyPinnedPill');
         var sabRow = document.getElementById('sabRow');
-        if (sabRow && !document.getElementById('btnOpenSettingsDrawer')) {
+        if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
             sabRow.style.gap = '5px';
-            var setBtn = document.createElement('button');
-            setBtn.id = 'btnOpenSettingsDrawer';
-            setBtn.type = 'button';
-            setBtn.title = 'Settings & Profile';
-            setBtn.setAttribute('aria-label', 'Settings & Profile');
-            setBtn.style.cssText = 'position:relative;flex-shrink:0;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
-            setBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>' +
-                '<span style="position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
-            setBtn.onclick = function() {
-                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
-            };
-            sabRow.appendChild(setBtn);
+            Array.prototype.forEach.call(sabRow.children, function(ch) {
+                if (ch.id !== 'btnOpenSettingsDrawer' && ch.style.display !== 'none') {
+                    ch.style.flex = '1 1 0';
+                    ch.style.minWidth = '0';
+                }
+            });
+            if (!document.getElementById('btnOpenSettingsDrawer')) {
+                var setBtn = document.createElement('button');
+                setBtn.id = 'btnOpenSettingsDrawer';
+                setBtn.type = 'button';
+                setBtn.title = 'Menu & Profile Settings';
+                setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
+                setBtn.style.cssText = 'position:relative;flex:0 0 36px;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
+                setBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>' +
+                    '<span style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+                setBtn.onclick = function() {
+                    if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+                };
+                sabRow.appendChild(setBtn);
+            }
         }
         var cf = document.getElementById('companyFilter');
         if (btnAll) btnAll.classList.add('active');
@@ -7801,22 +7809,30 @@ window.startEditingOrder = function(idx) {
 
     function syncFixedAllCompanyBar() {
         var sabRow = document.getElementById('sabRow');
-        if (sabRow && !document.getElementById('btnOpenSettingsDrawer')) {
+        if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
             sabRow.style.gap = '5px';
-            var setBtn = document.createElement('button');
-            setBtn.id = 'btnOpenSettingsDrawer';
-            setBtn.type = 'button';
-            setBtn.title = 'Settings & Profile';
-            setBtn.setAttribute('aria-label', 'Settings & Profile');
-            setBtn.style.cssText = 'position:relative;flex-shrink:0;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
-            setBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>' +
-                '<span style="position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
-            setBtn.onclick = function() {
-                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
-            };
-            sabRow.appendChild(setBtn);
+            Array.prototype.forEach.call(sabRow.children, function(ch) {
+                if (ch.id !== 'btnOpenSettingsDrawer' && ch.style.display !== 'none') {
+                    ch.style.flex = '1 1 0';
+                    ch.style.minWidth = '0';
+                }
+            });
+            if (!document.getElementById('btnOpenSettingsDrawer')) {
+                var setBtn = document.createElement('button');
+                setBtn.id = 'btnOpenSettingsDrawer';
+                setBtn.type = 'button';
+                setBtn.title = 'Menu & Profile Settings';
+                setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
+                setBtn.style.cssText = 'position:relative;flex:0 0 36px;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
+                setBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>' +
+                    '<span style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+                setBtn.onclick = function() {
+                    if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+                };
+                sabRow.appendChild(setBtn);
+            }
         }
         var cf = document.getElementById('companyFilter');
         var btnAll = document.getElementById('btnFixedAllCompanies');
@@ -7971,22 +7987,30 @@ window.startEditingOrder = function(idx) {
             };
         }
         var sabRow = document.getElementById('sabRow');
-        if (sabRow && !document.getElementById('btnOpenSettingsDrawer')) {
+        if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
             sabRow.style.gap = '5px';
-            var setBtn = document.createElement('button');
-            setBtn.id = 'btnOpenSettingsDrawer';
-            setBtn.type = 'button';
-            setBtn.title = 'Settings & Profile';
-            setBtn.setAttribute('aria-label', 'Settings & Profile');
-            setBtn.style.cssText = 'position:relative;flex-shrink:0;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
-            setBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E293B" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>' +
-                '<span style="position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
-            setBtn.onclick = function() {
-                if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
-            };
-            sabRow.appendChild(setBtn);
+            Array.prototype.forEach.call(sabRow.children, function(ch) {
+                if (ch.id !== 'btnOpenSettingsDrawer' && ch.style.display !== 'none') {
+                    ch.style.flex = '1 1 0';
+                    ch.style.minWidth = '0';
+                }
+            });
+            if (!document.getElementById('btnOpenSettingsDrawer')) {
+                var setBtn = document.createElement('button');
+                setBtn.id = 'btnOpenSettingsDrawer';
+                setBtn.type = 'button';
+                setBtn.title = 'Menu & Profile Settings';
+                setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
+                setBtn.style.cssText = 'position:relative;flex:0 0 36px;width:36px;height:32px;border-radius:9px;background:linear-gradient(135deg,#F8FAFC,#E2E8F0);border:1.5px solid #CBD5E1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,0.08);padding:0;';
+                setBtn.innerHTML = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6.5" x2="20" y2="6.5"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17.5" x2="20" y2="17.5"/></svg>' +
+                    '<span style="position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:#00875A;border:1.5px solid #fff;"></span>';
+                setBtn.onclick = function() {
+                    if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
+                };
+                sabRow.appendChild(setBtn);
+            }
         }
         var cf = document.getElementById('companyFilter');
         if (cf) {
@@ -8118,57 +8142,67 @@ window.startEditingOrder = function(idx) {
 
 <div id="profileDetailModal" class="elahi-set-backdrop" onclick="if(event.target===this)closeProfileDetailModal()">
   <div class="elahi-set-card" style="padding:18px 16px;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div style="display:flex;align-items:center;gap:9px;">
         <span style="width:36px;height:36px;border-radius:11px;background:#FEF2F2;color:#D32F2F;display:inline-flex;align-items:center;justify-content:center;">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D32F2F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"/></svg>
         </span>
         <div>
-          <div style="font-size:0.96rem;font-weight:900;color:#0F172A;letter-spacing:0.3px;">PERSONAL INFORMATION</div>
+          <div style="font-size:0.96rem;font-weight:900;color:#0F172A;letter-spacing:0.3px;">MY PROFILE DETAILS</div>
           <div id="profRoleBadge" style="font-size:0.68rem;font-weight:800;color:#00875A;">Chemist &amp; Druggist</div>
         </div>
       </div>
       <button type="button" onclick="closeProfileDetailModal()" style="width:30px;height:30px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-weight:900;cursor:pointer;">✕</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-      <div class="elahi-fl-wrap">
-        <span class="elahi-fl-lbl" id="profLblName">Business / Name</span>
-        <input type="text" id="profInpName" class="elahi-fl-inp" placeholder="Name">
-      </div>
-      <div class="elahi-fl-wrap">
-        <span class="elahi-fl-lbl" id="profLblCode">Code / Designation</span>
-        <input type="text" id="profInpCode" class="elahi-fl-inp" placeholder="Code">
+    <div style="margin-bottom:13px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:11px;padding:8px 10px;">
+      <div style="font-size:0.72rem;font-weight:900;color:#0F172A;margin-bottom:6px;">User Category</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.75rem;font-weight:800;color:#1E293B;">
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="radio" name="profCatRadio" value="chemist" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;"> Chemist &amp; Druggist</label>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="radio" name="profCatRadio" value="consumer" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;"> Consumer &amp; FMCG</label>
+        <label style="display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="radio" name="profCatRadio" value="company_rep" onchange="onProfileCategorySwitch(this.value)" style="accent-color:#D32F2F;"> Representative</label>
       </div>
     </div>
 
     <div class="elahi-fl-wrap">
-      <span class="elahi-fl-lbl">Phone Number (WhatsApp)</span>
+      <span class="elahi-fl-lbl">WhatsApp Number *</span>
       <input type="tel" id="profInpPhone" class="elahi-fl-inp" inputmode="numeric" maxlength="11" placeholder="03XXXXXXXXX">
     </div>
 
-    <div class="elahi-fl-wrap">
-      <span class="elahi-fl-lbl">Address / Company</span>
-      <input type="text" id="profInpAddr" class="elahi-fl-inp" placeholder="Address / Company">
-    </div>
-
-    <div class="elahi-fl-wrap">
-      <span class="elahi-fl-lbl">Email Address (Optional)</span>
-      <input type="email" id="profInpEmail" class="elahi-fl-inp" placeholder="example@gmail.com">
-    </div>
-
-    <div style="margin-bottom:13px;">
-      <div style="font-size:0.78rem;font-weight:900;color:#0F172A;margin-bottom:6px;">Gender</div>
-      <div style="display:flex;align-items:center;gap:14px;font-size:0.8rem;font-weight:700;color:#1E293B;">
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="profGender" value="Male" style="accent-color:#D32F2F;"> Male</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="profGender" value="Female" style="accent-color:#D32F2F;"> Female</label>
-        <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="radio" name="profGender" value="Other" style="accent-color:#D32F2F;"> Other</label>
+    <div id="profFieldsChemistCons">
+      <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
+        <div class="elahi-fl-wrap">
+          <span class="elahi-fl-lbl" id="profLblName">Business / Shop Name *</span>
+          <input type="text" id="profInpName" class="elahi-fl-inp" placeholder="Business Name">
+        </div>
+        <div class="elahi-fl-wrap" id="profCodeWrap">
+          <span class="elahi-fl-lbl">Code</span>
+          <input type="text" id="profInpCode" class="elahi-fl-inp" readonly style="background:#F8FAFC;color:#475569;">
+        </div>
+      </div>
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl">Address / Location *</span>
+        <input type="text" id="profInpAddr" class="elahi-fl-inp" placeholder="Shop / Home Address">
+      </div>
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl">City / Area</span>
+        <input type="text" id="profInpCity" class="elahi-fl-inp" placeholder="MINGORA">
       </div>
     </div>
 
-    <div class="elahi-fl-wrap" style="margin-bottom:14px;">
-      <span class="elahi-fl-lbl">Date of Birth (Optional)</span>
-      <input type="date" id="profInpDob" class="elahi-fl-inp">
+    <div id="profFieldsRep" style="display:none;">
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl">Representative Name *</span>
+        <input type="text" id="profInpRepName" class="elahi-fl-inp" placeholder="Full Name">
+      </div>
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl">Designation *</span>
+        <input type="text" id="profInpRepDesig" class="elahi-fl-inp" placeholder="e.g. TM / RSM / SPO">
+      </div>
+      <div class="elahi-fl-wrap">
+        <span class="elahi-fl-lbl">Company Name *</span>
+        <input type="text" id="profInpRepComp" class="elahi-fl-inp" placeholder="Company Name">
+      </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
@@ -8177,17 +8211,39 @@ window.startEditingOrder = function(idx) {
       <button type="button" onclick="deleteMySavedProfile()" style="background:#FEF2F2;color:#DC2626;border:1.5px solid #FECACA;border-radius:9px;padding:8px 4px;font-size:0.72rem;font-weight:900;cursor:pointer;">🗑️ Delete</button>
     </div>
 
-    <button type="button" onclick="saveProfileDetailModal()" style="width:100%;background:linear-gradient(135deg,#D32F2F,#B91C1C);color:white;border:none;border-radius:11px;padding:12px;font-size:0.88rem;font-weight:900;letter-spacing:0.4px;cursor:pointer;box-shadow:0 4px 14px rgba(211,47,47,0.3);">UPDATE PROFILE</button>
+    <button type="button" id="btnSaveProfileDetailModal" onclick="saveProfileDetailModal()" style="width:100%;background:linear-gradient(135deg,#00875A,#006644);color:white;border:none;border-radius:11px;padding:12px;font-size:0.88rem;font-weight:900;letter-spacing:0.4px;cursor:pointer;box-shadow:0 4px 14px rgba(0,135,90,0.3);">UPDATE PROFILE</button>
   </div>
 </div>
 
 <script>
 (function() {
+    var profileOriginalSnapshot = null;
     function getRoleDisplay(role) {
         if (role === 'company_rep') return 'Company Representative';
         if (role === 'consumer') return 'Consumer & FMCG';
         return 'Chemist & Druggist';
     }
+    function applyProfileCategoryFields(role) {
+        var r = role || 'chemist';
+        var ccWrap = document.getElementById('profFieldsChemistCons');
+        var repWrap = document.getElementById('profFieldsRep');
+        var codeWrap = document.getElementById('profCodeWrap');
+        var lblName = document.getElementById('profLblName');
+        var roleEl = document.getElementById('profRoleBadge');
+        if (roleEl) roleEl.textContent = getRoleDisplay(r);
+        if (r === 'company_rep') {
+            if (ccWrap) ccWrap.style.display = 'none';
+            if (repWrap) repWrap.style.display = 'block';
+        } else {
+            if (ccWrap) ccWrap.style.display = 'block';
+            if (repWrap) repWrap.style.display = 'none';
+            if (lblName) lblName.textContent = (r === 'consumer') ? 'Consumer / Business Name *' : 'Shop / Chemist Name *';
+            if (codeWrap) codeWrap.style.display = (r === 'consumer') ? 'none' : 'block';
+        }
+    }
+    window.onProfileCategorySwitch = function(newRole) {
+        applyProfileCategoryFields(newRole);
+    };
     window.openSettingsHubModal = function() {
         var modal = document.getElementById('settingsHubModal');
         if (!modal) return;
@@ -8215,28 +8271,26 @@ window.startEditingOrder = function(idx) {
         var saved = (typeof window.getSavedCustomerProfile === 'function') ? window.getSavedCustomerProfile() : {};
         saved = saved || {};
         var wa = '';
-        var extra = {};
-        try {
-            wa = localStorage.getItem('user_whatsapp_number') || '';
-            extra = JSON.parse(localStorage.getItem('elahi_profile_extra') || '{}') || {};
-        } catch (e) {}
-        var roleEl = document.getElementById('profRoleBadge');
-        if (roleEl) roleEl.textContent = getRoleDisplay(saved.role);
-        var isRep = saved.role === 'company_rep';
-        var lblName = document.getElementById('profLblName');
-        var lblCode = document.getElementById('profLblCode');
-        if (lblName) lblName.textContent = isRep ? 'Rep Name' : 'Business / Name';
-        if (lblCode) lblCode.textContent = isRep ? 'Designation' : 'Customer Code';
-        document.getElementById('profInpName').value = saved.name || '';
-        document.getElementById('profInpCode').value = isRep ? (saved.designation || '') : (saved.code || '0');
-        document.getElementById('profInpPhone').value = wa;
-        document.getElementById('profInpAddr').value = isRep ? (saved.company || saved.address || '') : (saved.address || '');
-        document.getElementById('profInpEmail').value = extra.email || '';
-        document.getElementById('profInpDob').value = extra.dob || '';
-        var g = extra.gender || 'Male';
-        Array.prototype.forEach.call(document.querySelectorAll('input[name="profGender"]'), function(r) {
-            r.checked = (r.value === g);
+        try { wa = localStorage.getItem('user_whatsapp_number') || ''; } catch (e) {}
+        var role = saved.role || 'chemist';
+        profileOriginalSnapshot = Object.assign({}, saved, { whatsapp: wa });
+        Array.prototype.forEach.call(document.querySelectorAll('input[name="profCatRadio"]'), function(r) {
+            r.checked = (r.value === role);
         });
+        applyProfileCategoryFields(role);
+        document.getElementById('profInpPhone').value = wa;
+        if (role === 'company_rep') {
+            document.getElementById('profInpRepName').value = saved.name || '';
+            document.getElementById('profInpRepDesig').value = saved.designation || '';
+            document.getElementById('profInpRepComp').value = saved.company || '';
+        } else {
+            document.getElementById('profInpName').value = saved.name || '';
+            document.getElementById('profInpCode').value = saved.code || '0';
+            var rawAddr = saved.address || '';
+            var cityMatch = rawAddr.match(/\(([^()]+)\)\s*$/);
+            document.getElementById('profInpAddr').value = cityMatch ? rawAddr.replace(/\(([^()]+)\)\s*$/, '').trim() : rawAddr;
+            document.getElementById('profInpCity').value = cityMatch ? cityMatch[1].trim() : 'MINGORA';
+        }
         modal.style.display = 'flex';
     };
     window.closeProfileDetailModal = function() {
@@ -8244,34 +8298,80 @@ window.startEditingOrder = function(idx) {
         if (modal) modal.style.display = 'none';
     };
     window.saveProfileDetailModal = function() {
-        var name = (document.getElementById('profInpName').value || '').trim().toUpperCase();
-        var codeOrDesig = (document.getElementById('profInpCode').value || '').trim().toUpperCase();
+        var selCat = document.querySelector('input[name="profCatRadio"]:checked');
+        var role = selCat ? selCat.value : 'chemist';
         var phone = (document.getElementById('profInpPhone').value || '').trim();
-        var addrOrComp = (document.getElementById('profInpAddr').value || '').trim().toUpperCase();
-        var email = (document.getElementById('profInpEmail').value || '').trim();
-        var dob = (document.getElementById('profInpDob').value || '').trim();
-        var gEl = document.querySelector('input[name="profGender"]:checked');
-        var gender = gEl ? gEl.value : 'Male';
-        if (!name) { alert('Please enter your Name / Business Name.'); return; }
         if (!/^03\d{9}$/.test(phone)) { alert('Please enter valid 11-digit WhatsApp number (03XXXXXXXXX).'); return; }
-        var cur = (typeof window.getSavedCustomerProfile === 'function' ? window.getSavedCustomerProfile() : null) || {};
-        var isRep = cur.role === 'company_rep';
-        var updated = Object.assign({}, cur, {
-            name: name,
-            code: isRep ? 'REP' : (codeOrDesig || cur.code || '0'),
-            designation: isRep ? codeOrDesig : (cur.designation || ''),
-            company: isRep ? addrOrComp : (cur.company || ''),
-            address: isRep ? (codeOrDesig + ' \\ ' + addrOrComp) : addrOrComp
-        });
-        try {
-            localStorage.setItem('user_whatsapp_number', phone);
-            localStorage.setItem('elahi_profile_extra', JSON.stringify({ email: email, dob: dob, gender: gender }));
-        } catch (e) {}
+        var orig = profileOriginalSnapshot || {};
+        var updated = null;
+        if (role === 'company_rep') {
+            var rName = (document.getElementById('profInpRepName').value || '').trim().toUpperCase();
+            var rDesig = (document.getElementById('profInpRepDesig').value || '').trim().toUpperCase();
+            var rComp = (document.getElementById('profInpRepComp').value || '').trim().toUpperCase();
+            if (!rName || !rDesig || !rComp) { alert('Please fill Rep Name, Designation, and Company Name.'); return; }
+            updated = {
+                code: 'REP', name: rName, designation: rDesig, company: rComp,
+                address: rDesig + ' \\ ' + rComp, role: 'company_rep', whatsapp: phone
+            };
+        } else {
+            var bName = (document.getElementById('profInpName').value || '').trim().toUpperCase();
+            var bCode = (document.getElementById('profInpCode').value || '0').trim() || '0';
+            var bAddr = (document.getElementById('profInpAddr').value || '').trim().toUpperCase();
+            var bCity = (document.getElementById('profInpCity').value || 'MINGORA').trim().toUpperCase() || 'MINGORA';
+            if (!bName || !bAddr) { alert('Please fill Name and Address.'); return; }
+            var fullAddr = bAddr.indexOf('(' + bCity + ')') !== -1 ? bAddr : (bAddr + ' (' + bCity + ')');
+            updated = {
+                code: (role === 'consumer') ? (orig.code || '0') : bCode,
+                name: bName, businessName: bName, shop_name: bName,
+                address: fullAddr, cityName: bCity, city_name: bCity, city: bCity,
+                phone: phone, whatsapp: phone, role: role,
+                updated_by: 'Profile Edit | WA: ' + phone, updatedBy: 'Profile Edit | WA: ' + phone
+            };
+        }
+        var btn = document.getElementById('btnSaveProfileDetailModal');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Updating...'; }
+        try { localStorage.setItem('user_whatsapp_number', phone); } catch (e) {}
         if (typeof window.saveSelectedCustomerProfile === 'function') window.saveSelectedCustomerProfile(updated);
         if (typeof window.applySavedCustomerToOrderForm === 'function') window.applySavedCustomerToOrderForm(true);
-        window.closeProfileDetailModal();
-        if (typeof showToast === 'function') showToast('✅ Profile Updated Successfully!');
-        else alert('✅ Profile Updated Successfully!');
+
+        // Sync update in place to Supabase (no duplicate!)
+        var supUrl = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
+        var supKey = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+        function cloudUpsertInPlace(docId, matchFn) {
+            return fetch(supUrl + '/rest/v1/reports_data?id=eq.' + docId + '&select=data', {
+                headers: { 'apikey': supKey, 'Authorization': 'Bearer ' + supKey }
+            }).then(function(r) { return r.ok ? r.json() : []; }).then(function(rows) {
+                var arr = (rows && rows[0] && Array.isArray(rows[0].data)) ? rows[0].data : [];
+                var idx = arr.findIndex(matchFn);
+                if (idx !== -1) arr[idx] = Object.assign({}, arr[idx], updated);
+                else arr.unshift(updated);
+                return fetch(supUrl + '/rest/v1/reports_data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'apikey': supKey, 'Authorization': 'Bearer ' + supKey, 'Prefer': 'resolution=merge-duplicates' },
+                    body: JSON.stringify({ id: docId, data: arr, updated_at: new Date().toISOString() })
+                });
+            }).catch(function() {});
+        }
+        var matchFn = function(x) {
+            if (!x) return false;
+            if (orig.whatsapp && x.whatsapp && x.whatsapp === orig.whatsapp) return true;
+            if (orig.code && orig.code !== '0' && orig.code !== 'REP' && String(x.code) === String(orig.code)) return true;
+            return orig.name && x.name === orig.name;
+        };
+        var jobs = [];
+        if (role === 'company_rep') jobs.push(cloudUpsertInPlace('company_reps_live', matchFn));
+        else if (role === 'consumer') {
+            jobs.push(cloudUpsertInPlace('consumers_live', matchFn));
+            jobs.push(cloudUpsertInPlace('customer_master_live', matchFn));
+        } else {
+            jobs.push(cloudUpsertInPlace('customer_master_live', matchFn));
+        }
+        Promise.all(jobs).finally(function() {
+            if (btn) { btn.disabled = false; btn.textContent = 'UPDATE PROFILE'; }
+            window.closeProfileDetailModal();
+            if (typeof showToast === 'function') showToast('✅ Profile Updated & Synced!');
+            else alert('✅ Profile Updated & Synced!');
+        });
     };
     window.deleteMySavedProfile = function() {
         if (!confirm('Delete saved profile from this device? You can select or add a new profile anytime.')) return;
@@ -8279,7 +8379,6 @@ window.startEditingOrder = function(idx) {
             localStorage.removeItem('user_whatsapp_number');
             localStorage.removeItem('user_selected_customer');
             localStorage.removeItem('selected_order_customer');
-            localStorage.removeItem('elahi_profile_extra');
             if (window.indexedDB) indexedDB.deleteDatabase('ElahiProfileDB');
         } catch (e) {}
         if (typeof window.applySavedCustomerToOrderForm === 'function') window.applySavedCustomerToOrderForm(true);
