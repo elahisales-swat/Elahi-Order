@@ -595,7 +595,11 @@ try {
   }
   #sabRow > *:nth-child(2):nth-last-child(2),
   #sabRow > #btnOpenSettingsDrawer ~ *:nth-child(3):nth-last-child(2),
-  #sabRow > [data-is-sab-mid="1"] {
+  #sabRow > [data-is-sab-mid="1"],
+  #sabRow > [data-is-sab-hidden="1"],
+  .elahi-bar {
+    display: none !important;
+  }
     display: none !important;
   }
   .mini-cart-bar {
@@ -7883,14 +7887,15 @@ window.startEditingOrder = function(idx) {
         if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
-            sabRow.style.gap = '6px';
+            sabRow.style.gap = '8px';
+            sabRow.style.padding = '3px 8px';
             if (!document.getElementById('btnOpenSettingsDrawer')) {
                 var setBtn = document.createElement('button');
                 setBtn.id = 'btnOpenSettingsDrawer';
                 setBtn.type = 'button';
-                setBtn.title = 'Menu & Profile Settings';
-                setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:30px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
+                setBtn.title = 'Menu & Settings';
+                setBtn.setAttribute('aria-label', 'Menu & Settings');
+                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
                 setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
                 setBtn.onclick = function() {
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
@@ -7898,16 +7903,36 @@ window.startEditingOrder = function(idx) {
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
             Array.prototype.forEach.call(sabRow.children, function(ch) {
-                if (ch.id === 'btnOpenSettingsDrawer') return;
+                if (ch.id === 'btnOpenSettingsDrawer' || ch.id === 'productCount') return;
                 var txt = (ch.textContent || '').toUpperCase();
-                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1 || ch.dataset.isSabMid === '1') {
+                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1) {
                     ch.dataset.isSabMid = '1';
-                    ch.style.setProperty('display', 'none', 'important');
-                    return;
+                } else if (txt.indexOf('BON') !== -1 || txt.indexOf('INFO') !== -1) {
+                    ch.dataset.isSabBon = '1';
+                } else if (txt.indexOf('HISTORY') !== -1) {
+                    ch.dataset.isSabHist = '1';
                 }
-                ch.style.flex = '1 1 0';
-                ch.style.minWidth = '0';
+                ch.dataset.isSabHidden = '1';
+                ch.style.setProperty('display', 'none', 'important');
             });
+            var prodCnt = document.getElementById('productCount');
+            if (prodCnt) {
+                if (prodCnt.parentElement !== sabRow) {
+                    sabRow.appendChild(prodCnt);
+                }
+                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
+                // Hide trailing "900 PRODUCTS" count element/text
+                Array.prototype.forEach.call(prodCnt.children, function(c) {
+                    if (/\bPRODUCTS?\b/i.test(c.textContent || '')) {
+                        c.style.display = 'none';
+                    }
+                });
+                Array.prototype.forEach.call(prodCnt.childNodes, function(n) {
+                    if (n.nodeType === 3 && /\bPRODUCTS?\b/i.test(n.textContent || '')) {
+                        n.textContent = '';
+                    }
+                });
+            }
         }
         var cf = document.getElementById('companyFilter');
         if (btnAll) btnAll.classList.add('active');
@@ -7933,14 +7958,15 @@ window.startEditingOrder = function(idx) {
         if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
-            sabRow.style.gap = '6px';
+            sabRow.style.gap = '8px';
+            sabRow.style.padding = '3px 8px';
             if (!document.getElementById('btnOpenSettingsDrawer')) {
                 var setBtn = document.createElement('button');
                 setBtn.id = 'btnOpenSettingsDrawer';
                 setBtn.type = 'button';
-                setBtn.title = 'Menu & Profile Settings';
-                setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:30px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
+                setBtn.title = 'Menu & Settings';
+                setBtn.setAttribute('aria-label', 'Menu & Settings');
+                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
                 setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
                 setBtn.onclick = function() {
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
@@ -7948,16 +7974,36 @@ window.startEditingOrder = function(idx) {
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
             Array.prototype.forEach.call(sabRow.children, function(ch) {
-                if (ch.id === 'btnOpenSettingsDrawer') return;
+                if (ch.id === 'btnOpenSettingsDrawer' || ch.id === 'productCount') return;
                 var txt = (ch.textContent || '').toUpperCase();
-                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1 || ch.dataset.isSabMid === '1') {
+                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1) {
                     ch.dataset.isSabMid = '1';
-                    ch.style.setProperty('display', 'none', 'important');
-                    return;
+                } else if (txt.indexOf('BON') !== -1 || txt.indexOf('INFO') !== -1) {
+                    ch.dataset.isSabBon = '1';
+                } else if (txt.indexOf('HISTORY') !== -1) {
+                    ch.dataset.isSabHist = '1';
                 }
-                ch.style.flex = '1 1 0';
-                ch.style.minWidth = '0';
+                ch.dataset.isSabHidden = '1';
+                ch.style.setProperty('display', 'none', 'important');
             });
+            var prodCnt = document.getElementById('productCount');
+            if (prodCnt) {
+                if (prodCnt.parentElement !== sabRow) {
+                    sabRow.appendChild(prodCnt);
+                }
+                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
+                // Hide trailing "900 PRODUCTS" count element/text
+                Array.prototype.forEach.call(prodCnt.children, function(c) {
+                    if (/\bPRODUCTS?\b/i.test(c.textContent || '')) {
+                        c.style.display = 'none';
+                    }
+                });
+                Array.prototype.forEach.call(prodCnt.childNodes, function(n) {
+                    if (n.nodeType === 3 && /\bPRODUCTS?\b/i.test(n.textContent || '')) {
+                        n.textContent = '';
+                    }
+                });
+            }
         }
         var cf = document.getElementById('companyFilter');
         var btnAll = document.getElementById('btnFixedAllCompanies');
@@ -8124,14 +8170,15 @@ window.startEditingOrder = function(idx) {
         if (sabRow) {
             sabRow.style.display = 'flex';
             sabRow.style.alignItems = 'center';
-            sabRow.style.gap = '6px';
+            sabRow.style.gap = '8px';
+            sabRow.style.padding = '3px 8px';
             if (!document.getElementById('btnOpenSettingsDrawer')) {
                 var setBtn = document.createElement('button');
                 setBtn.id = 'btnOpenSettingsDrawer';
                 setBtn.type = 'button';
-                setBtn.title = 'Menu & Profile Settings';
-                setBtn.setAttribute('aria-label', 'Menu & Profile Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:30px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
+                setBtn.title = 'Menu & Settings';
+                setBtn.setAttribute('aria-label', 'Menu & Settings');
+                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
                 setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
                 setBtn.onclick = function() {
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
@@ -8139,16 +8186,36 @@ window.startEditingOrder = function(idx) {
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
             }
             Array.prototype.forEach.call(sabRow.children, function(ch) {
-                if (ch.id === 'btnOpenSettingsDrawer') return;
+                if (ch.id === 'btnOpenSettingsDrawer' || ch.id === 'productCount') return;
                 var txt = (ch.textContent || '').toUpperCase();
-                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1 || ch.dataset.isSabMid === '1') {
+                if (txt.indexOf('ALL COMPANIES') !== -1 || txt.indexOf('CLICK FOR ITEMS') !== -1) {
                     ch.dataset.isSabMid = '1';
-                    ch.style.setProperty('display', 'none', 'important');
-                    return;
+                } else if (txt.indexOf('BON') !== -1 || txt.indexOf('INFO') !== -1) {
+                    ch.dataset.isSabBon = '1';
+                } else if (txt.indexOf('HISTORY') !== -1) {
+                    ch.dataset.isSabHist = '1';
                 }
-                ch.style.flex = '1 1 0';
-                ch.style.minWidth = '0';
+                ch.dataset.isSabHidden = '1';
+                ch.style.setProperty('display', 'none', 'important');
             });
+            var prodCnt = document.getElementById('productCount');
+            if (prodCnt) {
+                if (prodCnt.parentElement !== sabRow) {
+                    sabRow.appendChild(prodCnt);
+                }
+                prodCnt.style.cssText = 'margin:0 !important;padding:0 !important;flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:4px;overflow:hidden;';
+                // Hide trailing "900 PRODUCTS" count element/text
+                Array.prototype.forEach.call(prodCnt.children, function(c) {
+                    if (/\bPRODUCTS?\b/i.test(c.textContent || '')) {
+                        c.style.display = 'none';
+                    }
+                });
+                Array.prototype.forEach.call(prodCnt.childNodes, function(n) {
+                    if (n.nodeType === 3 && /\bPRODUCTS?\b/i.test(n.textContent || '')) {
+                        n.textContent = '';
+                    }
+                });
+            }
         }
         var cf = document.getElementById('companyFilter');
         if (cf) {
@@ -8243,37 +8310,70 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof openHistoryModal==='function')openHistoryModal();">
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();var hb=document.querySelector('#sabRow > [data-is-sab-hist=\'1\']');if(hb){hb.click();}else if(typeof openHistoryModal==='function'){openHistoryModal();}">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="elahi-set-ico" style="background:#EFF6FF;color:#1D4ED8;">📊</div>
+        <div class="elahi-set-ico" style="background:#EFF6FF;color:#1D4ED8;">📦</div>
         <div>
-          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Reports &amp; Order History</div>
-          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">View submitted orders &amp; status</div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Order History</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">View submitted orders &amp; ERP status</div>
         </div>
       </div>
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof window.eToggle==='function')window.eToggle('warn');">
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof switchAppMode==='function')switchAppMode('intimation');if(typeof switchIntimSubTab==='function')switchIntimSubTab('history');">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="elahi-set-ico" style="background:#FEF3C7;color:#D97706;">🔔</div>
+        <div class="elahi-set-ico" style="background:#FEF2F2;color:#DC2626;">📋</div>
         <div>
-          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Notifications &amp; Notices</div>
-          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Offers, broadcasts &amp; announcements</div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Ret &amp; Exp History</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Track expiry &amp; return intimations</div>
         </div>
       </div>
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="if(typeof showToast==='function')showToast('🔐 Biometric & App Lock coming in next update!');else alert('🔐 Biometric & App Lock coming soon!');">
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();var bb=document.querySelector('#sabRow > [data-is-sab-bon=\'1\']');if(bb){bb.click();}">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="elahi-set-ico" style="background:#F1F5F9;color:#475569;">🔐</div>
+        <div class="elahi-set-ico" style="background:#FFF7ED;color:#C2410C;">🎁</div>
         <div>
-          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Biometric &amp; Security</div>
-          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Fingerprint / PIN app protection</div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Schemes &amp; Bonus</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Company bonus slabs &amp; scheme info</div>
         </div>
       </div>
-      <span style="background:#E2E8F0;color:#475569;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">SOON</span>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof window.eToggle==='function')window.eToggle('warning_info');">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="elahi-set-ico" style="background:#FEF3C7;color:#D97706;">⚠️</div>
+        <div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Important Notice</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Terms, policies &amp; announcements</div>
+        </div>
+      </div>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof window.eToggle==='function')window.eToggle('refresh');">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="elahi-set-ico" style="background:#ECFDF5;color:#047857;">🔄</div>
+        <div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Refresh Data</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Sync latest products, rates &amp; customers</div>
+        </div>
+      </div>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+    </div>
+
+    <div class="elahi-set-row" onclick="closeSettingsHubModal();if(typeof window.smartInstallOrUpdateApk==='function')window.smartInstallOrUpdateApk();">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="elahi-set-ico" style="background:#EEF2FF;color:#4338CA;">📲</div>
+        <div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;" id="setRowInstallTitle">Install App / Check Update</div>
+          <div style="font-size:0.71rem;color:#64748B;font-weight:600;" id="setRowInstallSub">Download latest Android APK or check updates</div>
+        </div>
+      </div>
+      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
   </div>
 </div>
@@ -8461,6 +8561,11 @@ window.startEditingOrder = function(idx) {
         if (bName) bName.textContent = (saved && saved.name) ? saved.name : 'Setup Required';
         if (bWa) bWa.textContent = wa ? ('WhatsApp: ' + wa) : 'No WhatsApp saved';
         if (sub) sub.textContent = (saved && saved.name) ? (saved.name + (wa ? ' • ' + wa : '')) : 'Tap to view or setup profile';
+        var instTitle = document.getElementById('setRowInstallTitle');
+        var instSub = document.getElementById('setRowInstallSub');
+        var isApk = window.location.protocol === 'file:';
+        if (instTitle) instTitle.textContent = isApk ? 'App Installed ✓ (Check Update)' : 'Install Android App';
+        if (instSub) instSub.textContent = isApk ? ('Installed v' + (window.ELAHI_APP_VERSION_NAME || '3.8') + ' • Tap to check cloud updates') : 'Download & install latest Android APK';
         modal.style.display = 'flex';
     };
     window.closeSettingsHubModal = function() {
