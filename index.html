@@ -3039,7 +3039,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 29;
+window.ELAHI_APP_VERSION_CODE = 30;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -7904,7 +7904,8 @@ window.startEditingOrder = function(idx) {
                 setBtn.setAttribute('aria-label', 'Menu & Settings');
                 setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
                 setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
-                setBtn.onclick = function() {
+                setBtn.onclick = function(e) {
+                    if (e) e.stopPropagation();
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
                 };
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
@@ -7994,7 +7995,8 @@ window.startEditingOrder = function(idx) {
                 setBtn.setAttribute('aria-label', 'Menu & Settings');
                 setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
                 setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
-                setBtn.onclick = function() {
+                setBtn.onclick = function(e) {
+                    if (e) e.stopPropagation();
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
                 };
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
@@ -8278,7 +8280,8 @@ window.startEditingOrder = function(idx) {
                 setBtn.setAttribute('aria-label', 'Menu & Settings');
                 setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
                 setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
-                setBtn.onclick = function() {
+                setBtn.onclick = function(e) {
+                    if (e) e.stopPropagation();
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
                 };
                 sabRow.insertBefore(setBtn, sabRow.firstChild);
