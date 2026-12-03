@@ -3039,7 +3039,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 32;
+window.ELAHI_APP_VERSION_CODE = 33;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -3233,15 +3233,26 @@ window.doRefresh = function() {
                 refreshBtn.disabled = false;
                 refreshBtn.textContent = '🔄 UPDATE';
             }
+            if (refreshStatus) refreshStatus.classList.remove('loading');
+            var epRef = document.getElementById('ePopRefresh');
+            if (epRef) epRef.classList.remove('open');
+            if (typeof window.closeAll === 'function') window.closeAll();
             window.showCloudAppUpdateModal(pendingAppUpdate);
             return;
         }
-        if (refreshMsg) refreshMsg.textContent = '✅ App (v' + window.ELAHI_APP_VERSION_NAME + '), Data & Settings Updated! Reloading...';
-        if (refreshBtn) refreshBtn.textContent = '✅';
-        
+        if (refreshMsg) refreshMsg.textContent = '✅ App (v' + window.ELAHI_APP_VERSION_NAME + '), Data & Settings Updated!';
+        if (refreshBtn) {
+            refreshBtn.disabled = false;
+            refreshBtn.textContent = '✅';
+        }
         setTimeout(function() {
-            location.reload();
-        }, 700);
+            if (refreshStatus) refreshStatus.classList.remove('loading');
+            if (refreshBtn) refreshBtn.textContent = '🔃 UPDATE';
+            var epRef = document.getElementById('ePopRefresh');
+            if (epRef) epRef.classList.remove('open');
+            if (typeof window.closeAll === 'function') window.closeAll();
+            setTimeout(function() { location.reload(); }, 180);
+        }, 800);
     })
     .catch(function(error) {
         console.error("Sync error:", error);
@@ -7511,7 +7522,7 @@ window.startEditingOrder = function(idx) {
 })();
 </script>
 
-<!-- ===================== BANKING-STYLE NOTIFICATION PERMISSION MODAL ===================== -->
+<!-- ===================== NOTIFICATION PERMISSION MODAL ===================== -->
 <div id="elahiNotifPermModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:27000;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);">
   <div style="background:#FFFFFF;width:100%;max-width:360px;border-radius:18px;overflow:hidden;box-shadow:0 14px 36px rgba(0,0,0,0.35);text-align:center;">
     <div style="background:linear-gradient(135deg,#00875A,#006644);padding:18px 16px;color:white;">
@@ -7520,8 +7531,8 @@ window.startEditingOrder = function(idx) {
       <div style="font-size:0.74rem;opacity:0.92;margin-top:3px;">Instant Mobile Notifications</div>
     </div>
     <div style="padding:16px;">
-      <div style="font-size:0.82rem;color:#334155;line-height:1.5;font-weight:600;margin-bottom:14px;">
-        Apne mobile par <b>New Offers, Rate Updates, Order Dispatch</b> aur <b>Elahi Enterprises</b> ke zaroori paighamat barwaqt hasil karne ke liye Notifications ON karein (bilkul banking app ki tarah).
+      <div style="font-size:0.82rem;color:#334155;line-height:1.55;font-weight:600;margin-bottom:14px;">
+        Turn on notifications to receive instant updates on <b>New Offers, Rate Changes, Order Dispatch</b>, and important announcements from <b>Elahi Enterprises</b> directly on your phone.
       </div>
       <button type="button" onclick="enableElahiNotificationsNow()" style="width:100%;padding:12px;border:none;border-radius:10px;background:#00875A;color:white;font-size:0.9rem;font-weight:900;cursor:pointer;margin-bottom:8px;box-shadow:0 4px 10px rgba(0,135,90,0.3);">🔔 Allow Notifications</button>
       <button type="button" onclick="dismissElahiNotifPrompt()" style="width:100%;padding:9px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;color:#64748B;font-size:0.8rem;font-weight:700;cursor:pointer;">Not Now</button>
