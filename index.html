@@ -2145,6 +2145,49 @@ try {
   padding: 13px 15px 15px;
   box-shadow: 0 -4px 20px rgba(0,0,0,0.22);
 }
+#ePopRefresh {
+  top: 50%;
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 24px);
+  max-width: 420px;
+  border-radius: 20px;
+  animation: none;
+}
+#ePopRefresh .ep-refresh {
+  border-radius: 20px;
+  border: 2px solid #60A5FA;
+  padding: 20px 18px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.45), 0 0 0 100vmax rgba(15,23,42,0.58);
+}
+#ePopRefresh .ep-ico {
+  width: 52px;
+  height: 52px;
+  font-size: 1.65rem;
+}
+#ePopRefresh .ep-title {
+  font-size: 1.08rem;
+  letter-spacing: 0.4px;
+}
+#ePopRefresh .ep-sub {
+  direction: ltr;
+  text-align: left;
+  font-family: inherit;
+  font-size: 0.86rem;
+  color: rgba(255,255,255,0.92);
+  line-height: 1.45;
+  margin-top: 3px;
+}
+#ePopRefresh .ep-msg {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+#ePopRefresh .ep-btn {
+  padding: 10px 14px;
+  font-size: 1rem;
+}
 /* Save panel */
 .ep-save {
   background: linear-gradient(135deg,#004d2e,#00875A);
@@ -2583,14 +2626,14 @@ try {
       <div class="ep-spinner" id="eRefreshSpinner"></div>
       <span class="ep-msg" id="eRefreshMsg"></span>
     </div>
-    <div id="eRefreshOfflineBox" style="display:none;margin-top:10px;background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:12px;padding:11px 12px;text-align:left;">
-      <div style="font-size:0.84rem;font-weight:900;color:#92400E;margin-bottom:4px;">📶 Internet Connection Required</div>
-      <div style="font-size:0.76rem;color:#78350F;font-weight:600;line-height:1.45;margin-bottom:10px;">
+    <div id="eRefreshOfflineBox" style="display:none;margin-top:14px;background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:14px;padding:14px;text-align:left;">
+      <div style="font-size:0.96rem;font-weight:900;color:#92400E;margin-bottom:5px;">📶 Internet Connection Required</div>
+      <div style="font-size:0.86rem;color:#78350F;font-weight:600;line-height:1.5;margin-bottom:12px;">
         Internet is required to refresh data. Please turn on your <b>Wi-Fi</b> or <b>Mobile Data</b>, then tap <b>Retry</b>.
       </div>
-      <div style="display:flex;gap:8px;">
-        <button type="button" onclick="window.doRefresh()" style="flex:1;padding:9px 10px;border:none;border-radius:9px;background:#00875A;color:#FFFFFF;font-size:0.82rem;font-weight:900;cursor:pointer;">🔄 Retry</button>
-        <button type="button" onclick="window.cancelRefreshPopup()" style="flex:1;padding:9px 10px;border:1.5px solid #CBD5E1;border-radius:9px;background:#FFFFFF;color:#334155;font-size:0.82rem;font-weight:800;cursor:pointer;">Cancel</button>
+      <div style="display:flex;gap:10px;">
+        <button type="button" onclick="window.doRefresh()" style="flex:1;padding:11px 12px;border:none;border-radius:10px;background:#00875A;color:#FFFFFF;font-size:0.9rem;font-weight:900;cursor:pointer;">🔄 Retry</button>
+        <button type="button" onclick="window.cancelRefreshPopup()" style="flex:1;padding:11px 12px;border:1.5px solid #CBD5E1;border-radius:10px;background:#FFFFFF;color:#334155;font-size:0.9rem;font-weight:800;cursor:pointer;">Cancel</button>
       </div>
     </div>
   </div>
@@ -3046,7 +3089,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 34;
+window.ELAHI_APP_VERSION_CODE = 35;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
