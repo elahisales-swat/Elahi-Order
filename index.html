@@ -626,8 +626,8 @@ try {
     user-select: none;
     overflow: hidden;
   }
-  body.keyboard-open .mini-cart-bar {
-    display: none !important;
+  body.keyboard-open .mini-cart-bar.show {
+    display: flex !important;
   }
   .mini-cart-bar.show { display: flex; }
   .mini-cart-bar.dragging { cursor: grabbing; box-shadow: 0 8px 24px rgba(0,0,0,0.65); opacity: 0.96; transform: translateX(-50%) scale(1.01); }
@@ -3335,6 +3335,13 @@ window.doRefresh = function() {
           <label style="font-size:0.72rem; font-weight:700; color:#475569; display:block; margin-bottom:2px;">City *</label>
           <input type="text" id="txtFirstLaunchConsCity" value="MINGORA" placeholder="e.g. MINGORA" style="width:100%; padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:0.9rem; font-weight:700; text-transform:uppercase; outline:none;">
         </div>
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:7px 9px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+            <span style="font-size:0.72rem; font-weight:800; color:#1E3A8A;">📍 GPS LOCATION</span>
+            <button type="button" onclick="captureGenericGps('lblConsGpsBtn','consGpsText','_consGpsLatLng')" style="background:#0284c7; color:white; border:none; padding:4px 9px; border-radius:6px; font-size:0.72rem; font-weight:800; cursor:pointer;">🎯 <span id="lblConsGpsBtn">Capture GPS</span></button>
+          </div>
+          <div id="consGpsText" style="font-size:0.7rem; color:#64748B; font-family:monospace; font-weight:700;">Lat: 0.000000 • Lng: 0.000000</div>
+        </div>
         <div id="firstLaunchConsWarn" style="display:none; color:#d32f2f; font-size:0.72rem; font-weight:700; text-align:center;">
           ⚠️ Please enter Business/Full Name and Address
         </div>
@@ -4525,6 +4532,7 @@ window.doRefresh = function() {
             var waNum = (waInput ? waInput.value.trim() : '') || localStorage.getItem('user_whatsapp_number') || '';
             var orig = editingConsOriginal;
             var fullAddr = cAddr.indexOf('(' + cCity + ')') !== -1 ? cAddr : (cAddr + ' (' + cCity + ')');
+            var cGps = window._consGpsLatLng || {};
             var newCons = {
                 code: (orig && orig.code) ? orig.code : '0',
                 name: cName,
@@ -4536,6 +4544,8 @@ window.doRefresh = function() {
                 city: cCity,
                 phone: waNum,
                 whatsapp: waNum,
+                latitude: cGps.lat || (orig && orig.latitude) || 0,
+                longitude: cGps.lng || (orig && orig.longitude) || 0,
                 role: 'consumer',
                 updated_by: (orig ? 'Consumer App (Edited) | WA: ' : 'Consumer App | WA: ') + waNum,
                 updatedBy: (orig ? 'Consumer App (Edited) | WA: ' : 'Consumer App | WA: ') + waNum
@@ -7911,20 +7921,29 @@ window.startEditingOrder = function(idx) {
                             var net = p ? (parseFloat(p.net || p.price || 0) || 0) : 0;
                             var line = q * net;
                             sum += line;
-                            html += '<div class="cart-item" data-code="' + code + '">' +
-                                '<div class="ci-info"><span class="ci-code">' + code + '</span><span class="ci-name">' + name + '</span>' +
-                                '<span class="ci-line">Rs.' + net.toFixed(2) + ' × ' + q + ' = <strong>Rs.' + line.toFixed(2) + '</strong></span></div>' +
-                                '<div class="ci-ctrl">' +
-                                '<button type="button" class="ci-btn" onclick="window._elahiCartAdj(\'' + code + '\',-1)">−</button>' +
-                                '<span class="ci-qty-num">' + q + '</span>' +
-                                '<button type="button" class="ci-btn" onclick="window._elahiCartAdj(\'' + code + '\',1)">+</button>' +
-                                '<button type="button" class="ci-del" onclick="window._elahiCartAdj(\'' + code + '\',0)">🗑️</button>' +
+                            html += '<div class="cart-item" data-code="' + code + '" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #E2E8F0;background:#FFFFFF;">' +
+                                '<div style="min-width:0;flex:1;">' +
+                                  '<span class="ci-code" style="display:inline-block;background:#DCFCE7;color:#047857;font-size:0.68rem;font-weight:800;padding:1px 6px;border-radius:4px;font-family:monospace;margin-bottom:2px;">' + code + '</span>' +
+                                  '<div class="ci-name" style="font-size:0.84rem;font-weight:800;color:#0F172A;line-height:1.25;">' + name + '</div>' +
+                                  '<div class="ci-line" style="font-size:0.74rem;color:#64748B;margin-top:2px;">Rs.' + net.toFixed(2) + ' × ' + q + ' = <strong style="color:#047857;">Rs.' + line.toFixed(2) + '</strong></div>' +
+                                '</div>' +
+                                '<div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">' +
+                                  '<div style="display:flex;align-items:center;border:1.5px solid #00875A;border-radius:8px;overflow:hidden;height:34px;background:#FFFFFF;">' +
+                                    '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',-1)" style="width:30px;height:100%;border:none;background:#9CA3AF;color:#FFFFFF;font-size:1rem;font-weight:900;cursor:pointer;">−</button>' +
+                                    '<span class="ci-qty-num" style="min-width:34px;text-align:center;font-size:0.86rem;font-weight:900;color:#0F172A;">' + q + '</span>' +
+                                    '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',1)" style="width:30px;height:100%;border:none;background:#FFFFFF;color:#D32F2F;font-size:1rem;font-weight:900;cursor:pointer;border-left:1px solid #E2E8F0;">+</button>' +
+                                  '</div>' +
+                                  '<button type="button" onclick="window._elahiCartAdj(\'' + code + '\',0)" style="width:30px;height:32px;border:none;border-radius:7px;background:#EF4444;color:#FFFFFF;font-size:0.85rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">🗑️</button>' +
                                 '</div></div>';
                         });
                         if (html) {
                             cb.innerHTML = html;
-                            var totEl = document.getElementById('cartTotal') || document.querySelector('#cartPanel .cart-total-val');
-                            if (totEl) totEl.textContent = 'Rs. ' + sum.toFixed(2);
+                            var totBox = document.getElementById('cartTotalBox');
+                            var totAmt = document.getElementById('cartTotalAmt');
+                            var subBox = document.getElementById('cartSubmitBox');
+                            if (totBox) totBox.style.display = 'flex';
+                            if (totAmt) totAmt.textContent = 'Rs. ' + sum.toFixed(2);
+                            if (subBox) subBox.style.display = 'block';
                             var orderSec = document.getElementById('orderFormSection');
                             if (orderSec) orderSec.style.display = 'block';
                         }
@@ -8203,20 +8222,43 @@ window.startEditingOrder = function(idx) {
         <span class="elahi-fl-lbl">City / Area *</span>
         <select id="profInpCity" class="elahi-fl-inp" style="padding:10px 10px;"></select>
       </div>
-      <div id="profChemistLicWrap" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px;margin-bottom:12px;">
-        <div style="font-size:0.7rem;font-weight:900;color:#0F172A;margin-bottom:7px;">Drug License Details (Chemist &amp; Druggist)</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-          <input type="text" id="profLic9" class="elahi-fl-inp" placeholder="Form 9 Lic #" style="padding:7px 9px;font-size:0.78rem;">
-          <input type="text" id="profLic9Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+      <div id="profChemistExtraWrap">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="elahi-fl-wrap">
+            <span class="elahi-fl-lbl">Proprietor Name</span>
+            <input type="text" id="profInpPropName" class="elahi-fl-inp" placeholder="Owner Name">
+          </div>
+          <div class="elahi-fl-wrap">
+            <span class="elahi-fl-lbl">Proprietor CNIC</span>
+            <input type="text" id="profInpCnic" class="elahi-fl-inp" placeholder="15602-1234567-1">
+          </div>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
-          <input type="text" id="profLic10" class="elahi-fl-inp" placeholder="Form 10 Lic #" style="padding:7px 9px;font-size:0.78rem;">
-          <input type="text" id="profLic10Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+        <div class="elahi-fl-wrap">
+          <span class="elahi-fl-lbl">NTN (Optional)</span>
+          <input type="text" id="profInpNtn" class="elahi-fl-inp" placeholder="1234567-8">
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-          <input type="text" id="profLic11" class="elahi-fl-inp" placeholder="Form 11 Lic #" style="padding:7px 9px;font-size:0.78rem;">
-          <input type="text" id="profLic11Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+        <div id="profChemistLicWrap" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:9px;margin-bottom:12px;">
+          <div style="font-size:0.7rem;font-weight:900;color:#0F172A;margin-bottom:7px;">Drug License Details (Chemist &amp; Druggist)</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <input type="text" id="profLic9" class="elahi-fl-inp" placeholder="Form 9 Lic #" style="padding:7px 9px;font-size:0.78rem;">
+            <input type="text" id="profLic9Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+            <input type="text" id="profLic10" class="elahi-fl-inp" placeholder="Form 10 Lic #" style="padding:7px 9px;font-size:0.78rem;">
+            <input type="text" id="profLic10Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <input type="text" id="profLic11" class="elahi-fl-inp" placeholder="Form 11 Lic #" style="padding:7px 9px;font-size:0.78rem;">
+            <input type="text" id="profLic11Exp" class="elahi-fl-inp" placeholder="Exp: dd-mm-yyyy" style="padding:7px 9px;font-size:0.76rem;font-family:monospace;">
+          </div>
         </div>
+      </div>
+      <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:0.72rem;font-weight:900;color:#1E3A8A;">📍 GPS LOCATION</span>
+          <button type="button" onclick="captureGenericGps('lblProfGpsBtn','profGpsText','_profGpsLatLng')" style="background:#0284c7;color:white;border:none;padding:4px 10px;border-radius:7px;font-size:0.72rem;font-weight:800;cursor:pointer;">🎯 <span id="lblProfGpsBtn">Capture GPS</span></button>
+        </div>
+        <div id="profGpsText" style="font-size:0.72rem;color:#64748B;font-family:monospace;font-weight:700;">Lat: 0.000000 • Lng: 0.000000</div>
       </div>
     </div>
 
@@ -8265,11 +8307,31 @@ window.startEditingOrder = function(idx) {
             sel.appendChild(opt);
         });
     }
+    window.captureGenericGps = function(btnLblId, txtId, storeKey) {
+        var btn = document.getElementById(btnLblId);
+        var txt = document.getElementById(txtId);
+        if (!navigator.geolocation) {
+            if (txt) txt.textContent = 'GPS not supported on this device';
+            return;
+        }
+        if (btn) btn.textContent = 'Capturing...';
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            var lat = Number(pos.coords.latitude.toFixed(6));
+            var lng = Number(pos.coords.longitude.toFixed(6));
+            window[storeKey] = { lat: lat, lng: lng };
+            if (txt) txt.textContent = 'Lat: ' + lat.toFixed(6) + ' • Lng: ' + lng.toFixed(6);
+            if (btn) btn.textContent = 'GPS Captured ✓';
+        }, function(err) {
+            if (btn) btn.textContent = 'Retry GPS';
+            if (txt) txt.textContent = 'GPS unavailable (' + (err && err.message ? err.message : 'permission denied') + ')';
+        }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 });
+    };
     function applyProfileCategoryFields(role) {
         var r = role || 'chemist';
         var ccWrap = document.getElementById('profFieldsChemistCons');
         var repWrap = document.getElementById('profFieldsRep');
         var codeWrap = document.getElementById('profCodeWrap');
+        var chemExtra = document.getElementById('profChemistExtraWrap');
         var licWrap = document.getElementById('profChemistLicWrap');
         var lblName = document.getElementById('profLblName');
         var roleEl = document.getElementById('profRoleBadge');
@@ -8280,8 +8342,9 @@ window.startEditingOrder = function(idx) {
         } else {
             if (ccWrap) ccWrap.style.display = 'block';
             if (repWrap) repWrap.style.display = 'none';
-            if (lblName) lblName.textContent = (r === 'consumer') ? 'Consumer / Business Name *' : 'Shop / Chemist Name *';
+            if (lblName) lblName.textContent = (r === 'consumer') ? 'Consumer / Business Name *' : 'Business / Shop / Clinic Name *';
             if (codeWrap) codeWrap.style.display = (r === 'consumer') ? 'none' : 'block';
+            if (chemExtra) chemExtra.style.display = (r === 'chemist') ? 'block' : 'none';
             if (licWrap) licWrap.style.display = (r === 'chemist') ? 'block' : 'none';
         }
     }
@@ -8336,12 +8399,20 @@ window.startEditingOrder = function(idx) {
             document.getElementById('profInpAddr').value = cityMatch ? rawAddr.replace(/\(([^()]+)\)\s*$/, '').trim() : rawAddr;
             populateProfileCities(saved.cityName || saved.city || (cityMatch ? cityMatch[1].trim() : 'MINGORA'));
             var custRec = (window.customers || []).find(function(x) { return x && saved.code && String(x.code) === String(saved.code); }) || saved;
+            document.getElementById('profInpPropName').value = custRec.proprietor || custRec.proprietor_name || '';
+            document.getElementById('profInpCnic').value = custRec.cnic || '';
+            document.getElementById('profInpNtn').value = custRec.ntn || '';
             document.getElementById('profLic9').value = custRec.lic9 || custRec.form9_number || '';
             document.getElementById('profLic9Exp').value = custRec.lic9_exp || custRec.form9_exp || '';
             document.getElementById('profLic10').value = custRec.lic10 || custRec.form10_number || '';
             document.getElementById('profLic10Exp').value = custRec.lic10_exp || custRec.form10_exp || '';
             document.getElementById('profLic11').value = custRec.lic11 || custRec.form11_number || '';
             document.getElementById('profLic11Exp').value = custRec.lic11_exp || custRec.form11_exp || '';
+            var gLat = parseFloat(custRec.latitude || 0) || 0;
+            var gLng = parseFloat(custRec.longitude || 0) || 0;
+            window._profGpsLatLng = { lat: gLat, lng: gLng };
+            var gTxt = document.getElementById('profGpsText');
+            if (gTxt) gTxt.textContent = 'Lat: ' + gLat.toFixed(6) + ' • Lng: ' + gLng.toFixed(6);
         }
         modal.style.display = 'flex';
     };
@@ -8378,10 +8449,16 @@ window.startEditingOrder = function(idx) {
             var l10e = (document.getElementById('profLic10Exp') ? document.getElementById('profLic10Exp').value : '').trim().toUpperCase();
             var l11 = (document.getElementById('profLic11') ? document.getElementById('profLic11').value : '').trim().toUpperCase();
             var l11e = (document.getElementById('profLic11Exp') ? document.getElementById('profLic11Exp').value : '').trim().toUpperCase();
+            var pProp = (document.getElementById('profInpPropName') ? document.getElementById('profInpPropName').value : '').trim().toUpperCase();
+            var pCnic = (document.getElementById('profInpCnic') ? document.getElementById('profInpCnic').value : '').trim().toUpperCase();
+            var pNtn = (document.getElementById('profInpNtn') ? document.getElementById('profInpNtn').value : '').trim().toUpperCase();
+            var pGps = window._profGpsLatLng || {};
             updated = {
                 code: (role === 'consumer') ? (orig.code || '0') : bCode,
                 name: bName, businessName: bName, shop_name: bName,
                 address: fullAddr, cityName: bCity, city_name: bCity, city: bCity,
+                proprietor: pProp, proprietor_name: pProp, cnic: pCnic, ntn: pNtn,
+                latitude: pGps.lat || orig.latitude || 0, longitude: pGps.lng || orig.longitude || 0,
                 phone: phone, whatsapp: phone, role: role,
                 lic9: l9, lic9_exp: l9e, form9_number: l9, form9_exp: l9e,
                 lic10: l10, lic10_exp: l10e, form10_number: l10, form10_exp: l10e,
