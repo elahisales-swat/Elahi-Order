@@ -2535,7 +2535,7 @@ try {
   #firstLaunchWaModal .first-launch-card {
     background: #F4F5F7;
     width: 100%;
-    max-width: 440px;
+    max-width: min(440px, calc(100vw - 20px));
     margin: 0 auto;
     border-radius: 18px;
     overflow: hidden;
@@ -2732,7 +2732,13 @@ if (window.location.protocol === 'file:') {
     }
 } else if (navigator.serviceWorker && typeof navigator.serviceWorker.register === 'function') {
     window.addEventListener('load', function() {
-        navigator.serviceWorker.register('sw.js').then(function(reg) {
+        var swReloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function() {
+            if (swReloaded) return;
+            swReloaded = true;
+            window.location.reload();
+        });
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(reg) {
             // Force checking for updates on page load
             reg.update();
             
@@ -3090,7 +3096,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 38;
+window.ELAHI_APP_VERSION_CODE = 39;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -3364,7 +3370,7 @@ window.doRefresh = function() {
 <div id="firstLaunchWaModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:20000; padding:14px 10px 28px; box-sizing:border-box;">
   <div class="first-launch-card">
     <div class="first-launch-header" style="background:linear-gradient(135deg,#00875A,#006644); padding:12px 16px; text-align:center; color:white; flex-shrink:0; position:relative;">
-      <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup</span>
+      <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup <span style="font-size:0.72rem;opacity:0.85;">(v39)</span></span>
       <span style="font-size:0.72rem; opacity:0.92;">Saved only on your device. Enter WhatsApp &amp; select your category.</span>
       <button id="btnCloseFirstLaunchX" type="button" onclick="document.getElementById('firstLaunchWaModal').style.display='none'" style="display:none; position:absolute; right:10px; top:10px; background:rgba(255,255,255,0.2); border:none; color:white; border-radius:50%; width:26px; height:26px; font-weight:800; cursor:pointer;">✕</button>
     </div>
