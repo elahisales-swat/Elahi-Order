@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content">
 <title>Elahi Enterprises - Order Form</title>
 <script>
+// Protect all inputs/textareas/selects from script.js global document selectstart/keydown blockers
+['selectstart', 'keydown', 'keypress', 'keyup', 'beforeinput'].forEach(function(evName) {
+    document.addEventListener(evName, function(e) {
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) {
+            if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+        }
+    }, false);
+});
 // Run BEFORE script.js: 4M LiveLinker Active/Inactive Filter + Alphabetical Index
 window.KNOWN_INACTIVE_COMPANIES = window.KNOWN_INACTIVE_COMPANIES || new Set();
 window.isRecordActive = function(record) {
@@ -3081,7 +3090,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 37;
+window.ELAHI_APP_VERSION_CODE = 38;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
