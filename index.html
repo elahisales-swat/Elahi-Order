@@ -3096,7 +3096,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 39;
+window.ELAHI_APP_VERSION_CODE = 40;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -3370,7 +3370,7 @@ window.doRefresh = function() {
 <div id="firstLaunchWaModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:20000; padding:14px 10px 28px; box-sizing:border-box;">
   <div class="first-launch-card">
     <div class="first-launch-header" style="background:linear-gradient(135deg,#00875A,#006644); padding:12px 16px; text-align:center; color:white; flex-shrink:0; position:relative;">
-      <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup <span style="font-size:0.72rem;opacity:0.85;">(v39)</span></span>
+      <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup</span>
       <span style="font-size:0.72rem; opacity:0.92;">Saved only on your device. Enter WhatsApp &amp; select your category.</span>
       <button id="btnCloseFirstLaunchX" type="button" onclick="document.getElementById('firstLaunchWaModal').style.display='none'" style="display:none; position:absolute; right:10px; top:10px; background:rgba(255,255,255,0.2); border:none; color:white; border-radius:50%; width:26px; height:26px; font-weight:800; cursor:pointer;">✕</button>
     </div>
@@ -3493,12 +3493,12 @@ window.doRefresh = function() {
 <!-- ===================== NEW CUSTOMER SELF-REGISTRATION (0 CODE -> 4M LIVELINKER) ===================== -->
 <div id="customerSelfRegModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.72); z-index:25500; align-items:center; justify-content:center; padding:10px; backdrop-filter:blur(3px);">
   <div style="background:#FFFFFF; width:100%; max-width:440px; max-height:92vh; border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 12px 36px rgba(0,0,0,0.4);">
-    <div style="background:linear-gradient(135deg,#ff8f00,#e65100); padding:13px 16px; display:flex; align-items:center; justify-content:space-between; color:white; flex-shrink:0;">
-      <div>
+    <div style="background:linear-gradient(135deg,#ff8f00,#e65100); padding:13px 16px; display:flex; align-items:center; justify-content:space-between; gap:8px; color:white; flex-shrink:0;">
+      <div style="min-width:0;flex:1;">
         <div style="font-size:1rem; font-weight:900;" id="selfRegModalTitle">👤 REGISTER NEW CUSTOMER</div>
         <div style="font-size:0.72rem; opacity:0.92;" id="selfRegModalSubtitle">0-Code Registration • Direct Sync to 4M LiveLinker ERP</div>
       </div>
-      <button type="button" onclick="closeCustomerSelfRegModal()" style="background:rgba(255,255,255,0.25); border:none; color:white; border-radius:50%; width:30px; height:30px; font-size:1rem; font-weight:900; cursor:pointer;">✕</button>
+      <button type="button" onclick="closeCustomerSelfRegModal()" style="background:rgba(255,255,255,0.22); border:1px solid rgba(255,255,255,0.35); color:white; border-radius:8px; padding:5px 9px; font-size:0.74rem; font-weight:800; cursor:pointer; white-space:nowrap;">← Back to List</button>
     </div>
     <div style="padding:12px 14px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:8px;">
       <div>
@@ -4376,6 +4376,7 @@ window.doRefresh = function() {
             if (repSec) repSec.style.display = 'none';
             if (consSec) consSec.style.display = 'none';
             if (chemistSec) chemistSec.style.display = 'flex';
+            if (btnSaveWa) btnSaveWa.style.display = 'block';
             var ft = document.querySelector('#firstLaunchWaModal .first-launch-footer');
             if (ft) ft.style.display = 'grid';
             renderOnboardingCustomers();
@@ -8582,7 +8583,10 @@ window.startEditingOrder = function(idx) {
       <div style="display:grid;grid-template-columns:1fr 90px;gap:8px;">
         <div class="elahi-fl-wrap">
           <span class="elahi-fl-lbl" id="profLblName">Business / Shop Name *</span>
-          <input type="text" id="profInpName" class="elahi-fl-inp" placeholder="Business Name">
+          <div style="position:relative;">
+            <input type="text" id="profInpName" class="elahi-fl-inp" placeholder="Business Name" style="padding-right:34px;">
+            <button type="button" onclick="openProfileDirPicker()" title="Select from List" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:none;background:transparent;color:#475569;font-size:1.15rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">⌄</button>
+          </div>
         </div>
         <div class="elahi-fl-wrap" id="profCodeWrap">
           <span class="elahi-fl-lbl">Code</span>
@@ -8641,7 +8645,10 @@ window.startEditingOrder = function(idx) {
     <div id="profFieldsRep" style="display:none;">
       <div class="elahi-fl-wrap">
         <span class="elahi-fl-lbl">Representative Name *</span>
-        <input type="text" id="profInpRepName" class="elahi-fl-inp" placeholder="Full Name">
+        <div style="position:relative;">
+          <input type="text" id="profInpRepName" class="elahi-fl-inp" placeholder="Full Name" style="padding-right:34px;">
+          <button type="button" onclick="openProfileDirPicker()" title="Select from List" style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:28px;height:28px;border:none;background:transparent;color:#475569;font-size:1.15rem;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;">⌄</button>
+        </div>
       </div>
       <div class="elahi-fl-wrap">
         <span class="elahi-fl-lbl">Designation *</span>
@@ -8656,6 +8663,21 @@ window.startEditingOrder = function(idx) {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
       <button type="button" onclick="deleteMySavedProfile()" style="background:linear-gradient(135deg,#EF4444,#DC2626);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(220,38,38,0.25);">DELETE PROFILE</button>
       <button type="button" id="btnSaveProfileDetailModal" onclick="saveProfileDetailModal()" style="background:linear-gradient(135deg,#00875A,#006644);color:white;border:none;border-radius:11px;padding:11px 6px;font-size:0.8rem;font-weight:900;letter-spacing:0.3px;cursor:pointer;box-shadow:0 4px 12px rgba(0,135,90,0.28);">UPDATE PROFILE</button>
+    </div>
+  </div>
+</div>
+
+<div id="profDirPickerModal" class="elahi-set-backdrop" style="z-index:23500;" onclick="if(event.target===this)closeProfileDirPicker()">
+  <div class="elahi-set-card" style="padding:14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div style="font-size:0.95rem;font-weight:900;color:#0F172A;" id="profDirPickerTitle">Select from Directory</div>
+      <button type="button" onclick="closeProfileDirPicker()" style="width:30px;height:30px;border-radius:50%;border:none;background:#F1F5F9;color:#334155;font-weight:900;cursor:pointer;">✕</button>
+    </div>
+    <input type="text" id="profDirSearchInp" class="elahi-fl-inp" placeholder="🔍 Search name, code or city..." oninput="renderProfileDirPicker()" style="margin-bottom:10px;padding:9px 11px;">
+    <div id="profDirList" style="max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1.5px solid #E2E8F0;border-radius:12px;background:#F8FAFC;padding:6px;"></div>
+    <div style="margin-top:10px;background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:11px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <span style="font-size:0.75rem;font-weight:800;color:#9A3412;">Name not listed in directory?</span>
+      <button type="button" onclick="triggerProfileDirAddNew()" style="background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFFFFF;border:none;border-radius:8px;padding:7px 11px;font-size:0.76rem;font-weight:900;cursor:pointer;white-space:nowrap;">➕ Add New</button>
     </div>
   </div>
 </div>
@@ -9030,6 +9052,141 @@ window.startEditingOrder = function(idx) {
         if (typeof window.applySavedCustomerToOrderForm === 'function') window.applySavedCustomerToOrderForm(true);
         window.closeProfileDetailModal();
         if (typeof window.openFirstLaunchSetupModal === 'function') window.openFirstLaunchSetupModal(false);
+    };
+
+    var profDirCache = { consumer: null, company_rep: null };
+    var profDirCurrentItems = [];
+
+    window.openProfileDirPicker = function() {
+        var modal = document.getElementById('profDirPickerModal');
+        if (!modal) return;
+        var selCat = document.querySelector('input[name="profCatRadio"]:checked');
+        var role = selCat ? selCat.value : 'chemist';
+        var titleEl = document.getElementById('profDirPickerTitle');
+        var searchEl = document.getElementById('profDirSearchInp');
+        if (titleEl) {
+            titleEl.textContent = (role === 'company_rep') ? 'Select Company Representative' : (role === 'consumer' ? 'Select Consumer Profile' : 'Select Shop / Clinic');
+        }
+        if (searchEl) searchEl.value = '';
+        modal.style.display = 'block';
+        modal.scrollTop = 0;
+
+        if (role === 'chemist') {
+            profDirCurrentItems = (window.customers || []).filter(function(c) { return c && c.name && (typeof window.isRecordActive !== 'function' || window.isRecordActive(c)); });
+            window.renderProfileDirPicker();
+        } else if (profDirCache[role]) {
+            profDirCurrentItems = profDirCache[role];
+            window.renderProfileDirPicker();
+        } else {
+            var listEl = document.getElementById('profDirList');
+            if (listEl) listEl.innerHTML = '<div style="text-align:center;padding:18px;color:#64748B;font-size:0.8rem;font-weight:700;">⏳ Loading directory...</div>';
+            var docId = (role === 'company_rep') ? 'company_reps_live' : 'consumers_live';
+            var supUrl = 'https://qlgmmxknbvgrhidvksfp.supabase.co';
+            var supKey = 'sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL';
+            fetch(supUrl + '/rest/v1/reports_data?id=eq.' + docId + '&select=data', {
+                headers: { 'apikey': supKey, 'Authorization': 'Bearer ' + supKey }
+            }).then(function(r) { return r.ok ? r.json() : []; }).then(function(rows) {
+                var arr = (rows && rows[0] && Array.isArray(rows[0].data)) ? rows[0].data : [];
+                profDirCache[role] = arr;
+                profDirCurrentItems = arr;
+                window.renderProfileDirPicker();
+            }).catch(function() {
+                profDirCurrentItems = [];
+                window.renderProfileDirPicker();
+            });
+        }
+    };
+
+    window.closeProfileDirPicker = function() {
+        var modal = document.getElementById('profDirPickerModal');
+        if (modal) modal.style.display = 'none';
+    };
+
+    window.renderProfileDirPicker = function() {
+        var listEl = document.getElementById('profDirList');
+        if (!listEl) return;
+        var q = (document.getElementById('profDirSearchInp') ? document.getElementById('profDirSearchInp').value : '').trim().toUpperCase();
+        var filtered = profDirCurrentItems.filter(function(c) {
+            if (!c) return false;
+            if (!q) return true;
+            var hay = ((c.name || '') + ' ' + (c.code || '') + ' ' + (c.address || '') + ' ' + (c.company || '') + ' ' + (c.designation || '') + ' ' + (c.city || '')).toUpperCase();
+            return hay.indexOf(q) !== -1;
+        });
+        if (filtered.length === 0) {
+            listEl.innerHTML = '<div style="text-align:center;padding:16px 10px;">' +
+                '<div style="font-size:0.82rem;font-weight:800;color:#DC2626;margin-bottom:6px;">No matching name found in list</div>' +
+                '<div style="font-size:0.74rem;color:#64748B;margin-bottom:10px;">Name is not in the directory. Tap below to add a new profile.</div>' +
+                '<button type="button" onclick="triggerProfileDirAddNew()" style="background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFFFFF;border:none;border-radius:9px;padding:8px 14px;font-size:0.8rem;font-weight:900;cursor:pointer;">➕ Not Listed / Add New</button>' +
+            '</div>';
+            return;
+        }
+        var slice = filtered.slice(0, 80);
+        listEl.innerHTML = slice.map(function(c, idx) {
+            var sub = c.address || ((c.designation ? c.designation + ' \\ ' : '') + (c.company || '')) || '-';
+            var codeTag = c.code ? '<span style="font-size:0.68rem;font-family:monospace;background:#DCFCE7;color:#047857;padding:2px 6px;border-radius:5px;font-weight:800;">' + c.code + '</span>' : '';
+            return '<div onclick="window._pickProfileDirIdx(' + profDirCurrentItems.indexOf(c) + ')" style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+                '<div style="min-width:0;flex:1;">' +
+                  '<div style="font-size:0.82rem;font-weight:900;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (c.name || '-') + '</div>' +
+                  '<div style="font-size:0.7rem;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + sub + '</div>' +
+                '</div>' + codeTag +
+            '</div>';
+        }).join('');
+    };
+
+    window._pickProfileDirIdx = function(idx) {
+        var c = profDirCurrentItems[idx];
+        if (!c) return;
+        var selCat = document.querySelector('input[name="profCatRadio"]:checked');
+        var role = selCat ? selCat.value : 'chemist';
+        if (role === 'company_rep') {
+            document.getElementById('profInpRepName').value = c.name || '';
+            document.getElementById('profInpRepDesig').value = c.designation || '';
+            document.getElementById('profInpRepComp').value = c.company || '';
+        } else {
+            document.getElementById('profInpName').value = c.name || '';
+            document.getElementById('profInpCode').value = c.code || '0';
+            var rawAddr = c.address || '';
+            var cityMatch = rawAddr.match(/\(([^()]+)\)\s*$/);
+            document.getElementById('profInpAddr').value = cityMatch ? rawAddr.replace(/\(([^()]+)\)\s*$/, '').trim() : rawAddr;
+            var citySel = document.getElementById('profInpCity');
+            var cityOther = document.getElementById('profInpCityOther');
+            var pickedCity = (c.cityName || c.city || (cityMatch ? cityMatch[1].trim() : 'MINGORA')).toUpperCase();
+            if (citySel) {
+                var matched = Array.prototype.some.call(citySel.options, function(o) { return o.value === pickedCity; });
+                if (matched) {
+                    citySel.value = pickedCity;
+                    if (cityOther) cityOther.style.display = 'none';
+                } else {
+                    citySel.value = '__OTHER__';
+                    if (cityOther) { cityOther.style.display = 'block'; cityOther.value = pickedCity; }
+                }
+            }
+            document.getElementById('profInpPropName').value = c.proprietor || c.proprietor_name || '';
+            document.getElementById('profInpCnic').value = c.cnic || '';
+            document.getElementById('profInpNtn').value = c.ntn || '';
+            document.getElementById('profLic9').value = c.lic9 || c.form9_number || '';
+            document.getElementById('profLic9Exp').value = c.lic9_exp || c.form9_exp || '';
+            document.getElementById('profLic10').value = c.lic10 || c.form10_number || '';
+            document.getElementById('profLic10Exp').value = c.lic10_exp || c.form10_exp || '';
+            document.getElementById('profLic11').value = c.lic11 || c.form11_number || '';
+            document.getElementById('profLic11Exp').value = c.lic11_exp || c.form11_exp || '';
+        }
+        window.closeProfileDirPicker();
+    };
+
+    window.triggerProfileDirAddNew = function() {
+        var selCat = document.querySelector('input[name="profCatRadio"]:checked');
+        var role = selCat ? selCat.value : 'chemist';
+        window.closeProfileDirPicker();
+        window._elahiReturnToMenu = false;
+        window._elahiMenuTarget = null;
+        var pm = document.getElementById('profileDetailModal');
+        if (pm) pm.style.display = 'none';
+        if (typeof window.openFirstLaunchSetupModal === 'function') window.openFirstLaunchSetupModal(true);
+        setTimeout(function() {
+            if (typeof window.setFirstLaunchRole === 'function') window.setFirstLaunchRole(role);
+            if (typeof window.handleFirstLaunchAddNew === 'function') window.handleFirstLaunchAddNew();
+        }, 60);
     };
 })();
 </script>
