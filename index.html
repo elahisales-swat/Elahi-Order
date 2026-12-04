@@ -2317,6 +2317,13 @@ try {
   #searchInput, #customerSearchQuery, #txtFirstLaunchWa, #firstLaunchCustSearch {
     font-size: 16px !important;
   }
+  input, textarea, select {
+    user-select: text !important;
+    -webkit-user-select: text !important;
+    pointer-events: auto !important;
+    touch-action: manipulation !important;
+    box-sizing: border-box;
+  }
 
   /* When soft keyboard is open on catalog screen, hide bottom nav & A-Z bar so item list stays spacious and scrollable */
   body.keyboard-open #appViewportShell .elahi-bar {
@@ -2494,7 +2501,21 @@ try {
     bottom: auto !important;
     overscroll-behavior: contain !important;
   }
-  #firstLaunchWaModal, #orderConfirmationModal {
+  #firstLaunchWaModal {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 14px 10px 28px !important;
+    box-sizing: border-box !important;
+  }
+  #orderConfirmationModal {
     top: var(--vv-top, 0px) !important;
     height: var(--vv-height, 100dvh) !important;
     max-height: var(--vv-height, 100dvh) !important;
@@ -2506,12 +2527,13 @@ try {
     background: #F4F5F7;
     width: 100%;
     max-width: 440px;
+    margin: 0 auto;
     border-radius: 18px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-    max-height: 92%;
+    box-sizing: border-box;
   }
   #firstLaunchWaModal .first-launch-body {
     padding: 12px 14px 10px;
@@ -2519,20 +2541,15 @@ try {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+    box-sizing: border-box;
   }
   #firstLaunchWaModal .first-launch-cust-section {
     display: flex;
     flex-direction: column;
     gap: 6px;
-    flex: 1 1 auto;
     min-height: 120px;
   }
   #firstLaunchCustList {
-    flex: 1 1 auto;
     min-height: 75px;
     max-height: 210px;
     overflow-y: auto;
@@ -2552,31 +2569,6 @@ try {
     grid-template-columns: 1fr 1.15fr;
     gap: 8px;
     align-items: stretch;
-  }
-  body.keyboard-open #firstLaunchWaModal {
-    align-items: flex-start !important;
-    padding: 6px 10px 8px !important;
-  }
-  body.keyboard-open #firstLaunchWaModal .first-launch-card {
-    height: 100% !important;
-    max-height: 100% !important;
-    border-radius: 14px !important;
-  }
-  body.keyboard-open #firstLaunchWaModal .first-launch-header {
-    padding: 9px 12px !important;
-  }
-  #firstLaunchWaModal.searching-cust .first-launch-header,
-  #firstLaunchWaModal.searching-cust #firstLaunchWaFieldWrap,
-  #firstLaunchWaModal.searching-cust #firstLaunchRoleWrap,
-  #firstLaunchWaModal.searching-cust #firstLaunchSelectedPreview {
-    display: none !important;
-  }
-  #firstLaunchWaModal.searching-cust #firstLaunchCustList {
-    min-height: 180px !important;
-    max-height: 46vh !important;
-  }
-  #firstLaunchWaModal.searching-cust #btnDoneOnboardingSearch {
-    display: inline-block !important;
   }
   .fl-red-tab-bar {
     display: grid;
@@ -3089,7 +3081,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 35;
+window.ELAHI_APP_VERSION_CODE = 36;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -3360,7 +3352,7 @@ window.doRefresh = function() {
 </div>
 
 <!-- ===================== FIRST LAUNCH WHATSAPP MODAL ===================== -->
-<div id="firstLaunchWaModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:20000; backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:10px;">
+<div id="firstLaunchWaModal" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.65); z-index:20000; padding:14px 10px 28px; box-sizing:border-box;">
   <div class="first-launch-card">
     <div class="first-launch-header" style="background:linear-gradient(135deg,#00875A,#006644); padding:12px 16px; text-align:center; color:white; flex-shrink:0; position:relative;">
       <span style="font-size:1.02rem; font-weight:800; display:block; margin-bottom:2px;">📱 Welcome — Account &amp; Profile Setup</span>
@@ -4768,17 +4760,14 @@ window.doRefresh = function() {
             if (btnCloseX) {
                 btnCloseX.style.display = (allowClose && existingWa && existingProf) ? 'inline-block' : 'none';
             }
-            firstWaModal.style.display = 'flex';
+            firstWaModal.style.display = 'block';
+            firstWaModal.scrollTop = 0;
             updateSelectedPreview();
             loadCustomersForOnboarding();
         };
 
         if (custSearchInput) {
-            custSearchInput.addEventListener('focus', function() {
-                if (firstWaModal) firstWaModal.classList.add('searching-cust');
-            });
             custSearchInput.addEventListener('input', function() {
-                if (firstWaModal) firstWaModal.classList.add('searching-cust');
                 renderOnboardingCustomers();
             });
         }
@@ -6038,7 +6027,22 @@ window.startEditingOrder = function(idx) {
         return false;
     }
 
+    function isOverlayModalOpen() {
+        var ids = ['firstLaunchWaModal', 'customerSelfRegModal', 'settingsHubModal', 'profileDetailModal'];
+        for (var i = 0; i < ids.length; i++) {
+            var el = document.getElementById(ids[i]);
+            if (el && el.style.display && el.style.display !== 'none') return true;
+        }
+        return false;
+    }
+
     function syncViewportLayout() {
+        if (isOverlayModalOpen()) {
+            if (document.body) {
+                document.body.classList.remove('keyboard-open', 'keyboard-compact', 'search-focus-mode');
+            }
+            return;
+        }
         var curOrientation = (window.innerWidth > window.innerHeight) ? 'landscape' : 'portrait';
         if (curOrientation !== lastOrientation) {
             lastOrientation = curOrientation;
@@ -6120,7 +6124,7 @@ window.startEditingOrder = function(idx) {
         setTimeout(syncViewportLayout, 150);
     });
     window.addEventListener('scroll', function() {
-        if (window.scrollY !== 0 || window.scrollX !== 0) {
+        if (!isOverlayModalOpen() && (window.scrollY !== 0 || window.scrollX !== 0)) {
             window.scrollTo(0, 0);
         }
     }, { passive: true });
