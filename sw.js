@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elahi-order-cache-v38w';
+const CACHE_NAME = 'elahi-order-cache-v38x';
 const ASSETS = [
     './',
     './index.html',
@@ -62,21 +62,19 @@ self.addEventListener('fetch', event => {
             url.pathname.endsWith('/manifest.json')
         );
 
-    // Core app shell files (HTML, script.js, manifest.json): Stale-While-Revalidate for instant web startup + background update
+    // Core app shell files (HTML, script.js, manifest.json): Network-First (with 2.5s timeout fallback to cache) so users always get latest fixes immediately when online
     if (isSameOriginAppShell || (event.request.headers.get('accept') && event.request.headers.get('accept').includes('text/html'))) {
         event.respondWith(
-            caches.match(event.request).then(cached => {
-                const networkFetch = fetch(event.request, { cache: 'no-store' })
-                    .then(response => {
-                        if (response && response.status === 200) {
-                            const copy = response.clone();
-                            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-                        }
-                        return response;
-                    })
-                    .catch(() => cached || caches.match('./index.html'));
-                return cached || networkFetch;
-            })
+            Promise.race([
+                fetch(event.request, { cache: 'no-store' }).then(response => {
+                    if (response && response.status === 200) {
+                        const copy = response.clone();
+                        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+                    }
+                    return response;
+                }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500))
+            ]).catch(() => caches.match(event.request).then(c => c || caches.match('./index.html')))
         );
         return;
     }
