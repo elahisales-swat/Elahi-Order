@@ -3136,7 +3136,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 45;
+window.ELAHI_APP_VERSION_CODE = 46;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -7328,6 +7328,7 @@ window.startEditingOrder = function(idx) {
         intimState.editingCloudIds = null;
         intimState.editingLocalId = null;
         saveDrafts();
+        renderIntimDrafts();
         var remEl = document.getElementById('intimRemarks');
         if (remEl) remEl.value = '';
         var banner = document.getElementById('intimEditingBanner');
@@ -8431,8 +8432,8 @@ window.startEditingOrder = function(idx) {
                 setBtn.type = 'button';
                 setBtn.title = 'Menu & Settings';
                 setBtn.setAttribute('aria-label', 'Menu & Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
-                setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+                setBtn.style.cssText = 'position:relative;flex:0 0 auto !important;width:auto !important;min-width:auto !important;max-width:none !important;height:28px;background:linear-gradient(135deg,#0F172A,#1E293B) !important;color:#FFFFFF !important;border:1.5px solid #334155 !important;border-radius:20px !important;box-shadow:0 2px 6px rgba(15,23,42,0.22) !important;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0 10px !important;margin:0;white-space:nowrap;';
+                setBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span style="font-size:0.71rem;font-weight:800;letter-spacing:0.3px;color:#FFFFFF;">Setup</span>';
                 setBtn.onclick = function(e) {
                     if (e) e.stopPropagation();
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
@@ -8505,8 +8506,8 @@ window.startEditingOrder = function(idx) {
                 setBtn.type = 'button';
                 setBtn.title = 'Menu & Settings';
                 setBtn.setAttribute('aria-label', 'Menu & Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
-                setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+                setBtn.style.cssText = 'position:relative;flex:0 0 auto !important;width:auto !important;min-width:auto !important;max-width:none !important;height:28px;background:linear-gradient(135deg,#0F172A,#1E293B) !important;color:#FFFFFF !important;border:1.5px solid #334155 !important;border-radius:20px !important;box-shadow:0 2px 6px rgba(15,23,42,0.22) !important;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0 10px !important;margin:0;white-space:nowrap;';
+                setBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span style="font-size:0.71rem;font-weight:800;letter-spacing:0.3px;color:#FFFFFF;">Setup</span>';
                 setBtn.onclick = function(e) {
                     if (e) e.stopPropagation();
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
@@ -8779,8 +8780,8 @@ window.startEditingOrder = function(idx) {
                 setBtn.type = 'button';
                 setBtn.title = 'Menu & Settings';
                 setBtn.setAttribute('aria-label', 'Menu & Settings');
-                setBtn.style.cssText = 'position:relative;flex:0 0 26px !important;width:26px !important;min-width:26px !important;max-width:26px !important;height:28px;background:transparent !important;border:none !important;box-shadow:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0 !important;margin:0;';
-                setBtn.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0F172A" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>';
+                setBtn.style.cssText = 'position:relative;flex:0 0 auto !important;width:auto !important;min-width:auto !important;max-width:none !important;height:28px;background:linear-gradient(135deg,#0F172A,#1E293B) !important;color:#FFFFFF !important;border:1.5px solid #334155 !important;border-radius:20px !important;box-shadow:0 2px 6px rgba(15,23,42,0.22) !important;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;padding:0 10px !important;margin:0;white-space:nowrap;';
+                setBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg><span style="font-size:0.71rem;font-weight:800;letter-spacing:0.3px;color:#FFFFFF;">Setup</span>';
                 setBtn.onclick = function(e) {
                     if (e) e.stopPropagation();
                     if (typeof window.openSettingsHubModal === 'function') window.openSettingsHubModal();
@@ -8875,6 +8876,14 @@ window.startEditingOrder = function(idx) {
   .elahi-set-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 12px; border:1.5px solid #E2E8F0; border-radius:13px; margin-bottom:8px; cursor:pointer; background:#FFFFFF; transition:all .15s; }
   .elahi-set-row:active { transform:scale(0.99); background:#F8FAFC; }
   .elahi-set-ico { width:38px; height:38px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:1.15rem; flex-shrink:0; }
+  @keyframes elahiInstallFlush {
+    0%, 100% { background: linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 50%, #E0F2FE 100%); border-color: #10B981; box-shadow: 0 3px 14px rgba(16, 185, 129, 0.28); }
+    50% { background: linear-gradient(135deg, #EEF2FF 0%, #DBEAFE 50%, #FEF3C7 100%); border-color: #3B82F6; box-shadow: 0 4px 18px rgba(59, 130, 246, 0.34); }
+  }
+  .elahi-install-glow {
+    border-width: 2px !important;
+    animation: elahiInstallFlush 3.6s ease-in-out infinite;
+  }
   .elahi-fl-wrap { position:relative; margin-bottom:13px; }
   .elahi-fl-lbl { position:absolute; top:-8px; left:12px; background:#FFFFFF; padding:0 5px; font-size:0.68rem; font-weight:800; color:#D32F2F; letter-spacing:0.2px; z-index:2; }
   .elahi-fl-inp { width:100%; box-sizing:border-box; padding:11px 12px; border:1.5px solid #334155; border-radius:10px; font-size:0.86rem; font-weight:700; color:#0F172A; background:#FFFFFF; outline:none; }
@@ -8940,7 +8949,7 @@ window.startEditingOrder = function(idx) {
       <div style="display:flex;align-items:center;gap:10px;">
         <div class="elahi-set-ico" style="background:#FEF2F2;color:#DC2626;">📋</div>
         <div>
-          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Ret &amp; Exp History</div>
+          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;">Return &amp; Expiry History</div>
           <div style="font-size:0.71rem;color:#64748B;font-weight:600;">Track expiry &amp; return intimations</div>
         </div>
       </div>
@@ -8969,15 +8978,15 @@ window.startEditingOrder = function(idx) {
       <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
     </div>
 
-    <div class="elahi-set-row" onclick="event.stopPropagation();window.launchFromSettingsMenu('install')">
+    <div id="setRowInstall" class="elahi-set-row elahi-install-glow" onclick="event.stopPropagation();window.launchFromSettingsMenu('install')">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div class="elahi-set-ico" style="background:#EEF2FF;color:#4338CA;">📲</div>
+        <div class="elahi-set-ico" style="background:linear-gradient(135deg,#059669,#2563EB);color:#FFFFFF;">📲</div>
         <div>
-          <div style="font-size:0.86rem;font-weight:900;color:#0F172A;" id="setRowInstallTitle">Install App / Check Update</div>
-          <div style="font-size:0.71rem;color:#64748B;font-weight:600;" id="setRowInstallSub">Download latest Android APK or check updates</div>
+          <div style="font-size:0.88rem;font-weight:900;color:#0F172A;" id="setRowInstallTitle">Install App on Your Phone</div>
+          <div style="font-size:0.72rem;color:#047857;font-weight:800;" id="setRowInstallSub">Click for Install &amp; Use the App without Internet</div>
         </div>
       </div>
-      <span style="color:#94A3B8;font-size:1.1rem;font-weight:900;">›</span>
+      <span id="setRowInstallPill" style="background:linear-gradient(135deg,#059669,#2563EB);color:#FFFFFF;font-size:0.65rem;font-weight:900;padding:4px 9px;border-radius:20px;white-space:nowrap;">INSTALL ›</span>
     </div>
   </div>
 </div>
@@ -9188,9 +9197,11 @@ window.startEditingOrder = function(idx) {
         if (sub) sub.textContent = (saved && saved.name) ? (saved.name + (wa ? ' • ' + wa : '')) : 'Tap to view or setup profile';
         var instTitle = document.getElementById('setRowInstallTitle');
         var instSub = document.getElementById('setRowInstallSub');
+        var instPill = document.getElementById('setRowInstallPill');
         var isApk = window.location.protocol === 'file:';
         if (instTitle) instTitle.textContent = isApk ? 'App Installed ✓ (Check Update)' : 'Install App on Your Phone';
-        if (instSub) instSub.textContent = isApk ? ('Installed v' + (window.ELAHI_APP_VERSION_NAME || '3.8') + ' • Tap to check cloud updates') : 'Install now to order offline without internet — no need to remember or open the web link!';
+        if (instSub) instSub.textContent = isApk ? ('Installed v' + (window.ELAHI_APP_VERSION_NAME || '3.8') + ' • Tap to check cloud updates') : 'Click for Install & Use the App without Internet';
+        if (instPill) instPill.textContent = isApk ? 'UPDATE ›' : 'INSTALL ›';
         modal.style.display = 'block';
         modal.scrollTop = 0;
     };
