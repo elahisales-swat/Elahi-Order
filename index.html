@@ -638,10 +638,11 @@ try {
     user-select: none;
     overflow: hidden;
   }
-  body.keyboard-open .mini-cart-bar.show {
+  body.keyboard-open .mini-cart-bar.show,
+  body.search-focus-mode .mini-cart-bar.show,
+  .mini-cart-bar.show {
     display: flex !important;
   }
-  .mini-cart-bar.show { display: flex; }
   .mini-cart-bar.dragging { cursor: grabbing; box-shadow: 0 8px 24px rgba(0,0,0,0.65); opacity: 0.96; transform: translateX(-50%) scale(1.01); }
   .mcb-left { display: flex; align-items: center; gap: 5px; }
   .mcb-icon { font-size: 1rem; }
@@ -1409,7 +1410,6 @@ try {
     <div class="search-wrap top-item-search-wrap" style="margin-top:4px;margin-bottom:2px;">
       <span class="search-icon">🔍</span>
       <input type="text" id="searchInput" placeholder="Search by product name or code..." oninput="onSearchInput();updateSearchClearBtn()">
-      <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearTopSearchInput()" title="Clear">✕</button>
       <button type="button" class="search-done-btn" id="searchDoneBtn" onclick="exitSearchFocusMode()">Done</button>
       <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice Search">
         <svg id="voiceBtnIcon" width="16" height="16" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
@@ -1562,7 +1562,10 @@ try {
         <div style="font-size:0.84rem;font-weight:900;color:#111827;">My Intimation Tracker</div>
         <div id="intimHistorySummary" style="font-size:0.72rem;color:#64748B;font-weight:600;">Tap Refresh to load latest status</div>
       </div>
-      <button type="button" class="intim-btn intim-btn-qr" style="padding:7px 12px;font-size:0.75rem;" onclick="loadIntimTrackerHistory()">🔄 Refresh</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" onclick="window.handleIntimHistoryBack()" style="background:#F1F5F9;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:8px;padding:7px 10px;font-size:0.75rem;font-weight:900;cursor:pointer;">← Back</button>
+        <button type="button" class="intim-btn intim-btn-qr" style="padding:7px 12px;font-size:0.75rem;" onclick="loadIntimTrackerHistory()">🔄 Refresh</button>
+      </div>
     </div>
     <div id="intimHistoryList"></div>
   </div>
@@ -3096,7 +3099,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 40;
+window.ELAHI_APP_VERSION_CODE = 41;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -6110,25 +6113,30 @@ window.startEditingOrder = function(idx) {
 
     window.__syncViewportShell = syncViewportLayout;
     window.adjustPadding = syncViewportLayout;
-    window.updateSearchClearBtn = function() {
-        var inp = document.getElementById('searchInput');
-        var btn = document.getElementById('searchClearBtn');
-        if (btn && inp) btn.style.display = inp.value ? 'inline-flex' : 'none';
-    };
+    window.updateSearchClearBtn = function() {};
     window.clearTopSearchInput = function() {
         var inp = document.getElementById('searchInput');
         if (inp) {
             inp.value = '';
             if (typeof onSearchInput === 'function') onSearchInput();
-            window.updateSearchClearBtn();
+            if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
             inp.focus();
         }
     };
     window.exitSearchFocusMode = function() {
         var inp = document.getElementById('searchInput');
-        if (inp) inp.blur();
-        if (document.body) document.body.classList.remove('search-focus-mode');
+        if (inp) {
+            inp.value = '';
+            if (typeof onSearchInput === 'function') onSearchInput();
+            inp.blur();
+        }
+        if (document.body) {
+            document.body.classList.remove('search-focus-mode');
+            document.body.classList.remove('keyboard-open');
+            document.body.classList.remove('keyboard-compact');
+        }
         syncViewportLayout();
+        if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
     };
 
     if (vv) {
@@ -6303,13 +6311,13 @@ window.startEditingOrder = function(idx) {
 </div>
 
 <!-- Intimation Receipt Preview Modal -->
-<div id="intimPreviewModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:21500;align-items:center;justify-content:center;padding:12px;">
-  <div style="background:#FFFFFF;width:100%;max-width:460px;max-height:88vh;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,0.35);">
+<div id="intimPreviewModal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.65);z-index:21500;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 12px;box-sizing:border-box;">
+  <div style="background:#FFFFFF;width:100%;max-width:460px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,0.35);">
     <div style="background:#111827;color:white;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
       <span style="font-weight:900;font-size:0.92rem;">📋 INTIMATION RECEIPT</span>
       <button type="button" onclick="closeIntimModal('intimPreviewModal')" style="background:none;border:none;color:white;font-size:1.2rem;font-weight:800;cursor:pointer;">✕</button>
     </div>
-    <div id="intimPreviewContent" style="flex:1;overflow-y:auto;padding:12px;font-size:0.8rem;"></div>
+    <div id="intimPreviewContent" style="padding:12px;font-size:0.8rem;"></div>
     <div style="padding:10px 12px;background:#F8FAFC;border-top:1px solid #E5E7EB;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;">
       <button type="button" onclick="closeIntimModal('intimPreviewModal')" style="background:#CFD8DC;color:#37474F;border:none;padding:10px 6px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">Close</button>
       <button type="button" onclick="printIntimReceipt()" style="background:#1565C0;color:white;border:none;padding:10px 6px;border-radius:8px;font-weight:800;font-size:0.78rem;cursor:pointer;">🖨️ Print / PDF</button>
@@ -7037,7 +7045,8 @@ window.startEditingOrder = function(idx) {
         if (!data.items || !data.items.length) { alert('Please add at least one product first.'); return; }
         intimState.previewData = data;
         document.getElementById('intimPreviewContent').innerHTML = buildReceiptHtml(data);
-        document.getElementById('intimPreviewModal').style.display = 'flex';
+        var pm = document.getElementById('intimPreviewModal');
+        if (pm) { pm.style.display = 'block'; pm.scrollTop = 0; }
     };
 
     function buildIntimWhatsAppUrl(d) {
@@ -7121,6 +7130,7 @@ window.startEditingOrder = function(idx) {
                 localId: 'INT-' + Date.now(),
                 channel: channel,
                 synced: !!synced,
+                syncStartedAt: Date.now(),
                 customerId: form.custCode || '',
                 customerName: form.custName,
                 address: form.address || '',
@@ -7190,10 +7200,18 @@ window.startEditingOrder = function(idx) {
         if (modal) modal.style.display = 'none';
     };
 
+    window.handleIntimHistoryBack = function() {
+        if (typeof window.switchAppMode === 'function') window.switchAppMode('order');
+    };
+
+    var _intimWaSubmitting = false;
     // Option 1: SENT BY WHATSAPP (sends WhatsApp, saves local backup, syncs to Supabase, opens Tracker History)
     window.submitIntimationByWhatsApp = function() {
+        if (_intimWaSubmitting) return;
         var form = getValidatedIntimForm();
         if (!form) return;
+        _intimWaSubmitting = true;
+        setTimeout(function() { _intimWaSubmitting = false; }, 1800);
         var editIds = intimState.editingCloudIds;
         var editLocId = intimState.editingLocalId;
         var payload = buildIntimCloudPayload(form, 'WhatsApp');
@@ -7420,11 +7438,16 @@ window.startEditingOrder = function(idx) {
                         returnVoucherNo: r.return_voucher_no || '',
                         createdAt: r.created_at || '',
                         isLocalOnly: false,
-                        items: []
+                        items: [],
+                        _seenItemKeys: {}
                     };
                     groups.push(groupsMap[key]);
                 }
-                groupsMap[key].items.push(r);
+                var itemSig = (r.item_name || '') + '|' + (r.batch_no || '') + '|' + (r.expiry_date || '') + '|' + (r.qty || 0);
+                if (!groupsMap[key]._seenItemKeys[itemSig]) {
+                    groupsMap[key]._seenItemKeys[itemSig] = true;
+                    groupsMap[key].items.push(r);
+                }
             });
 
             // Auto-recover any unsynced local backups (e.g. WhatsApp switch interrupted network)
@@ -7433,7 +7456,7 @@ window.startEditingOrder = function(idx) {
                 localList.forEach(function(loc) {
                     if (custCode && loc.customerId && loc.customerId !== custCode) return;
                     var alreadyInCloud = groups.some(function(g) {
-                        return g.customerName === loc.customerName && g.items.length === loc.items.length &&
+                        return g.customerName === loc.customerName && g.items.length >= loc.items.length &&
                             g.items[0] && loc.items[0] && g.items[0].item_name === loc.items[0].item_name && g.items[0].batch_no === loc.items[0].batch_no;
                     });
                     if (!alreadyInCloud) {
@@ -7453,7 +7476,8 @@ window.startEditingOrder = function(idx) {
                             isLocalOnly: true,
                             items: loc.items || []
                         });
-                        if (!loc.synced) {
+                        var isInFlight = loc.syncStartedAt && (Date.now() - loc.syncStartedAt < 12000);
+                        if (!loc.synced && !isInFlight) {
                             loc.synced = true;
                             localStorage.setItem('ee_intim_local_history', JSON.stringify(localList));
                             var recPayload = (loc.items || []).map(function(it) {
@@ -7846,9 +7870,9 @@ window.startEditingOrder = function(idx) {
             var miniCart = document.getElementById('miniCartBar');
             if (!miniCart) return;
             var intimWs = document.getElementById('intimationWorkspace');
-            if (intimWs && intimWs.style.display !== 'none' && intimWs.style.display !== '') {
+            if ((intimWs && intimWs.style.display !== 'none' && intimWs.style.display !== '') || window._elahiInRepeatOrderMode) {
                 miniCart.classList.remove('show');
-                miniCart.style.display = 'none';
+                miniCart.style.setProperty('display', 'none', 'important');
                 document.body.classList.remove('has-cart-items');
                 return;
             }
@@ -7874,14 +7898,14 @@ window.startEditingOrder = function(idx) {
             if (itemCount > 0) {
                 if (txtEl) txtEl.textContent = itemCount + ' item' + (itemCount > 1 ? 's' : '') + ' (' + totalQty + ' Qty)';
                 if (amtEl) amtEl.textContent = totalAmt.toFixed(2);
-                miniCart.style.display = 'flex';
+                miniCart.style.setProperty('display', 'flex', 'important');
                 miniCart.classList.add('show');
                 document.body.classList.add('has-cart-items');
                 var qrb = document.getElementById('quickRepeatBar');
                 if (qrb) qrb.style.display = 'none';
             } else {
                 miniCart.classList.remove('show');
-                miniCart.style.display = 'none';
+                miniCart.style.setProperty('display', 'none', 'important');
                 document.body.classList.remove('has-cart-items');
                 updateQuickRepeatBar();
             }
@@ -7904,12 +7928,71 @@ window.startEditingOrder = function(idx) {
         } catch (e) { qrb.style.display = 'none'; }
     }
 
+    function beginRepeatOrderIsolation() {
+        if (!window._elahiInRepeatOrderMode) {
+            window._elahiRepeatPrevCart = JSON.stringify(window.collectLiveCartObject());
+            window._elahiInRepeatOrderMode = true;
+        }
+    }
+    window._elahiRestoreCartAfterRepeatCancel = function() {
+        if (!window._elahiInRepeatOrderMode) return;
+        window._elahiInRepeatOrderMode = false;
+        var prev = {};
+        try { prev = JSON.parse(window._elahiRepeatPrevCart || '{}') || {}; } catch (e) { prev = {}; }
+        window._elahiRepeatPrevCart = null;
+        try { localStorage.setItem('ee_cart', JSON.stringify(prev)); } catch (e) {}
+        if (typeof cart === 'object' && cart !== null) {
+            Object.keys(cart).forEach(function(k) { delete cart[k]; });
+            Object.assign(cart, prev);
+        }
+        if (typeof renderProducts === 'function') renderProducts();
+        if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+    };
+    if (typeof window.repeatOrder === 'function' && !window.repeatOrder._wrappedRepeat) {
+        var origRO = window.repeatOrder;
+        window.repeatOrder = function() {
+            beginRepeatOrderIsolation();
+            var r = origRO.apply(this, arguments);
+            if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+            return r;
+        };
+        window.repeatOrder._wrappedRepeat = true;
+    }
+    if (typeof window.closeCart === 'function' && !window.closeCart._wrappedRepeat) {
+        var origCC = window.closeCart;
+        window.closeCart = function() {
+            var r = origCC.apply(this, arguments);
+            window._elahiRestoreCartAfterRepeatCancel();
+            return r;
+        };
+        window.closeCart._wrappedRepeat = true;
+    }
+    if (typeof window.uploadOrderToSystem === 'function' && !window.uploadOrderToSystem._wrappedRepeat) {
+        var origUOS = window.uploadOrderToSystem;
+        window.uploadOrderToSystem = function() {
+            window._elahiInRepeatOrderMode = false;
+            window._elahiRepeatPrevCart = null;
+            return origUOS.apply(this, arguments);
+        };
+        window.uploadOrderToSystem._wrappedRepeat = true;
+    }
+    if (typeof window.sendWhatsApp === 'function' && !window.sendWhatsApp._wrappedRepeat) {
+        var origSWA = window.sendWhatsApp;
+        window.sendWhatsApp = function() {
+            window._elahiInRepeatOrderMode = false;
+            window._elahiRepeatPrevCart = null;
+            return origSWA.apply(this, arguments);
+        };
+        window.sendWhatsApp._wrappedRepeat = true;
+    }
+
     window.quickRepeatLastOrder = function() {
         try {
-            if (typeof repeatOrder === 'function') {
-                repeatOrder(0);
+            if (typeof window.repeatOrder === 'function') {
+                window.repeatOrder(0);
                 return;
             }
+            beginRepeatOrderIsolation();
             var hist = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
             if (!hist || !hist.length || !hist[0].items) return;
             var newCart = {};
@@ -8756,8 +8839,8 @@ window.startEditingOrder = function(idx) {
         var instTitle = document.getElementById('setRowInstallTitle');
         var instSub = document.getElementById('setRowInstallSub');
         var isApk = window.location.protocol === 'file:';
-        if (instTitle) instTitle.textContent = isApk ? 'App Installed ✓ (Check Update)' : 'Install Android App';
-        if (instSub) instSub.textContent = isApk ? ('Installed v' + (window.ELAHI_APP_VERSION_NAME || '3.8') + ' • Tap to check cloud updates') : 'Download & install latest Android APK';
+        if (instTitle) instTitle.textContent = isApk ? 'App Installed ✓ (Check Update)' : 'Install App on Your Phone';
+        if (instSub) instSub.textContent = isApk ? ('Installed v' + (window.ELAHI_APP_VERSION_NAME || '3.8') + ' • Tap to check cloud updates') : 'Install now to order offline without internet — no need to remember or open the web link!';
         modal.style.display = 'block';
         modal.scrollTop = 0;
     };
