@@ -1574,14 +1574,15 @@ try {
 
   <!-- TRACKER HISTORY VIEW -->
   <div id="intimHistoryView" class="intim-body" style="display:none;">
-    <div class="intim-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
+    <div class="intim-card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;gap:8px;flex-wrap:wrap;">
       <div>
         <div style="font-size:0.84rem;font-weight:900;color:#111827;">My Intimation Tracker</div>
         <div id="intimHistorySummary" style="font-size:0.72rem;color:#64748B;font-weight:600;">Tap Refresh to load latest status</div>
       </div>
-      <div style="display:flex;align-items:center;gap:6px;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
         <button type="button" onclick="window.handleIntimHistoryBack()" style="background:#F1F5F9;color:#0F172A;border:1.5px solid #CBD5E1;border-radius:8px;padding:7px 10px;font-size:0.75rem;font-weight:900;cursor:pointer;">← Back</button>
-        <button type="button" class="intim-btn intim-btn-qr" style="padding:7px 12px;font-size:0.75rem;" onclick="loadIntimTrackerHistory()">🔄 Refresh</button>
+        <button type="button" class="intim-btn intim-btn-qr" style="padding:7px 10px;font-size:0.75rem;" onclick="loadIntimTrackerHistory()">🔄 Refresh</button>
+        <button type="button" id="btnIntimDeleteAll" onclick="window.deleteAllIntimHistory()" style="display:none;background:#FEE2E2;color:#DC2626;border:1.5px solid #FCA5A5;border-radius:8px;padding:7px 10px;font-size:0.75rem;font-weight:900;cursor:pointer;">🗑 Delete All</button>
       </div>
     </div>
     <div id="intimHistoryList"></div>
@@ -3135,7 +3136,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 44;
+window.ELAHI_APP_VERSION_CODE = 45;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -5984,9 +5985,17 @@ window.startEditingOrder = function(idx) {
                     </div>`;
             }).join("");
             
-            var channelBadge = order.channel === 'WhatsApp'
-                ? '<span style="background:#25D366;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">📲 WhatsApp Order</span>'
-                : '<span style="background:#1565c0;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">☁️ System Order</span>';
+            var channelBadge = order.channel === 'WhatsApp & System'
+                ? '<span style="background:linear-gradient(135deg,#25D366,#1565c0);color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">📲 WhatsApp &amp; ☁️ System</span>'
+                : (order.channel === 'WhatsApp'
+                    ? '<span style="background:#25D366;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">📲 WhatsApp Order</span>'
+                    : '<span style="background:#1565c0;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 8px;border-radius:10px;letter-spacing:0.3px;">☁️ System Order</span>');
+
+            var crossSendBtn = order.channel === 'WhatsApp'
+                ? `<button style="flex:1;padding:10px;background:#E3F2FD;border:none;border-right:1px solid #f2f2f2;color:#1565c0;font-size:0.73rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;" onclick="sendHistoryOrderToSystem(${idx})">☁️ Send System</button>`
+                : (order.channel === 'System'
+                    ? `<button style="flex:1;padding:10px;background:#E8F5E9;border:none;border-right:1px solid #f2f2f2;color:#1b5e20;font-size:0.73rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;" onclick="sendHistoryOrderToWhatsApp(${idx})">📲 Send WhatsApp</button>`
+                    : '');
 
             html += `
                 <div class="h-card" style="background:white;border-radius:12px;margin-bottom:12px;box-shadow:0 3px 10px rgba(0,0,0,0.06);border:1px solid #eef0f3;overflow:hidden;">
@@ -6024,10 +6033,11 @@ window.startEditingOrder = function(idx) {
                     </div>
                     
                     <div style="display:flex;border-top:1px solid #f2f2f2;background:#fdfdfe;">
-                        <button id="action-btn-${idx}" style="flex:1;padding:10px;background:none;border:none;border-right:1px solid #f2f2f2;color:#1a237e;font-size:0.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="repeatOrder(${idx})">
+                        <button id="action-btn-${idx}" style="flex:1;padding:10px;background:none;border:none;border-right:1px solid #f2f2f2;color:#1a237e;font-size:0.73rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;" onclick="repeatOrder(${idx})">
                             🔄 Order Re-Call
                         </button>
-                        <button style="flex:1;padding:10px;background:none;border:none;color:#d32f2f;font-size:0.75rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="confirmDeleteHistory(${idx})">
+                        ${crossSendBtn}
+                        <button style="flex:1;padding:10px;background:none;border:none;color:#d32f2f;font-size:0.73rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;" onclick="confirmDeleteHistory(${idx})">
                             🗑️ Delete
                         </button>
                     </div>
@@ -6036,6 +6046,108 @@ window.startEditingOrder = function(idx) {
         
         historyBody.innerHTML = html;
         updateRealtimeStatuses();
+    };
+
+    window.sendHistoryOrderToSystem = function(idx) {
+        var historyItems = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
+        var order = historyItems[idx];
+        if (!order || !order.items || !order.items.length) return;
+        var waNum = order.whatsappNumber || localStorage.getItem('user_whatsapp_number') || '';
+        var remarksWithId = order.notes ? (order.notes + " [OrderId: " + order.id + "]") : ("[OrderId: " + order.id + "]");
+        var supabaseUrl = "https://qlgmmxknbvgrhidvksfp.supabase.co";
+        var supabaseKey = "sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL";
+        var newLoggedBy = "WhatsApp & System | WA: " + waNum;
+        if (typeof showToast === 'function') showToast("⏳ Sending order to System...");
+
+        fetch(supabaseUrl + "/rest/v1/customer_orders?remarks=ilike.*" + encodeURIComponent("[OrderId: " + order.id + "]") + "*&select=id", {
+            headers: { "apikey": supabaseKey, "Authorization": "Bearer " + supabaseKey }
+        })
+        .then(function(r) { return r.ok ? r.json() : []; })
+        .then(function(existing) {
+            if (Array.isArray(existing) && existing.length > 0) {
+                return fetch(supabaseUrl + "/rest/v1/customer_orders?remarks=ilike.*" + encodeURIComponent("[OrderId: " + order.id + "]") + "*", {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json; charset=utf-8", "apikey": supabaseKey, "Authorization": "Bearer " + supabaseKey },
+                    body: JSON.stringify({ logged_by: newLoggedBy })
+                });
+            }
+            var payloadItems = order.items.map(function(it) {
+                return {
+                    customer_id: order.customer_id || "MANUAL",
+                    customer_name: order.shop || "",
+                    address: order.address || "",
+                    remarks: remarksWithId,
+                    item_code: it.code || "",
+                    item_name: it.name || "",
+                    qty: parseInt(it.qty, 10) || 0,
+                    price: parseFloat(it.net || it.price || 0) || 0,
+                    status: "Pending",
+                    booking_no: "",
+                    logged_by: newLoggedBy
+                };
+            });
+            return fetch(supabaseUrl + "/rest/v1/customer_orders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json; charset=utf-8", "apikey": supabaseKey, "Authorization": "Bearer " + supabaseKey },
+                body: JSON.stringify(payloadItems)
+            });
+        })
+        .then(function(res) {
+            if (res && !res.ok) throw new Error("HTTP " + res.status);
+            order.channel = "WhatsApp & System";
+            historyItems[idx] = order;
+            localStorage.setItem('ee_order_history', JSON.stringify(historyItems));
+            window.renderHistory();
+            if (typeof showToast === 'function') showToast("✅ Order also submitted to System!");
+        })
+        .catch(function(err) {
+            alert("❌ System submit failed: " + (err && err.message ? err.message : "Network error"));
+        });
+    };
+
+    window.sendHistoryOrderToWhatsApp = function(idx) {
+        var historyItems = JSON.parse(localStorage.getItem('ee_order_history') || '[]');
+        var order = historyItems[idx];
+        if (!order || !order.items || !order.items.length) return;
+        var waNum = order.whatsappNumber || localStorage.getItem('user_whatsapp_number') || '';
+        var waText = "*ELAHI ENTERPRISES - ORDER CONFIRMATION*\n";
+        waText += "===================================\n";
+        waText += "*Verification Code:* `" + order.id + "`\n";
+        waText += "*Shop/Clinic:* " + (order.shop || "") + "\n";
+        waText += "*Address:* " + (order.address || "Not specified") + "\n";
+        waText += "*WhatsApp Number:* " + waNum + "\n";
+        waText += "*Date/Time:* " + (order.date || "") + " " + (order.time || "") + "\n";
+        if (order.notes) waText += "*Remarks:* " + order.notes + "\n";
+        waText += "===================================\n";
+        waText += "*ORDER ITEMS BREAKDOWN:*\n";
+        order.items.forEach(function(item, i) {
+            waText += (i + 1) + ". " + (item.code || "") + " - " + (item.name || "") + " *Qty: " + item.qty + "*\n";
+        });
+        waText += "===================================\n";
+        waText += "*Total Items:* " + (order.totalQty || 0) + "\n";
+        waText += "*Total Approx. Value:* Rs. " + Number(order.totalAmt || 0).toFixed(2) + "\n\n";
+        waText += "*Please click SEND to verify and register this order in ERP.*";
+
+        var receiverWa = (localStorage.getItem('elahi_receiver_whatsapp') || '923078022031').replace(/\D/g, '') || '923078022031';
+        var whatsappUrl = "https://api.whatsapp.com/send?phone=" + receiverWa + "&text=" + encodeURIComponent(waText);
+        var waWin = window.open(whatsappUrl, "_blank");
+        if (!waWin) window.location.href = whatsappUrl;
+
+        order.channel = "WhatsApp & System";
+        historyItems[idx] = order;
+        localStorage.setItem('ee_order_history', JSON.stringify(historyItems));
+
+        var supabaseUrl = "https://qlgmmxknbvgrhidvksfp.supabase.co";
+        var supabaseKey = "sb_publishable_KBdAWv3UYBtX3newYuk_Tw_QIy8ZmKL";
+        fetch(supabaseUrl + "/rest/v1/customer_orders?remarks=ilike.*" + encodeURIComponent("[OrderId: " + order.id + "]") + "*", {
+            method: "PATCH",
+            keepalive: true,
+            headers: { "Content-Type": "application/json; charset=utf-8", "apikey": supabaseKey, "Authorization": "Bearer " + supabaseKey },
+            body: JSON.stringify({ logged_by: "WhatsApp & System | WA: " + waNum })
+        }).catch(function() {});
+
+        window.renderHistory();
+        if (typeof showToast === 'function') showToast("📲 Order marked WhatsApp & System!");
     };
 
     window.updateRealtimeStatuses = updateRealtimeStatuses;
@@ -7369,7 +7481,12 @@ window.startEditingOrder = function(idx) {
         var channel = 'System';
         var sender = raw;
         var remarks = '';
-        if (raw.indexOf('WhatsApp | ') === 0) {
+        if (raw.indexOf('WhatsApp & System | ') === 0 || raw.indexOf('System & WhatsApp | ') === 0) {
+            channel = 'WhatsApp & System';
+            var partsB = raw.split(' | ');
+            sender = partsB[1] || '';
+            remarks = partsB.slice(2).join(' | ');
+        } else if (raw.indexOf('WhatsApp | ') === 0) {
             channel = 'WhatsApp';
             var partsW = raw.split(' | ');
             sender = partsW[1] || '';
@@ -7570,6 +7687,12 @@ window.startEditingOrder = function(idx) {
             intimState.historyGroups = groups;
             var nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             if (sumEl) sumEl.textContent = groups.length + ' intimation(s) • Checked ' + nowStr;
+            var delAllBtn = document.getElementById('btnIntimDeleteAll');
+            var hasDeletable = groups.some(function(g) {
+                var s = String(g.status || 'Pending').toLowerCase();
+                return s === 'pending' && !g.intimationNo && !g.returnVoucherNo;
+            });
+            if (delAllBtn) delAllBtn.style.display = hasDeletable ? 'inline-flex' : 'none';
             if (!groups.length) {
                 listEl.innerHTML = '<div class="intim-card" style="text-align:center;color:#64748B;font-size:0.84rem;">No intimations logged yet.</div>';
                 return;
@@ -7577,9 +7700,17 @@ window.startEditingOrder = function(idx) {
             listEl.innerHTML = groups.map(function(g, gIdx) {
                 var total = g.items.reduce(function(acc, it) { return acc + (parseInt(it.qty, 10) || 0) * (parseFloat(it.price) || 0); }, 0);
                 var stLower = g.status.toLowerCase();
-                var chBadge = g.channel === 'WhatsApp'
-                    ? '<span style="background:#25D366;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">📲 WhatsApp</span>'
-                    : '<span style="background:#1565C0;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">☁️ System</span>';
+                var isPendingEditable = (stLower === 'pending' && !g.intimationNo && !g.returnVoucherNo);
+                var chBadge = g.channel === 'WhatsApp & System'
+                    ? '<span style="background:linear-gradient(135deg,#25D366,#1565C0);color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">📲 WhatsApp &amp; ☁️ System</span>'
+                    : (g.channel === 'WhatsApp'
+                        ? '<span style="background:#25D366;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">📲 WhatsApp</span>'
+                        : '<span style="background:#1565C0;color:#fff;font-size:0.62rem;font-weight:800;padding:2px 7px;border-radius:10px;">☁️ System</span>');
+                var crossSendBtn = g.channel === 'WhatsApp'
+                    ? '<button type="button" onclick="sendIntimGroupToSystem(' + gIdx + ')" style="flex:1;background:#E3F2FD;color:#1565C0;border:1px solid #90CAF9;border-radius:7px;padding:7px 8px;font-size:0.72rem;font-weight:800;cursor:pointer;">☁️ Also Send System</button>'
+                    : (g.channel === 'System'
+                        ? '<button type="button" onclick="sendIntimGroupToWhatsApp(' + gIdx + ')" style="flex:1;background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7;border-radius:7px;padding:7px 8px;font-size:0.72rem;font-weight:800;cursor:pointer;">📲 Also Send WhatsApp</button>'
+                        : '');
                 var dtStr = g.createdAt ? String(g.createdAt).slice(0, 10) : '';
                 var itemsHtml = g.items.map(function(it) {
                     return '<div style="font-size:0.74rem;color:#334155;padding:4px 0;border-top:1px dashed #E2E8F0;display:flex;justify-content:space-between;gap:6px;">' +
@@ -7595,11 +7726,12 @@ window.startEditingOrder = function(idx) {
                     '<div style="font-size:0.72rem;color:#64748B;margin-bottom:4px;">Date: ' + escHtml(dtStr) + ' • ' + g.items.length + ' item(s) • <b style="color:#00875A;">Rs. ' + total.toFixed(2) + '</b></div>' +
                     renderIntimTrackerBar(g) +
                     itemsHtml +
-                    '<div style="display:flex;gap:6px;margin-top:8px;">' +
-                    ((stLower === 'pending' && !g.intimationNo && !g.returnVoucherNo) ? '<button type="button" onclick="editHistoryGroup(' + gIdx + ')" style="background:#FFF3E0;color:#E65100;border:1px solid #FFCC80;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">✏️ Edit</button>' : '') +
+                    '<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">' +
+                    (isPendingEditable ? '<button type="button" onclick="editHistoryGroup(' + gIdx + ')" style="background:#FFF3E0;color:#E65100;border:1px solid #FFCC80;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">✏️ Edit</button>' : '') +
                     '<button type="button" onclick="previewHistoryGroup(' + gIdx + ')" style="flex:1;background:#37474F;color:white;border:none;border-radius:7px;padding:7px;font-size:0.74rem;font-weight:800;cursor:pointer;">👁 Receipt &amp; Terms</button>' +
-                    (!g.isLocalOnly && stLower === 'pending' ? '<button type="button" onclick="deleteHistoryGroup(' + gIdx + ')" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">🗑 Delete</button>' : '') +
+                    (isPendingEditable ? '<button type="button" onclick="deleteHistoryGroup(' + gIdx + ')" style="background:#FEE2E2;color:#DC2626;border:none;border-radius:7px;padding:7px 10px;font-size:0.74rem;font-weight:800;cursor:pointer;">🗑 Delete</button>' : '') +
                     '</div>' +
+                    (crossSendBtn ? '<div style="display:flex;gap:6px;margin-top:6px;">' + crossSendBtn + '</div>' : '') +
                     '</div>';
             }).join('');
         })
@@ -7667,12 +7799,122 @@ window.startEditingOrder = function(idx) {
         });
     };
 
+    function removeIntimLocalMatchingGroup(g) {
+        try {
+            var localList = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
+            localList = localList.filter(function(loc) {
+                if (!loc) return false;
+                if (g.isLocalOnly && loc.localId === g.key) return false;
+                if (loc.customerName === g.customerName && loc.items && g.items && loc.items.length === g.items.length &&
+                    loc.items[0] && g.items[0] && loc.items[0].item_name === g.items[0].item_name && loc.items[0].batch_no === g.items[0].batch_no) {
+                    return false;
+                }
+                return true;
+            });
+            localStorage.setItem('ee_intim_local_history', JSON.stringify(localList));
+        } catch (e) {}
+    }
+
+    function updateIntimLocalChannel(g, newChannel) {
+        try {
+            var localList = JSON.parse(localStorage.getItem('ee_intim_local_history') || '[]');
+            localList.forEach(function(loc) {
+                if (!loc) return;
+                var match = (g.isLocalOnly && loc.localId === g.key) ||
+                    (loc.customerName === g.customerName && loc.items && g.items && loc.items[0] && g.items[0] &&
+                     loc.items[0].item_name === g.items[0].item_name && loc.items[0].batch_no === g.items[0].batch_no);
+                if (match) loc.channel = newChannel;
+            });
+            localStorage.setItem('ee_intim_local_history', JSON.stringify(localList));
+        } catch (e) {}
+    }
+
+    window.sendIntimGroupToSystem = function(gIdx) {
+        var g = intimState.historyGroups[gIdx];
+        if (!g || !g.items || !g.items.length) return;
+        var newLoggedBy = 'WhatsApp & System | ' + (g.sender || '') + (g.remarks ? (' | ' + g.remarks) : '');
+        var ids = g.items.map(function(it) { return it.id; }).filter(Boolean);
+        if (typeof showToast === 'function') showToast('⏳ Submitting intimation to System...');
+        var req;
+        if (ids.length) {
+            req = fetch(SUPA_URL + '/rest/v1/near_expiry_intimations?id=in.(' + ids.join(',') + ')', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json; charset=utf-8', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+                body: JSON.stringify({ logged_by: newLoggedBy })
+            });
+        } else {
+            var payload = g.items.map(function(it) {
+                return {
+                    customer_id: g.customerId || '',
+                    customer_name: g.customerName || '',
+                    item_name: it.item_name,
+                    batch_no: it.batch_no,
+                    expiry_date: it.expiry_date,
+                    qty: parseInt(it.qty, 10) || 0,
+                    price: Number(it.price || 0),
+                    logged_by: newLoggedBy,
+                    status: g.status || 'Pending',
+                    intimation_no: g.intimationNo || ''
+                };
+            });
+            req = fetch(SUPA_URL + '/rest/v1/near_expiry_intimations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json; charset=utf-8', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+                body: JSON.stringify(payload)
+            });
+        }
+        req.then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            updateIntimLocalChannel(g, 'WhatsApp & System');
+            if (typeof showToast === 'function') showToast('✅ Submitted to System (WhatsApp & System)!');
+            window.loadIntimTrackerHistory();
+        }).catch(function(err) {
+            alert('❌ System submit failed: ' + err.message);
+        });
+    };
+
+    window.sendIntimGroupToWhatsApp = function(gIdx) {
+        var g = intimState.historyGroups[gIdx];
+        if (!g || !g.items || !g.items.length) return;
+        var waUrl = buildIntimWhatsAppUrl({
+            custCode: g.customerId,
+            custName: g.customerName,
+            sender: g.sender || '',
+            remarks: g.remarks || '',
+            items: g.items
+        });
+        var waWin = window.open(waUrl, '_blank');
+        if (!waWin) window.location.href = waUrl;
+
+        var newLoggedBy = 'WhatsApp & System | ' + (g.sender || '') + (g.remarks ? (' | ' + g.remarks) : '');
+        var ids = g.items.map(function(it) { return it.id; }).filter(Boolean);
+        updateIntimLocalChannel(g, 'WhatsApp & System');
+        if (ids.length) {
+            fetch(SUPA_URL + '/rest/v1/near_expiry_intimations?id=in.(' + ids.join(',') + ')', {
+                method: 'PATCH',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json; charset=utf-8', 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY },
+                body: JSON.stringify({ logged_by: newLoggedBy })
+            }).then(function() {
+                window.loadIntimTrackerHistory();
+            }).catch(function() {});
+        } else {
+            window.loadIntimTrackerHistory();
+        }
+        if (typeof showToast === 'function') showToast('📲 Marked WhatsApp & System!');
+    };
+
     window.deleteHistoryGroup = function(gIdx) {
         var g = intimState.historyGroups[gIdx];
         if (!g || !g.items.length) return;
         if (!confirm('Delete this pending intimation (' + g.items.length + ' item(s))?')) return;
+        removeIntimLocalMatchingGroup(g);
         var ids = g.items.map(function(it) { return it.id; }).filter(Boolean);
-        if (!ids.length) return;
+        if (!ids.length) {
+            window.loadIntimTrackerHistory();
+            if (typeof showToast === 'function') showToast('🗑 Deleted!');
+            return;
+        }
         fetch(SUPA_URL + '/rest/v1/near_expiry_intimations?id=in.(' + ids.join(',') + ')', {
             method: 'DELETE',
             headers: {
@@ -7682,10 +7924,48 @@ window.startEditingOrder = function(idx) {
         })
         .then(function(res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (typeof showToast === 'function') showToast('🗑 Deleted!');
             window.loadIntimTrackerHistory();
         })
         .catch(function(err) {
             alert('Delete failed: ' + err.message);
+        });
+    };
+
+    window.deleteAllIntimHistory = function() {
+        var groups = intimState.historyGroups || [];
+        var pendingGroups = groups.filter(function(g) {
+            var s = String(g.status || 'Pending').toLowerCase();
+            return s === 'pending' && !g.intimationNo && !g.returnVoucherNo;
+        });
+        if (!pendingGroups.length) return;
+        if (!confirm('Delete ALL ' + pendingGroups.length + ' pending intimation record(s)?')) return;
+        var allIds = [];
+        pendingGroups.forEach(function(g) {
+            removeIntimLocalMatchingGroup(g);
+            (g.items || []).forEach(function(it) {
+                if (it && it.id) allIds.push(it.id);
+            });
+        });
+        if (!allIds.length) {
+            window.loadIntimTrackerHistory();
+            if (typeof showToast === 'function') showToast('🗑 All pending intimations deleted!');
+            return;
+        }
+        fetch(SUPA_URL + '/rest/v1/near_expiry_intimations?id=in.(' + allIds.join(',') + ')', {
+            method: 'DELETE',
+            headers: {
+                'apikey': SUPA_KEY,
+                'Authorization': 'Bearer ' + SUPA_KEY
+            }
+        })
+        .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            if (typeof showToast === 'function') showToast('🗑 All pending intimations deleted!');
+            window.loadIntimTrackerHistory();
+        })
+        .catch(function(err) {
+            alert('Delete all failed: ' + err.message);
         });
     };
 
