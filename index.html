@@ -6,6 +6,7 @@
 <title>Elahi Enterprises - Order Form</title>
 <script>
 // Protect all inputs/textareas/selects from script.js global document selectstart/keydown blockers
+// AND disable autocorrect/autocapitalize/spellcheck everywhere (Urdu/Pashto/English friendly)
 ['selectstart', 'keydown', 'keypress', 'keyup', 'beforeinput'].forEach(function(evName) {
     document.addEventListener(evName, function(e) {
         var t = e.target;
@@ -13,6 +14,22 @@
             if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
         }
     }, false);
+});
+function elahiDisableAutoCorrectOnEl(el) {
+    if (!el || el._elahiNoAuto) return;
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        el._elahiNoAuto = true;
+        try {
+            el.setAttribute('autocomplete', 'off');
+            el.setAttribute('autocorrect', 'off');
+            el.setAttribute('autocapitalize', 'off');
+            el.setAttribute('spellcheck', 'false');
+        } catch (e) {}
+    }
+}
+document.addEventListener('focusin', function(e) { elahiDisableAutoCorrectOnEl(e.target); }, true);
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('input, textarea').forEach(elahiDisableAutoCorrectOnEl);
 });
 // Run BEFORE script.js: 4M LiveLinker Active/Inactive Filter + Alphabetical Index
 window.KNOWN_INACTIVE_COMPANIES = window.KNOWN_INACTIVE_COMPANIES || new Set();
@@ -2430,7 +2447,8 @@ try {
     flex-shrink: 0;
     white-space: nowrap;
   }
-  body.search-focus-mode .search-done-btn {
+  body.search-focus-mode .search-done-btn,
+  body.has-search-text .search-done-btn {
     display: inline-flex;
     align-items: center;
   }
@@ -3099,7 +3117,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 41;
+window.ELAHI_APP_VERSION_CODE = 42;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -6113,11 +6131,17 @@ window.startEditingOrder = function(idx) {
 
     window.__syncViewportShell = syncViewportLayout;
     window.adjustPadding = syncViewportLayout;
-    window.updateSearchClearBtn = function() {};
+    window.updateSearchClearBtn = function() {
+        var inp = document.getElementById('searchInput');
+        if (document.body && inp) {
+            document.body.classList.toggle('has-search-text', inp.value.trim().length > 0);
+        }
+    };
     window.clearTopSearchInput = function() {
         var inp = document.getElementById('searchInput');
         if (inp) {
             inp.value = '';
+            if (document.body) document.body.classList.remove('has-search-text');
             if (typeof onSearchInput === 'function') onSearchInput();
             if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
             inp.focus();
@@ -6131,6 +6155,7 @@ window.startEditingOrder = function(idx) {
             inp.blur();
         }
         if (document.body) {
+            document.body.classList.remove('has-search-text');
             document.body.classList.remove('search-focus-mode');
             document.body.classList.remove('keyboard-open');
             document.body.classList.remove('keyboard-compact');
@@ -6221,10 +6246,17 @@ window.startEditingOrder = function(idx) {
         var searchInput = document.getElementById('searchInput');
         if (searchInput) {
             searchInput.addEventListener('input', function() {
+                if (document.body) document.body.classList.toggle('has-search-text', searchInput.value.trim().length > 0);
                 requestAnimationFrame(function() {
                     if (mainEl) mainEl.scrollTop = 0;
                     syncViewportLayout();
                 });
+            });
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    window.exitSearchFocusMode();
+                }
             });
         }
 
@@ -7844,11 +7876,11 @@ window.startEditingOrder = function(idx) {
                 Array.prototype.forEach.call(inputs, function(inp) {
                     var code = inp.getAttribute('data-code') || '';
                     if (!code) {
-                        var card = inp.closest('[data-code], .product-card, .p-card, .prod-row');
+                        var card = inp.closest('.product-row, .item-row, [data-code], .product-card, .p-card, .prod-row');
                         if (card) {
                             code = card.getAttribute('data-code') || '';
                             if (!code) {
-                                var cEl = card.querySelector('.p-code, .prod-code, .code');
+                                var cEl = card.querySelector('.p-code, .prod-code, .code, [class*="code"]');
                                 if (cEl) code = (cEl.textContent || '').trim();
                             }
                         }
