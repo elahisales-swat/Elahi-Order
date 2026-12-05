@@ -1427,7 +1427,7 @@ try {
     <div class="search-wrap top-item-search-wrap" style="margin-top:4px;margin-bottom:2px;">
       <span class="search-icon">🔍</span>
       <input type="text" id="searchInput" placeholder="Search by product name or code..." oninput="onSearchInput();updateSearchClearBtn()">
-      <button type="button" class="search-done-btn" id="searchDoneBtn" onclick="exitSearchFocusMode()">Done</button>
+      <button type="button" class="search-done-btn" id="searchDoneBtn" onmousedown="event.preventDefault();" onpointerdown="event.preventDefault();exitSearchFocusMode();" onclick="exitSearchFocusMode()">Done</button>
       <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()" title="Voice Search">
         <svg id="voiceBtnIcon" width="16" height="16" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
           <path d="M12 1a4 4 0 0 1 4 4v6a4 4 0 0 1-8 0V5a4 4 0 0 1 4-4zm-6 9a6 6 0 0 0 12 0h2a8 8 0 0 1-7 7.93V21h-2v-3.07A8 8 0 0 1 4 10h2z"/>
@@ -2306,7 +2306,7 @@ try {
   }
 
   #appViewportShell .main {
-    flex: 1 1 auto !important;
+    flex: 1 1 0% !important;
     min-height: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -3117,7 +3117,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 42;
+window.ELAHI_APP_VERSION_CODE = 43;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -7928,6 +7928,7 @@ window.startEditingOrder = function(idx) {
             var txtEl = document.getElementById('miniCartText');
             var amtEl = document.querySelector('#miniCartTotal .mcb-amt');
             if (itemCount > 0) {
+                var wasHidden = !miniCart.classList.contains('show');
                 if (txtEl) txtEl.textContent = itemCount + ' item' + (itemCount > 1 ? 's' : '') + ' (' + totalQty + ' Qty)';
                 if (amtEl) amtEl.textContent = totalAmt.toFixed(2);
                 miniCart.style.setProperty('display', 'flex', 'important');
@@ -7935,6 +7936,10 @@ window.startEditingOrder = function(idx) {
                 document.body.classList.add('has-cart-items');
                 var qrb = document.getElementById('quickRepeatBar');
                 if (qrb) qrb.style.display = 'none';
+                if (wasHidden) {
+                    var sh = document.getElementById('appViewportShell');
+                    if (sh) void sh.offsetHeight;
+                }
             } else {
                 miniCart.classList.remove('show');
                 miniCart.style.setProperty('display', 'none', 'important');
@@ -8342,6 +8347,12 @@ window.startEditingOrder = function(idx) {
         }
         function syncProductGridDomQty(code, nxt) {
             try {
+                var directInp = document.getElementById('qty-' + code);
+                if (directInp) {
+                    directInp.value = nxt;
+                    directInp.dispatchEvent(new Event('input', { bubbles: true }));
+                    directInp.dispatchEvent(new Event('change', { bubbles: true }));
+                }
                 var pl = document.getElementById('productsGrid') || document.getElementById('productList');
                 if (!pl) return;
                 var cards = pl.querySelectorAll('[data-code="' + code + '"]');
