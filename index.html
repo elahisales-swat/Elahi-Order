@@ -2342,6 +2342,24 @@ try {
     z-index: 200 !important;
   }
 
+  #appViewportShell .mini-cart-bar {
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    flex: 0 0 48px !important;
+    flex-shrink: 0 !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    z-index: 350 !important;
+    box-sizing: border-box !important;
+  }
+
   /* Prevent iOS/Android focus auto-zoom while preserving layout */
   #searchInput, #customerSearchQuery, #txtFirstLaunchWa, #firstLaunchCustSearch {
     font-size: 16px !important;
@@ -3117,7 +3135,7 @@ function refreshAppShellAndCaches() {
 }
 
 // App Version & Cloud APK Update Checker (Supabase reports_data: app_update_customer_orders)
-window.ELAHI_APP_VERSION_CODE = 43;
+window.ELAHI_APP_VERSION_CODE = 44;
 window.ELAHI_APP_VERSION_NAME = "3.8";
 
 window.checkElahiAppUpdate = function() {
@@ -6154,6 +6172,9 @@ window.startEditingOrder = function(idx) {
             if (typeof onSearchInput === 'function') onSearchInput();
             inp.blur();
         }
+        if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+            document.activeElement.blur();
+        }
         if (document.body) {
             document.body.classList.remove('has-search-text');
             document.body.classList.remove('search-focus-mode');
@@ -6161,7 +6182,13 @@ window.startEditingOrder = function(idx) {
             document.body.classList.remove('keyboard-compact');
         }
         syncViewportLayout();
-        if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+        if (typeof window.syncBottomMiniCartBar === 'function') {
+            window.syncBottomMiniCartBar();
+            requestAnimationFrame(function() {
+                syncViewportLayout();
+                if (typeof window.syncBottomMiniCartBar === 'function') window.syncBottomMiniCartBar();
+            });
+        }
     };
 
     if (vv) {
